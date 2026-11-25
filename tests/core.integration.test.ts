@@ -5,6 +5,7 @@ import type { AddressInfo } from 'node:net';
 import { test } from 'node:test';
 
 import { fetchBytes } from '../src/catalog/fetch.js';
+import { CatalogRepository } from '../src/catalog/repository.js';
 import { parseCatalog } from '../src/catalog/schema.js';
 import { loadConfig } from '../src/config.js';
 import { ServiceError } from '../src/errors.js';
@@ -190,4 +191,46 @@ void test('core: cliente HTTP limita origem, prazo e tamanho', async (context) =
     );
   }
   assert.equal(redirected, 0);
+});
+
+void test('core: repositório compartilha snapshot e invalida conteúdo adulterado', async (context) => {
+  const fixture = catalogFixture();
+  let indexReads = 0;
+  let reference = fixture.reference;
+  const server = createServer((request, response) => {
+    if (request.url === '/skills/index.json') {
+      indexReads += 1;
+      response.setHeader('content-type', 'application/json').end(JSON.stringify(fixture.manifest));
+      return;
+    }
+    if (request.url === '/skills/alfa/references/example.json') {
+      response.end(reference);
+      return;
+    }
+    response.writeHead(404).end();
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  context.after(() => server.close());
+  const { port } = server.address() as AddressInfo;
+  const repository = new CatalogRepository({
+    baseUrl: new URL(`http://127.0.0.1:${port}`),
+    cacheTtlMs: 60_000,
+    timeoutMs: 500,
+  });
+
+  const snapshots = await Promise.all(Array.from({ length: 10 }, () => repository.getSnapshot()));
+  assert.equal(indexReads, 1);
+  assert.equal(new Set(snapshots.map((snapshot) => snapshot.catalogVersion)).size, 1);
+
+  const descriptor = snapshots[0]!.catalog.skills[0]!.files[1]!;
+  const verified = await repository.readVerified(snapshots[0]!, descriptor);
+  assert.equal(new TextDecoder().decode(verified), fixture.reference);
+
+  reference = 'adulterado';
+  await assert.rejects(
+    repository.readVerified(snapshots[0]!, descriptor),
+    (error: unknown) => error instanceof ServiceError && error.code === 'INTEGRITY_MISMATCH',
+  );
+  await repository.getSnapshot();
+  assert.equal(indexReads, 2);
 });
