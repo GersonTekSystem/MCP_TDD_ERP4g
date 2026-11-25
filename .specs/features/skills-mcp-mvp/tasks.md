@@ -7,7 +7,7 @@ Implementar com a skill **tlc-spec-driven**, ativada por nome e seguindo Execute
 Cada tarefa inclui seus testes, gate, atualização de tasks.md e rastreabilidade antes de seu commit atômico. Não remover ou enfraquecer testes para obter aprovação. Após a última tarefa, executar verificador independente com sensor de discriminação e gerar validation.md com evidências reais.
 
 **Design:** .specs/features/skills-mcp-mvp/design.md
-**Status:** em execução; 9/11 tarefas implementadas.
+**Status:** em execução; 10/11 tarefas implementadas.
 **Entrega desta etapa:** documentos SDD. Os comandos abaixo são contratos a criar, não scripts existentes.
 
 **Restrição de testes desta iteração:** existem exatamente dois arquivos de teste. `tests/mcp-tools.test.ts` concentra os testes unitários das quatro Tools em uma unidade. `tests/core.integration.test.ts` concentra configuração, catálogo, cache, HTTP, lifecycle e smoke. Cada tarefa acrescenta ao arquivo correspondente apenas os cenários relevantes aos seus requisitos.
@@ -21,7 +21,7 @@ Origem: repositório inicialmente vazio, CONSTITUTION.md, spec.md e decisão do 
 | Toolchain estático | build/revisão | Scripts e configuração compilam; sem teste que replique config | raiz | npm run typecheck; npm run lint; npm run build |
 | Core: configuração, catálogo, cache e HTTP | integration | Fluxos centrais, limites materiais e falhas de origem | tests/core.integration.test.ts | npm run test:integration |
 | Tools MCP | unit | Descoberta e validação individual das quatro Tools, incluindo erro útil | tests/mcp-tools.test.ts | npm run test:unit |
-| Imagem e cliente de smoke | container integration | Build e quatro Tools em processo containerizado | tests/core.integration.test.ts e scripts/smoke.mjs | npm run smoke -- --url http://127.0.0.1:3000/mcp --mode live |
+| Imagem e cliente de smoke | container integration | Build e quatro Tools em processo containerizado | tests/core.integration.test.ts e scripts/smoke.mjs | npm run smoke -- http://127.0.0.1:3000/mcp live |
 | README | manual acceptance | Executar roteiro real; sem teste textual artificial | README.md | Gate Release |
 
 ## Gate Check Commands
@@ -34,7 +34,7 @@ Comandos planejados: T1 cria os scripts npm; T10 cria smoke. Até lá usar os ga
 | Full | T4, T5, T7, T8 | npm run typecheck; npm test |
 | Build | T1 e fim de fase | npm run lint; npm run format:check; npm run typecheck; npm test; npm run build |
 | Docker | T9 | Gate Build; docker build -t mcp-tdd-erp4g:dev .; iniciar imagem com fixture; cliente oficial verifica health/tools/list |
-| Smoke | T10 | Gate Build; Gate Docker; npm run smoke -- --url http://127.0.0.1:3000/mcp --mode fixture |
+| Smoke | T10 | Gate Build; Gate Docker; npm run smoke -- http://127.0.0.1:3000/mcp fixture |
 | Release | T11 | Gate Smoke; executar roteiro README; revisar git diff e rastreabilidade |
 
 O bootstrap T1 ainda não possui testes de produto: npm test pode apresentar ausência explícita apenas nesse commit inicial, sem declarar cobertura. A partir de T2, nenhuma suíte comportamental pode usar passWithNoTests ou equivalente. O gate Build completo com todos os testes é obrigatório ao concluir a fase 1.
@@ -241,7 +241,7 @@ Fase 3: T9 a T11, imagem e operação.
 
 #### T10: Criar verificador de conexão ao container
 
-**Status**: Pending
+**Status**: Done
 **What**: Smoke CLI que executa as quatro tools em fixture ou origem live.
 **Where**: scripts/smoke.mjs
 **Depends on**: T9
@@ -250,10 +250,10 @@ Fase 3: T9 a T11, imagem e operação.
 **Tools**: Context7 para APIs; shell e apply_patch locais; tlc-spec-driven. cicd em T9; entregas nos gates; postman:mcp-testing pode complementar diagnóstico de protocolo, sem substituir o cliente oficial exigido.
 
 **Done when**:
-- [ ] CLI falha diante de tool ausente ou resposta inválida e fecha cliente em finally; prova funcional das quatro operações no container.
-- [ ] Gate Smoke aprovado com comandos e resultados registrados.
-- [ ] Mínimo 3 testes do CLI e 1 execução completa ao container; modo live registra fonte/versão sem baseline de hashes fixos.
-- [ ] Atualizar rastreabilidade e status na mesma alteração do commit.
+- [x] CLI falha diante de tool ausente ou resposta inválida e fecha cliente em finally; prova funcional das quatro operações no container.
+- [x] Gate Smoke aprovado com comandos e resultados registrados.
+- [x] Mínimo 3 testes do CLI e 1 execução completa ao container; modo live registra fonte/versão sem baseline de hashes fixos.
+- [x] Atualizar rastreabilidade e status na mesma alteração do commit.
 
 **Tests**: container integration. Execução real do CLI e do container coberta em tests/core.integration.test.ts.
 **Gate**: Smoke
@@ -332,6 +332,8 @@ T1 contém os arquivos de uma única toolchain. T8 inclui a entrada de processo 
 ## Evidências de execução
 
 T9: Gate Build aprovado com lint, format:check, typecheck, 4 testes unitários, 8 testes de integração e build runtime. A imagem `mcp-tdd-erp4g:dev` foi criada com ID `sha256:3ba9336728e5791f6fb6babb04216fbd034adc48355eba073acc6eeb75707f34`. Inspeções confirmaram `USER node`, somente dependências de produção, ausência de testes e TypeScript no runtime, `/health` 200, as quatro Tools via cliente oficial e encerramento SIGTERM com código 0.
+
+T10: 4 testes unitários e 10 testes de integração passaram. Três cenários exercitam o smoke: conjunto de Tools inválido, envelope inválido e fluxo completo. `npm run smoke -- http://127.0.0.1:3100/mcp live` chamou as quatro Tools no container contra o portal, selecionou `consultar-docs-tdd`, registrou a origem `https://tdd-erp.teksystem.com.br/skills/index.json`, uma versão SHA-256 e encerrou com código 0; o container também encerrou com código 0.
 
 As quantidades mínimas são piso de cenários distintos, não substituem cobertura dos requisitos. Parametrizações são permitidas; registrar quantidade real e correspondência AC → teste. Atualizar contagens apenas com justificativa, sem reduzir critérios ou remover casos para obter gate verde.
 

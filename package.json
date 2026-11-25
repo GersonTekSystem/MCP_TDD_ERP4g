@@ -13,6 +13,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
+    "smoke": "node scripts/smoke.mjs",
     "start": "node dist/src/index.js",
     "test": "npm run test:unit && npm run test:integration",
     "test:integration": "npm run build --silent && node --test dist/tests/core.integration.test.js",

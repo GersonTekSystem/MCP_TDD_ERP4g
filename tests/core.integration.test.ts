@@ -17,6 +17,23 @@ import { SkillsService } from '../src/skills/service.js';
 const digest = (value: string | Uint8Array): string =>
   createHash('sha256').update(value).digest('hex');
 
+interface SmokeModule {
+  validateToolSet(tools: Array<{ name?: string }>): void;
+  validateEnvelope(tool: string, response: unknown): Record<string, unknown>;
+  runSmoke(options: { url: string; mode: 'fixture' | 'live' }): Promise<{
+    ok: boolean;
+    tools: string[];
+    skill: string;
+    file: string;
+    catalogVersion: string;
+  }>;
+}
+
+async function loadSmokeModule(): Promise<SmokeModule> {
+  const moduleUrl = new URL('../../scripts/smoke.mjs', import.meta.url).href;
+  return (await import(moduleUrl)) as SmokeModule;
+}
+
 function catalogFixture() {
   const markdown = '# Alfa\r\n\r\nSkill de criação.';
   const reference = '{"ok":true}\n';
@@ -239,6 +256,46 @@ void test('core: repositório compartilha snapshot e invalida conteúdo adultera
   assert.equal(indexReads, 2);
 });
 
+void test('smoke: rejeita um conjunto incompleto ou inesperado de Tools', async () => {
+  const smoke = await loadSmokeModule();
+  assert.throws(
+    () => smoke.validateToolSet([{ name: 'list_skills' }]),
+    /exatamente as quatro Tools/,
+  );
+  assert.throws(
+    () =>
+      smoke.validateToolSet([
+        { name: 'list_skills' },
+        { name: 'get_skill' },
+        { name: 'get_skill_file' },
+        { name: 'unexpected' },
+      ]),
+    /exatamente as quatro Tools/,
+  );
+});
+
+void test('smoke: rejeita erro e representações divergentes da Tool', async () => {
+  const smoke = await loadSmokeModule();
+  assert.throws(
+    () => smoke.validateEnvelope('list_skills', { isError: true }),
+    /list_skills retornou isError/,
+  );
+  assert.throws(
+    () =>
+      smoke.validateEnvelope('list_skills', {
+        structuredContent: {
+          ok: true,
+          sourceUrl: 'https://docs.example/skills/index.json',
+          catalogVersion: digest('catalog'),
+          catalogFetchedAt: '2026-11-25T12:00:00.000Z',
+          data: {},
+        },
+        content: [{ type: 'text', text: '{"ok":false}' }],
+      }),
+    /representações divergentes/,
+  );
+});
+
 void test('core: HTTP expõe health, protege Origin e atende cliente MCP stateless', async (context) => {
   const fixture = catalogFixture();
   const agents = '# Agents\n';
@@ -291,4 +348,15 @@ void test('core: HTTP expõe health, protege Origin e atende cliente MCP statele
   const structured = result.structuredContent as { data: { content: string } };
   assert.equal(structured.data.content, fixture.markdown);
   assert.equal(transport.sessionId, undefined);
+
+  const smokeModule = await loadSmokeModule();
+  const smokeResult = await smokeModule.runSmoke({
+    url: new URL('/mcp', baseUrl).href,
+    mode: 'fixture',
+  });
+  assert.equal(smokeResult.ok, true);
+  assert.equal(smokeResult.skill, 'alfa');
+  assert.equal(smokeResult.file, 'SKILL.md');
+  assert.equal(smokeResult.tools.length, 4);
+  assert.match(smokeResult.catalogVersion, /^[a-f0-9]{64}$/);
 });
