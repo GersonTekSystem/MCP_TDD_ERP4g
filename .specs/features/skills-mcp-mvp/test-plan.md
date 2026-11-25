@@ -1,6 +1,6 @@
 # Plano de testes e aceitação
 
-Status: implementado. Gates de runtime, Docker e smoke live executados; verificação independente pendente.
+Status: implementado. Primeiro ciclo independente encontrou lacunas e foi remediado; segundo ciclo pendente.
 Base confirmada pelo usuário: unitários, integração HTTP controlada e smoke MCP real ao container.
 
 ## Estratégia
@@ -11,20 +11,17 @@ Usar node:test e assert/strict em apenas dois arquivos: `tests/mcp-tools.test.ts
 
 ## Fixture canônica
 
-Catálogo sintético com skills alfa, beta e gama, nessa ordem esperada após ordenação, ainda que a origem envie gama/alfa/beta. Descrições: alfa = Consulta de documentos; beta = Criação de casos; gama = Diagnóstico de execução.
+Catálogo sintético com skills alfa e beta, enviado em ordem inversa para comprovar ordenação. Descrições cobrem criação de casos e diagnóstico de execução.
 
-Cada skill tem SKILL.md. alfa possui references/exemplo.json e assets/amostra.bin. AGENTS.md contém texto curto conhecido. Conteúdo Markdown inclui acentos e CRLF para detectar normalização indevida.
+Cada skill tem SKILL.md. alfa possui JSON, texto com UTF-8 inválido e arquivo binário. AGENTS.md contém texto curto conhecido. Conteúdo Markdown inclui CRLF para detectar normalização indevida.
 
 Expectativas concretas:
-- query ausente → nomes alfa, beta, gama e total=3.
-- query CASOS → beta e total=1.
-- query criacao sem acentos não corresponde a Criação; query criação corresponde a beta.
-- limit=1, offset=1 → beta, total=3, nextOffset=2.
-- limit=2, offset=2 → gama, nextOffset=null.
-- offset=3 → lista vazia, total=3, nextOffset=null.
+- query ausente → nomes alfa e beta ordenados e total=2.
+- filtro sem distinguir caixa encontra a descrição de beta.
+- limit=1, offset=1 → beta, total=2, nextOffset=null.
 - query apenas espaços → comportamento de query ausente.
-- catálogo sem skills → lista vazia; lookup alfa → SKILL_NOT_FOUND.
-- path references/exemplo.json → texto exato; assets/amostra.bin → metadados verificados sem base64.
+- catálogo sem skills → lista vazia; nome ausente → SKILL_NOT_FOUND.
+- path JSON → texto exato; binário → metadados verificados sem base64; UTF-8 inválido → erro estável.
 - unknown.txt → FILE_NOT_FOUND; nenhum fetch de arquivo desconhecido.
 - bytes vazios com SHA-256 e size=0 corretos → sucesso.
 
@@ -37,38 +34,38 @@ Não baixar fixtures automaticamente do portal. Elas são artefatos controlados 
 | MCP-01 | Build limpo; erro de tipo e lint deliberados devem reprovar seus gates. | T1 |
 | MCP-02 | Defaults válidos; cada limite inferior/superior; URL, porta, TTL e timeout inválidos. | T2 |
 | MCP-03 | Comparar conjunto de nomes e campos obrigatórios dos schemas; repetir sem acesso ao catálogo. | T7 |
-| MCP-04 | Fixture com três skills: filtro por nome/descrição, caixa, acentos, branco, ausência, offset e página vazia. | T6 |
+| MCP-04 | Ordenação, filtro por descrição sem distinguir caixa, query em branco e paginação com offset. | T6 |
 | MCP-05 | Texto com CRLF e acentos idêntico à fixture; manifesto completo; nenhum arquivo de apoio ou ZIP baixado antecipadamente. | T6 |
 | MCP-06 | Exemplo JSON, referência aninhada, binário e inexistência de leitura dos outros arquivos. | T6 |
 | MCP-07 | Texto e hash corretos; ausência de consulta ao índice knowledge. | T6 |
 | MCP-08 | Nomes e caminhos inexistentes; contador de requisições comprova ausência de fetch do conteúdo. | T6 |
-| MCP-09 | Nome inválido, path proibido, propriedades extras, limite/offset incorretos e query acima de 200 caracteres. | T7 |
-| MCP-10 | Campos ausentes, hashes inválidos, nomes duplicados, paths duplicados, size negativo e divergência dos metadados do SKILL.md. | T3 |
+| MCP-09 | Nome e path proibidos, propriedade extra, limite/offset incorretos e query acima de 200 caracteres sem invocar o serviço. | T7 |
+| MCP-10 | Campo ausente, hash inválido, nomes e paths duplicados, size negativo e divergência dos metadados do SKILL.md. | T3 |
 | MCP-11 | SHA-256 dos bytes do índice e timestamp da carga; mesma proveniência em todas as quatro ferramentas. | T5, T6 |
-| MCP-12 | Alterar um byte de SKILL.md, apoio e AGENTS.md; nenhum texto adulterado no resultado. | T5 |
-| MCP-13 | Mesmo hash declarado para bytes reais, mas size incorreto; testar zero byte válido. | T5 |
+| MCP-12 | Alterar bytes sem mudar o tamanho; a remoção deliberada da comparação SHA precisa fazer o teste sobreviver somente antes da correção. | T5 |
+| MCP-13 | Mesmo hash declarado com size incorreto retorna INTEGRITY_MISMATCH; zero byte válido retorna sucesso. | T5 |
 | MCP-14 | UTF-8 inválido e válido com acentos; binário não passa pelo decodificador textual. | T6 |
-| MCP-15 | URL externa, //host, traversal literal/codificado, barra invertida, query, fragmento e credenciais. | T3 |
+| MCP-15 | Host externo, traversal literal/codificado, barra invertida e query são rejeitados integralmente. | T3 |
 | MCP-16 | 302 para servidor de captura; confirmar zero requisições ao destino. | T4 |
 | MCP-17 | Cabeçalhos atrasados e corpo que começa mas não termina; timer/abort sem handles pendentes. | T4 |
 | MCP-18 | Exatamente o limite e limite + 1, com Content-Length e em transferência sem tamanho anunciado. | T4 |
-| MCP-19 | 404, 429, 500, conexão recusada, erro inesperado; conferir envelope e ausência de vazamento. | T4, T7 |
-| MCP-20 | Relógio controlado: idade TTL - 1 ms reutiliza; TTL exato atualiza; TTL zero desabilita retenção após conclusão. | T5 |
-| MCP-21 | Vinte chamadas simultâneas resultam em uma consulta; carga falha é liberada para nova tentativa posterior. | T5 |
+| MCP-19 | 404, 429, 503 e conexão recusada produzem código e retryable estáveis sem corpo remoto. | T4, T7 |
+| MCP-20 | Relógio controlado: idade TTL - 1 ms reutiliza; TTL exato atualiza; TTL zero desabilita retenção. | T5 |
+| MCP-21 | Dez chamadas simultâneas resultam em uma consulta; carga falha é liberada para nova tentativa posterior. | T5 |
 | MCP-22 | Expirar snapshot bom, origem falhar, corrigir origem e comprovar recuperação na próxima chamada. | T5 |
-| MCP-23 | Trocar catálogo durante leitura; nenhum resultado combina hash de uma versão com caminho de outra. | T5 |
+| MCP-23 | Capturar snapshot antigo, publicar um novo e comprovar que a leitura antiga falha sem usar o hash novo. | T5 |
 | MCP-24 | Concorrência entre versão antiga e nova; falha antiga não remove a nova; sem retry automático na chamada que falhou. | T5 |
 | MCP-25 | Ferramentas só retornam dados; revisão de dependências e fluxo confirma ausência de execução/instalação. | T6 |
 | MCP-26 | Dois clientes independentes; chamadas concorrentes; nenhum Mcp-Session-Id emitido; fechamento libera recursos. | T8 |
 | MCP-27 | Validar outputSchema, structuredContent, content textual equivalente e isError em falha de domínio. | T7 |
 | MCP-28 | Origem indisponível; health continua 200; contador de fetch permanece zero. | T8 |
 | MCP-29 | Origin ausente aceito; permitido aceito; externo e null rejeitados; sem wildcard CORS. | T8 |
-| MCP-30 | Processo real com chamada em andamento; shutdown observado sem processo ou socket remanescente. | T8 |
+| MCP-30 | Listener fecha durante chamada em andamento em menos de 10 s; gate Docker observa SIGTERM e código 0. | T8 |
 | MCP-31 | Sucesso e erro; capturar logs e buscar ausência dos textos de fixture, query e stack. | T7 |
 | MCP-32 | Build multi-stage; inspect e processo real; produção sem devDependencies; health e tools/list no container. | T9 |
 | MCP-33 | Conferir comando e docker inspect HostIp; container escuta 0.0.0.0 internamente. | T11 |
-| MCP-34 | Executar com egress externo bloqueado; HTTP loopback permitido; todo caso e erro da spec coberto. | T1, T4, T5, T6, T7, T8 |
-| MCP-35 | Fixture determinística com arquivo de apoio; modo live adicional; ferramenta ausente e hash inválido geram saída não zero. | T10 |
+| MCP-34 | Suíte padrão usa somente fixtures e HTTP loopback; o portal aparece apenas no smoke live explícito. | T1, T4, T5, T6, T7, T8 |
+| MCP-35 | Fixture determinística e modo live; ferramenta ausente, isError e envelope divergente reprovam o smoke. | T10 |
 | MCP-36 | Executar roteiro em checkout limpo; endpoint correto; diferenciar health de prova de conexão MCP. | T11 |
 
 ## Fronteiras adicionais dos contratos

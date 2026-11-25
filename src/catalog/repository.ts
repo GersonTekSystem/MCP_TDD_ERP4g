@@ -60,7 +60,7 @@ export class CatalogRepository {
   ): Promise<Uint8Array> {
     const url = resolveCatalogUrl(this.options.baseUrl, descriptor.url);
     const bytes = await fetchBytes(url, {
-      maxBytes: descriptor.size ?? FILE_LIMIT,
+      maxBytes: FILE_LIMIT,
       timeoutMs: this.options.timeoutMs,
     });
     const validSize = descriptor.size === undefined || bytes.byteLength === descriptor.size;

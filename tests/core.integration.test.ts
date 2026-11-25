@@ -146,6 +146,12 @@ void test('core: catálogo válido preserva o contrato publicado', () => {
   assert.equal(catalog.skills[0]?.name, 'alfa');
   assert.equal(catalog.skills[0]?.files.length, 2);
   assert.equal(catalog.agents.markdown, '/AGENTS.md');
+
+  const empty = parseCatalog(
+    Buffer.from(JSON.stringify({ agents: catalog.agents, skills: [] })),
+    new URL('https://docs.example/'),
+  );
+  assert.deepEqual(empty.skills, []);
 });
 
 void test('core: catálogo rejeita conjunto ambíguo ou destino inseguro', () => {
@@ -159,7 +165,43 @@ void test('core: catálogo rejeita conjunto ambíguo ou destino inseguro', () =>
   const external = catalogFixture().manifest;
   external.skills[0]!.files[1]!.url = '//evil.example/secret.txt';
 
-  for (const manifest of [duplicate, traversal, external]) {
+  const missingField = catalogFixture().manifest;
+  delete (missingField.skills[0] as unknown as Record<string, unknown>).description;
+
+  const invalidHash = catalogFixture().manifest;
+  invalidHash.skills[0]!.files[0]!.sha256 = 'invalid';
+
+  const duplicateFile = catalogFixture().manifest;
+  duplicateFile.skills[0]!.files.push(structuredClone(duplicateFile.skills[0]!.files[0]!));
+
+  const negativeSize = catalogFixture().manifest;
+  negativeSize.skills[0]!.files[0]!.size = -1;
+
+  const divergentMarkdown = catalogFixture().manifest;
+  divergentMarkdown.skills[0]!.markdownSha256 = digest('other');
+
+  const encodedTraversal = catalogFixture().manifest;
+  encodedTraversal.skills[0]!.files[1]!.path = '%2e%2e/secret.txt';
+
+  const backslash = catalogFixture().manifest;
+  backslash.skills[0]!.files[1]!.path = 'references\\secret.txt';
+
+  const query = catalogFixture().manifest;
+  query.skills[0]!.files[1]!.url = '/skills/alfa/references/example.json?raw=1';
+
+  for (const manifest of [
+    duplicate,
+    traversal,
+    external,
+    missingField,
+    invalidHash,
+    duplicateFile,
+    negativeSize,
+    divergentMarkdown,
+    encodedTraversal,
+    backslash,
+    query,
+  ]) {
     assert.throws(
       () => parseCatalog(Buffer.from(JSON.stringify(manifest)), base),
       (error: unknown) => error instanceof Error && error.message === 'Catálogo de skills inválido',
@@ -184,44 +226,177 @@ void test('core: cliente HTTP limita origem, prazo e tamanho', async (context) =
       case '/large':
         response.end('12345');
         return;
+      case '/chunk-large':
+        response.writeHead(200, { 'transfer-encoding': 'chunked' });
+        response.write('123');
+        response.end('45');
+        return;
       case '/slow':
         setTimeout(() => response.end('tarde'), 150).unref();
+        return;
+      case '/hanging':
+        response.write('início');
+        return;
+      case '/not-found':
+        response.writeHead(404).end('privado');
+        return;
+      case '/limited':
+        response.writeHead(429).end('privado');
         return;
       default:
         response.writeHead(503).end('detalhe privado');
     }
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  context.after(() => server.close());
+  context.after(() => {
+    server.closeAllConnections();
+    server.close();
+  });
   const { port } = server.address() as AddressInfo;
   const url = (path: string) => new URL(path, `http://127.0.0.1:${port}`);
 
   const ok = await fetchBytes(url('/ok'), { maxBytes: 64, timeoutMs: 500 });
   assert.equal(new TextDecoder().decode(ok), 'conteúdo');
+  const exact = await fetchBytes(url('/large'), { maxBytes: 5, timeoutMs: 500 });
+  assert.equal(new TextDecoder().decode(exact), '12345');
 
-  const failures: Array<[string, string, number, number]> = [
-    ['/redirect', 'UPSTREAM_REDIRECT', 64, 500],
-    ['/large', 'UPSTREAM_TOO_LARGE', 4, 500],
-    ['/slow', 'UPSTREAM_TIMEOUT', 64, 25],
-    ['/failure', 'UPSTREAM_HTTP_ERROR', 64, 500],
+  const failures: Array<[string, string, boolean, number, number]> = [
+    ['/redirect', 'UPSTREAM_REDIRECT', false, 64, 500],
+    ['/large', 'UPSTREAM_TOO_LARGE', false, 4, 500],
+    ['/chunk-large', 'UPSTREAM_TOO_LARGE', false, 4, 500],
+    ['/slow', 'UPSTREAM_TIMEOUT', true, 64, 25],
+    ['/hanging', 'UPSTREAM_TIMEOUT', true, 64, 25],
+    ['/not-found', 'UPSTREAM_HTTP_ERROR', false, 64, 500],
+    ['/limited', 'UPSTREAM_HTTP_ERROR', true, 64, 500],
+    ['/failure', 'UPSTREAM_HTTP_ERROR', true, 64, 500],
   ];
-  for (const [path, code, maxBytes, timeoutMs] of failures) {
+  for (const [path, code, retryable, maxBytes, timeoutMs] of failures) {
     await assert.rejects(
       fetchBytes(url(path), { maxBytes, timeoutMs }),
-      (error: unknown) => error instanceof ServiceError && error.code === code,
+      (error: unknown) =>
+        error instanceof ServiceError && error.code === code && error.retryable === retryable,
     );
   }
   assert.equal(redirected, 0);
+
+  const unavailableServer = createServer();
+  await new Promise<void>((resolve) => unavailableServer.listen(0, '127.0.0.1', resolve));
+  const unavailablePort = (unavailableServer.address() as AddressInfo).port;
+  await new Promise<void>((resolve, reject) =>
+    unavailableServer.close((error) => (error === undefined ? resolve() : reject(error))),
+  );
+  await assert.rejects(
+    fetchBytes(new URL(`http://127.0.0.1:${unavailablePort}`), {
+      maxBytes: 64,
+      timeoutMs: 500,
+    }),
+    (error: unknown) => error instanceof ServiceError && error.code === 'UPSTREAM_UNAVAILABLE',
+  );
 });
 
 void test('core: repositório compartilha snapshot e invalida conteúdo adulterado', async (context) => {
   const fixture = catalogFixture();
+  let now = Date.parse('2026-11-25T12:00:00.000Z');
+  let indexReads = 0;
+  let indexFailure = false;
+  let reference = fixture.reference;
+  const server = createServer((request, response) => {
+    if (request.url === '/skills/index.json') {
+      indexReads += 1;
+      if (indexFailure) response.writeHead(503).end('indisponível');
+      else
+        response
+          .setHeader('content-type', 'application/json')
+          .end(JSON.stringify(fixture.manifest));
+      return;
+    }
+    if (request.url === '/skills/alfa/references/example.json') {
+      response.end(reference);
+      return;
+    }
+    if (request.url === '/empty') {
+      response.end();
+      return;
+    }
+    response.writeHead(404).end();
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  context.after(() => server.close());
+  const { port } = server.address() as AddressInfo;
+  const repository = new CatalogRepository({
+    baseUrl: new URL(`http://127.0.0.1:${port}`),
+    cacheTtlMs: 100,
+    timeoutMs: 500,
+    now: () => now,
+  });
+
+  const snapshots = await Promise.all(Array.from({ length: 10 }, () => repository.getSnapshot()));
+  assert.equal(indexReads, 1);
+  assert.equal(new Set(snapshots.map((snapshot) => snapshot.catalogVersion)).size, 1);
+
+  now += 99;
+  assert.equal(await repository.getSnapshot(), snapshots[0]);
+  assert.equal(indexReads, 1);
+
+  now += 1;
+  indexFailure = true;
+  await assert.rejects(
+    repository.getSnapshot(),
+    (error: unknown) => error instanceof ServiceError && error.code === 'UPSTREAM_HTTP_ERROR',
+  );
+  assert.equal(indexReads, 2);
+  indexFailure = false;
+  const renewed = await repository.getSnapshot();
+  assert.notEqual(renewed, snapshots[0]);
+  assert.equal(indexReads, 3);
+
+  const descriptor = renewed.catalog.skills[0]!.files[1]!;
+  const verified = await repository.readVerified(renewed, descriptor);
+  assert.equal(new TextDecoder().decode(verified), fixture.reference);
+
+  reference = fixture.reference.replace('true', 'nope');
+  await assert.rejects(
+    repository.readVerified(renewed, descriptor),
+    (error: unknown) => error instanceof ServiceError && error.code === 'INTEGRITY_MISMATCH',
+  );
+  reference = fixture.reference;
+  await repository.getSnapshot();
+  assert.equal(indexReads, 4);
+
+  const current = await repository.getSnapshot();
+  await assert.rejects(
+    repository.readVerified(current, { ...descriptor, size: descriptor.size - 1 }),
+    (error: unknown) => error instanceof ServiceError && error.code === 'INTEGRITY_MISMATCH',
+  );
+
+  const empty = await repository.readVerified(current, {
+    url: '/empty',
+    sha256: digest(''),
+    size: 0,
+  });
+  assert.equal(empty.byteLength, 0);
+
+  assert.equal(indexReads, 4);
+  const noCache = new CatalogRepository({
+    baseUrl: new URL(`http://127.0.0.1:${port}`),
+    cacheTtlMs: 0,
+    timeoutMs: 500,
+    now: () => now,
+  });
+  await noCache.getSnapshot();
+  await noCache.getSnapshot();
+  assert.equal(indexReads, 6);
+});
+
+void test('core: mismatch antigo preserva snapshot mais novo sem misturar versões', async (context) => {
+  const fixture = catalogFixture();
+  let now = 1_000;
   let indexReads = 0;
   let reference = fixture.reference;
   const server = createServer((request, response) => {
     if (request.url === '/skills/index.json') {
       indexReads += 1;
-      response.setHeader('content-type', 'application/json').end(JSON.stringify(fixture.manifest));
+      response.end(JSON.stringify(fixture.manifest));
       return;
     }
     if (request.url === '/skills/alfa/references/example.json') {
@@ -232,28 +407,35 @@ void test('core: repositório compartilha snapshot e invalida conteúdo adultera
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   context.after(() => server.close());
-  const { port } = server.address() as AddressInfo;
+  const port = (server.address() as AddressInfo).port;
   const repository = new CatalogRepository({
     baseUrl: new URL(`http://127.0.0.1:${port}`),
-    cacheTtlMs: 60_000,
+    cacheTtlMs: 10,
     timeoutMs: 500,
+    now: () => now,
   });
 
-  const snapshots = await Promise.all(Array.from({ length: 10 }, () => repository.getSnapshot()));
-  assert.equal(indexReads, 1);
-  assert.equal(new Set(snapshots.map((snapshot) => snapshot.catalogVersion)).size, 1);
+  const oldSnapshot = await repository.getSnapshot();
+  const oldDescriptor = oldSnapshot.catalog.skills[0]!.files[1]!;
+  reference = fixture.reference.replace('true', 'nope');
+  fixture.manifest.skills[0]!.files[1]!.sha256 = digest(reference);
+  fixture.manifest.skills[0]!.files[1]!.size = Buffer.byteLength(reference);
+  now += 10;
+  const newSnapshot = await repository.getSnapshot();
+  assert.notEqual(newSnapshot.catalogVersion, oldSnapshot.catalogVersion);
+  assert.equal(indexReads, 2);
 
-  const descriptor = snapshots[0]!.catalog.skills[0]!.files[1]!;
-  const verified = await repository.readVerified(snapshots[0]!, descriptor);
-  assert.equal(new TextDecoder().decode(verified), fixture.reference);
-
-  reference = 'adulterado';
   await assert.rejects(
-    repository.readVerified(snapshots[0]!, descriptor),
+    repository.readVerified(oldSnapshot, oldDescriptor),
     (error: unknown) => error instanceof ServiceError && error.code === 'INTEGRITY_MISMATCH',
   );
-  await repository.getSnapshot();
+  assert.equal(await repository.getSnapshot(), newSnapshot);
   assert.equal(indexReads, 2);
+  const newBytes = await repository.readVerified(
+    newSnapshot,
+    newSnapshot.catalog.skills[0]!.files[1]!,
+  );
+  assert.equal(new TextDecoder().decode(newBytes), reference);
 });
 
 void test('smoke: rejeita um conjunto incompleto ou inesperado de Tools', async () => {
@@ -299,6 +481,12 @@ void test('smoke: rejeita erro e representações divergentes da Tool', async ()
 void test('core: HTTP expõe health, protege Origin e atende cliente MCP stateless', async (context) => {
   const fixture = catalogFixture();
   const agents = '# Agents\n';
+  let catalogReads = 0;
+  let delaySkill = false;
+  let notifySkillRequest: (() => void) | undefined;
+  const skillRequestStarted = new Promise<void>((resolve) => {
+    notifySkillRequest = resolve;
+  });
   const catalogServer = createServer((request, response) => {
     const bodies = new Map<string, string>([
       ['/skills/index.json', JSON.stringify(fixture.manifest)],
@@ -307,8 +495,17 @@ void test('core: HTTP expõe health, protege Origin e atende cliente MCP statele
       ['/AGENTS.md', agents],
     ]);
     const body = bodies.get(request.url ?? '');
-    if (body === undefined) response.writeHead(404).end();
-    else response.end(body);
+    if (body === undefined) {
+      response.writeHead(404).end();
+      return;
+    }
+    catalogReads += 1;
+    if (delaySkill && request.url === '/skills/alfa/SKILL.md') {
+      notifySkillRequest?.();
+      setTimeout(() => response.end(body), 100).unref();
+      return;
+    }
+    response.end(body);
   });
   await new Promise<void>((resolve) => catalogServer.listen(0, '127.0.0.1', resolve));
   context.after(() => catalogServer.close());
@@ -332,22 +529,38 @@ void test('core: HTTP expõe health, protege Origin e atende cliente MCP statele
 
   const health = await fetch(new URL('/health', baseUrl));
   assert.deepEqual(await health.json(), { status: 'ok', version: '0.1.0' });
+  const allowed = await fetch(new URL('/health', baseUrl), {
+    headers: { origin: 'https://allowed.example' },
+  });
+  assert.equal(allowed.status, 200);
   const forbidden = await fetch(new URL('/health', baseUrl), {
     headers: { origin: 'https://evil.example' },
   });
   assert.equal(forbidden.status, 403);
+  const nullOrigin = await fetch(new URL('/health', baseUrl), { headers: { origin: 'null' } });
+  assert.equal(nullOrigin.status, 403);
+  assert.equal(catalogReads, 0);
 
   const client = new Client({ name: 'core-integration', version: '1.0.0' });
   const transport = new StreamableHTTPClientTransport(new URL('/mcp', baseUrl));
   await client.connect(transport);
   context.after(() => client.close());
+  const secondClient = new Client({ name: 'core-integration-2', version: '1.0.0' });
+  const secondTransport = new StreamableHTTPClientTransport(new URL('/mcp', baseUrl));
+  await secondClient.connect(secondTransport);
+  context.after(() => secondClient.close());
   const tools = await client.listTools();
   assert.equal(tools.tools.length, 4);
-  const result = await client.callTool({ name: 'get_skill', arguments: { name: 'alfa' } });
+  const [result, contextResult] = await Promise.all([
+    client.callTool({ name: 'get_skill', arguments: { name: 'alfa' } }),
+    secondClient.callTool({ name: 'get_project_context', arguments: {} }),
+  ]);
   assert.equal(result.isError ?? false, false);
+  assert.equal(contextResult.isError ?? false, false);
   const structured = result.structuredContent as { data: { content: string } };
   assert.equal(structured.data.content, fixture.markdown);
   assert.equal(transport.sessionId, undefined);
+  assert.equal(secondTransport.sessionId, undefined);
 
   const smokeModule = await loadSmokeModule();
   const smokeResult = await smokeModule.runSmoke({
@@ -359,4 +572,15 @@ void test('core: HTTP expõe health, protege Origin e atende cliente MCP statele
   assert.equal(smokeResult.file, 'SKILL.md');
   assert.equal(smokeResult.tools.length, 4);
   assert.match(smokeResult.catalogVersion, /^[a-f0-9]{64}$/);
+
+  delaySkill = true;
+  const inFlight = client.callTool({ name: 'get_skill', arguments: { name: 'alfa' } });
+  await skillRequestStarted;
+  const stopStarted = performance.now();
+  const stopping = application.stop();
+  const inFlightResult = await inFlight;
+  await stopping;
+  assert.equal(inFlightResult.isError ?? false, false);
+  assert.ok(performance.now() - stopStarted < 10_000);
+  await assert.rejects(fetch(new URL('/health', baseUrl)));
 });

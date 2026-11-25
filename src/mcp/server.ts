@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
 
+import { catalogFilePathSchema } from '../catalog/schema.js';
 import { ServiceError } from '../errors.js';
 import type { SkillsService } from '../skills/service.js';
 import { SERVICE_NAME, SERVICE_VERSION } from '../version.js';
@@ -200,7 +201,7 @@ export function createMcpServer(
       inputSchema: z
         .object({
           name: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-          path: z.string().min(1).max(240),
+          path: catalogFilePathSchema,
         })
         .strict(),
       outputSchema: outputs.file,

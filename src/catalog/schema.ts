@@ -9,18 +9,20 @@ const skillNameSchema = z
 const absolutePathSchema = z.string().regex(/^\/(?!\/)[A-Za-z0-9._/-]+$/);
 const segmentPattern = /^[A-Za-z0-9._-]+$/;
 
+export const catalogFilePathSchema = z
+  .string()
+  .min(1)
+  .max(240)
+  .refine((path) => {
+    const segments = path.split('/');
+    return segments.every(
+      (segment) =>
+        segment.length > 0 && segment !== '.' && segment !== '..' && segmentPattern.test(segment),
+    );
+  });
+
 const fileSchema = z.object({
-  path: z
-    .string()
-    .min(1)
-    .max(240)
-    .refine((path) => {
-      const segments = path.split('/');
-      return segments.every(
-        (segment) =>
-          segment.length > 0 && segment !== '.' && segment !== '..' && segmentPattern.test(segment),
-      );
-    }),
+  path: catalogFilePathSchema,
   url: absolutePathSchema,
   sha256: hashSchema,
   size: z.number().int().min(0).max(2_097_152),

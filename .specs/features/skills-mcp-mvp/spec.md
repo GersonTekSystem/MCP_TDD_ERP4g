@@ -1,7 +1,7 @@
 # Skills MCP MVP Specification
 
 Data: 2026-11-25. Escopo: Large, com desenho e tarefas explícitos.
-Status: especificação preparada; implementação pendente.
+Status: implementação concluída; segundo ciclo de verificação independente pendente.
 Documento normativo junto de design.md e CONSTITUTION.md.
 
 ## Problem Statement
@@ -10,10 +10,10 @@ As skills do TDD ERP já são publicadas em HTTP, mas o agente precisa conhecer 
 
 ## Goals
 
-- [ ] Descobrir e ler skills, referências e contexto por quatro ferramentas MCP.
-- [ ] Rastrear a origem e verificar a integridade dos arquivos entregues.
-- [ ] Executar em Docker e provar a conexão com um cliente MCP real.
-- [ ] Atualizar o catálogo após o TTL sem reconstruir a imagem.
+- [x] Descobrir e ler skills, referências e contexto por quatro ferramentas MCP.
+- [x] Rastrear a origem e verificar a integridade dos arquivos entregues.
+- [x] Executar em Docker e provar a conexão com um cliente MCP real.
+- [x] Atualizar o catálogo após o TTL sem reconstruir a imagem.
 
 ## Out of Scope
 
@@ -43,7 +43,7 @@ As skills do TDD ERP já são publicadas em HTTP, mas o agente precisa conhecer 
 | A7 — Falha de integridade | Falhar a chamada; invalidar snapshot afetado; próxima chamada recarrega | Evita misturar versões durante publicação não atômica | Escolha técnica |
 | A8 — Desenvolvimento | Node 24, SDK v2, npm e TypeScript strict | Reutiliza o ecossistema do projeto de origem | TypeScript confirmado; detalhes técnicos |
 | A9 — Limites | 1000 skills, 100 arquivos/skill, índice 1 MiB, arquivo 2 MiB | Limites locais suficientes ao catálogo observado e verificáveis | Premissa ajustável por nova revisão |
-| A10 — Etapa atual | Entregar especificação e planejamento; execução registrada como pendente | Pedido final do usuário: criar constituição e demais artefatos SDD | Solicitado |
+| A10 — Etapa atual | Implementar e verificar o MVP especificado | Pedido atual do usuário: entregar versão inicialmente testável | Solicitado |
 
 **Open questions:** none — todas as escolhas sem resposta individual estão registradas como premissas, sem afirmar aprovação do usuário.
 

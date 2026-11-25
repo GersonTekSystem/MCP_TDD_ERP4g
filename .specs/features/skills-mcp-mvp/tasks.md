@@ -331,11 +331,13 @@ T1 contém os arquivos de uma única toolchain. T8 inclui a entrada de processo 
 
 ## Evidências de execução
 
-T9: Gate Build aprovado com lint, format:check, typecheck, 4 testes unitários, 8 testes de integração e build runtime. A imagem `mcp-tdd-erp4g:dev` foi criada com ID `sha256:3ba9336728e5791f6fb6babb04216fbd034adc48355eba073acc6eeb75707f34`. Inspeções confirmaram `USER node`, somente dependências de produção, ausência de testes e TypeScript no runtime, `/health` 200, as quatro Tools via cliente oficial e encerramento SIGTERM com código 0.
+T9: Gate Build aprovado com lint, format:check, typecheck, testes e build runtime. A imagem final `mcp-tdd-erp4g:dev` foi reconstruída com ID `sha256:26290aaea817b9c6406f2602ef4c6d03766790c64a25f8c1bcc39acf359c980c`. Inspeções confirmaram `USER node`, somente dependências de produção, ausência de testes e TypeScript no runtime, `/health` 200, as quatro Tools via cliente oficial e encerramento SIGTERM com código 0.
 
-T10: 4 testes unitários e 10 testes de integração passaram. Três cenários exercitam o smoke: conjunto de Tools inválido, envelope inválido e fluxo completo. `npm run smoke -- http://127.0.0.1:3100/mcp live` chamou as quatro Tools no container contra o portal, selecionou `consultar-docs-tdd`, registrou a origem `https://tdd-erp.teksystem.com.br/skills/index.json`, uma versão SHA-256 e encerrou com código 0; o container também encerrou com código 0.
+T10: 4 testes unitários e 11 testes de integração passaram. Três cenários exercitam o smoke: conjunto de Tools inválido, envelope inválido e fluxo completo. `npm run smoke -- http://127.0.0.1:3100/mcp live` chamou as quatro Tools no container contra o portal, selecionou `consultar-docs-tdd`, registrou a origem `https://tdd-erp.teksystem.com.br/skills/index.json`, uma versão SHA-256 e encerrou com código 0; o container também encerrou com código 0.
 
 T11: o roteiro do README foi conferido com build da imagem, bind publicado em `127.0.0.1`, `/health`, conexão pelo cliente oficial, smoke das quatro Tools, inspeção/logs e parada com código 0. Configuração, diagnóstico, domínios separados e a limitação de instalação local estão documentados.
+
+Validação C1: FAIL. Gates e Docker passaram, mas o sensor eliminou apenas 1/3 mutações. Remediação: teste SHA com tamanho constante, TTL/renovação/TTL zero, mismatch de size com código correto, schema de path compartilhado, binário, UTF-8 inválido, ausências sem fetch, snapshots antigo/novo, dois clientes, logs e fechamento durante chamada em andamento. Segundo ciclo independente pendente.
 
 As quantidades mínimas são piso de cenários distintos, não substituem cobertura dos requisitos. Parametrizações são permitidas; registrar quantidade real e correspondência AC → teste. Atualizar contagens apenas com justificativa, sem reduzir critérios ou remover casos para obter gate verde.
 
