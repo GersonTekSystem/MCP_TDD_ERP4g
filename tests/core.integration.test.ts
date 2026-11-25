@@ -4,11 +4,15 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { test } from 'node:test';
 
+import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
+
 import { fetchBytes } from '../src/catalog/fetch.js';
 import { CatalogRepository } from '../src/catalog/repository.js';
 import { parseCatalog } from '../src/catalog/schema.js';
-import { loadConfig } from '../src/config.js';
+import { type Config, loadConfig } from '../src/config.js';
 import { ServiceError } from '../src/errors.js';
+import { createHttpApplication } from '../src/http/app.js';
+import { SkillsService } from '../src/skills/service.js';
 
 const digest = (value: string | Uint8Array): string =>
   createHash('sha256').update(value).digest('hex');
@@ -233,4 +237,58 @@ void test('core: repositório compartilha snapshot e invalida conteúdo adultera
   );
   await repository.getSnapshot();
   assert.equal(indexReads, 2);
+});
+
+void test('core: HTTP expõe health, protege Origin e atende cliente MCP stateless', async (context) => {
+  const fixture = catalogFixture();
+  const agents = '# Agents\n';
+  const catalogServer = createServer((request, response) => {
+    const bodies = new Map<string, string>([
+      ['/skills/index.json', JSON.stringify(fixture.manifest)],
+      ['/skills/alfa/SKILL.md', fixture.markdown],
+      ['/skills/alfa/references/example.json', fixture.reference],
+      ['/AGENTS.md', agents],
+    ]);
+    const body = bodies.get(request.url ?? '');
+    if (body === undefined) response.writeHead(404).end();
+    else response.end(body);
+  });
+  await new Promise<void>((resolve) => catalogServer.listen(0, '127.0.0.1', resolve));
+  context.after(() => catalogServer.close());
+  const catalogPort = (catalogServer.address() as AddressInfo).port;
+  const config: Config = {
+    host: '127.0.0.1',
+    port: 3000,
+    catalogBaseUrl: new URL(`http://127.0.0.1:${catalogPort}`),
+    catalogCacheTtlMs: 60_000,
+    upstreamTimeoutMs: 500,
+    allowedOrigins: ['https://allowed.example'],
+  };
+  const repository = new CatalogRepository({
+    baseUrl: config.catalogBaseUrl,
+    cacheTtlMs: config.catalogCacheTtlMs,
+    timeoutMs: config.upstreamTimeoutMs,
+  });
+  const application = createHttpApplication(config, new SkillsService(repository), () => undefined);
+  const baseUrl = await application.start(0);
+  context.after(() => application.stop());
+
+  const health = await fetch(new URL('/health', baseUrl));
+  assert.deepEqual(await health.json(), { status: 'ok', version: '0.1.0' });
+  const forbidden = await fetch(new URL('/health', baseUrl), {
+    headers: { origin: 'https://evil.example' },
+  });
+  assert.equal(forbidden.status, 403);
+
+  const client = new Client({ name: 'core-integration', version: '1.0.0' });
+  const transport = new StreamableHTTPClientTransport(new URL('/mcp', baseUrl));
+  await client.connect(transport);
+  context.after(() => client.close());
+  const tools = await client.listTools();
+  assert.equal(tools.tools.length, 4);
+  const result = await client.callTool({ name: 'get_skill', arguments: { name: 'alfa' } });
+  assert.equal(result.isError ?? false, false);
+  const structured = result.structuredContent as { data: { content: string } };
+  assert.equal(structured.data.content, fixture.markdown);
+  assert.equal(transport.sessionId, undefined);
 });

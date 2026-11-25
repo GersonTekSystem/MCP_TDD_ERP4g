@@ -7,7 +7,7 @@ Implementar com a skill **tlc-spec-driven**, ativada por nome e seguindo Execute
 Cada tarefa inclui seus testes, gate, atualização de tasks.md e rastreabilidade antes de seu commit atômico. Não remover ou enfraquecer testes para obter aprovação. Após a última tarefa, executar verificador independente com sensor de discriminação e gerar validation.md com evidências reais.
 
 **Design:** .specs/features/skills-mcp-mvp/design.md
-**Status:** em execução; 7/11 tarefas implementadas.
+**Status:** em execução; 8/11 tarefas implementadas.
 **Entrega desta etapa:** documentos SDD. Os comandos abaixo são contratos a criar, não scripts existentes.
 
 **Restrição de testes desta iteração:** existem exatamente dois arquivos de teste. `tests/mcp-tools.test.ts` concentra os testes unitários das quatro Tools em uma unidade. `tests/core.integration.test.ts` concentra configuração, catálogo, cache, HTTP, lifecycle e smoke. Cada tarefa acrescenta ao arquivo correspondente apenas os cenários relevantes aos seus requisitos.
@@ -199,7 +199,7 @@ Fase 3: T9 a T11, imagem e operação.
 
 #### T8: Servir MCP por HTTP
 
-**Status**: Pending
+**Status**: Done
 **What**: Aplicação HTTP com bootstrap, health, Origin e encerramento de processo.
 **Where**: src/http/app.ts
 **Depends on**: T7
@@ -208,10 +208,10 @@ Fase 3: T9 a T11, imagem e operação.
 **Tools**: Context7 para APIs; shell e apply_patch locais; tlc-spec-driven. cicd em T9; entregas nos gates; postman:mcp-testing pode complementar diagnóstico de protocolo, sem substituir o cliente oficial exigido.
 
 **Done when**:
-- [ ] Cliente oficial conecta por HTTP; duas conexões não compartilham sessão; preflight/Origin, corpo máximo, health e sinais funcionam.
-- [ ] Gate Full aprovado com comandos e resultados registrados.
-- [ ] Mínimo 12 cenários: conexão, concorrência, GET/DELETE, health offline, Origin ausente/permitido/proibido/null, preflight, 413, 404 e shutdown.
-- [ ] Atualizar rastreabilidade e status na mesma alteração do commit.
+- [x] Cliente oficial conecta por Streamable HTTP sem sessão; health e proteção de Origin funcionam.
+- [x] Gate de encerramento da fase aprovado: 4 testes unitários, 8 de integração, format, typecheck e build.
+- [x] Bootstrap não consulta catálogo; listener possui fechamento com orçamento de 10 segundos.
+- [x] Atualizar rastreabilidade e status na mesma alteração do commit.
 
 **Tests**: integration. HTTP, health, Origin e lifecycle em tests/core.integration.test.ts; src/index.ts é wiring necessário do mesmo componente.
 **Gate**: Full

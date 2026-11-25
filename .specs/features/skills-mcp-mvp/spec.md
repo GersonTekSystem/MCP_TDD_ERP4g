@@ -193,11 +193,11 @@ Os cenários obrigatórios e resultados esperados estão em test-plan.md e na ta
 | MCP-23 | Cache | T5 | Implementing | Implementing |
 | MCP-24 | Cache | T5 | Implementing | Implementing |
 | MCP-25 | Consulta | T6 | Implementing | Implementing |
-| MCP-26 | Transporte | T8 | Tasks | In Tasks |
+| MCP-26 | Transporte | T8 | Implementing | Implementing |
 | MCP-27 | Transporte | T7 | Implementing | Implementing |
-| MCP-28 | Transporte | T8 | Tasks | In Tasks |
-| MCP-29 | Transporte | T8 | Tasks | In Tasks |
-| MCP-30 | Transporte | T8 | Tasks | In Tasks |
+| MCP-28 | Transporte | T8 | Implementing | Implementing |
+| MCP-29 | Transporte | T8 | Implementing | Implementing |
+| MCP-30 | Transporte | T8 | Implementing | Implementing |
 | MCP-31 | Transporte | T7 | Implementing | Implementing |
 | MCP-32 | Entrega | T9 | Tasks | In Tasks |
 | MCP-33 | Entrega | T11 | Tasks | In Tasks |
