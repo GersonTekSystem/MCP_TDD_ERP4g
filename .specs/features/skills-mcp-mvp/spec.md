@@ -170,13 +170,13 @@ Os cenários obrigatórios e resultados esperados estão em test-plan.md e na ta
 | --- | --- | --- | --- | --- |
 | MCP-01 | Base | T1 | Implementing | Implementing |
 | MCP-02 | Base | T2 | Implementing | Implementing |
-| MCP-03 | Consulta | T7 | Tasks | In Tasks |
+| MCP-03 | Consulta | T7 | Implementing | Implementing |
 | MCP-04 | Consulta | T6 | Implementing | Implementing |
 | MCP-05 | Consulta | T6 | Implementing | Implementing |
 | MCP-06 | Consulta | T6 | Implementing | Implementing |
 | MCP-07 | Consulta | T6 | Implementing | Implementing |
 | MCP-08 | Consulta | T6 | Implementing | Implementing |
-| MCP-09 | Consulta | T7 | Tasks | In Tasks |
+| MCP-09 | Consulta | T7 | Implementing | Implementing |
 | MCP-10 | Origem | T3 | Implementing | Implementing |
 | MCP-11 | Origem | T5, T6 | Implementing | Implementing |
 | MCP-12 | Origem | T5 | Implementing | Implementing |
@@ -194,11 +194,11 @@ Os cenários obrigatórios e resultados esperados estão em test-plan.md e na ta
 | MCP-24 | Cache | T5 | Implementing | Implementing |
 | MCP-25 | Consulta | T6 | Implementing | Implementing |
 | MCP-26 | Transporte | T8 | Tasks | In Tasks |
-| MCP-27 | Transporte | T7 | Tasks | In Tasks |
+| MCP-27 | Transporte | T7 | Implementing | Implementing |
 | MCP-28 | Transporte | T8 | Tasks | In Tasks |
 | MCP-29 | Transporte | T8 | Tasks | In Tasks |
 | MCP-30 | Transporte | T8 | Tasks | In Tasks |
-| MCP-31 | Transporte | T7 | Tasks | In Tasks |
+| MCP-31 | Transporte | T7 | Implementing | Implementing |
 | MCP-32 | Entrega | T9 | Tasks | In Tasks |
 | MCP-33 | Entrega | T11 | Tasks | In Tasks |
 | MCP-34 | Entrega | T1, T4, T5, T6, T7, T8 | Tasks | In Tasks |

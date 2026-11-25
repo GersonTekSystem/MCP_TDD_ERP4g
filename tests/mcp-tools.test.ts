@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 
+import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
+
 import type { CatalogSnapshot, ContentDescriptor } from '../src/catalog/repository.js';
 import type { Catalog } from '../src/catalog/schema.js';
-import { ServiceError } from '../src/errors.js';
+import { createMcpServer } from '../src/mcp/server.js';
 import { SkillsService } from '../src/skills/service.js';
 
 const sha256 = (value: string | Uint8Array) => createHash('sha256').update(value).digest('hex');
@@ -81,44 +83,110 @@ const repository = {
 };
 const service = new SkillsService(repository);
 
+async function withClient<T>(callback: (client: Client) => Promise<T>): Promise<T> {
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const server = createMcpServer(service, () => undefined);
+  const client = new Client({ name: 'mcp-tools-test', version: '1.0.0' });
+  await server.connect(serverTransport);
+  await client.connect(clientTransport);
+  try {
+    return await callback(client);
+  } finally {
+    await client.close();
+    await server.close();
+  }
+}
+
+async function callTool(
+  client: Client,
+  name: string,
+  args: Record<string, unknown>,
+  isError = false,
+) {
+  const response = await client.callTool({ name, arguments: args });
+  assert.equal(response.isError ?? false, isError);
+  const block = response.content[0];
+  assert.equal(block?.type, 'text');
+  const envelope = JSON.parse((block as { type: 'text'; text: string }).text) as Record<
+    string,
+    unknown
+  >;
+  assert.deepEqual(response.structuredContent, envelope);
+  return envelope;
+}
+
 void test('tool list_skills: filtra, ordena e pagina', async () => {
-  const result = await service.listSkills({ query: 'ção', limit: 1, offset: 0 });
-  assert.equal(result.sourceUrl, 'https://docs.example/skills/index.json');
-  assert.deepEqual(result.data, {
-    skills: [{ name: 'alfa', description: 'Criação de casos' }],
-    total: 2,
-    limit: 1,
-    offset: 0,
-    nextOffset: 1,
+  await withClient(async (client) => {
+    const listed = await client.listTools();
+    assert.deepEqual(listed.tools.map((tool) => tool.name).sort(), [
+      'get_project_context',
+      'get_skill',
+      'get_skill_file',
+      'list_skills',
+    ]);
+    assert.ok(listed.tools.every((tool) => tool.inputSchema.type === 'object'));
+    assert.ok(listed.tools.every((tool) => tool.outputSchema?.type !== undefined));
+
+    const result = await callTool(client, 'list_skills', { query: 'ção', limit: 1, offset: 0 });
+    assert.equal(result.sourceUrl, 'https://docs.example/skills/index.json');
+    assert.deepEqual(result.data, {
+      skills: [{ name: 'alfa', description: 'Criação de casos' }],
+      total: 2,
+      limit: 1,
+      offset: 0,
+      nextOffset: 1,
+    });
   });
 });
 
 void test('tool get_skill: entrega instrução integral e manifesto de apoio', async () => {
-  const result = await service.getSkill('alfa');
-  assert.equal(result.data.content, '# Alfa\r\n');
-  assert.equal(result.data.files[1]?.path, 'references/example.json');
-  assert.deepEqual(result.data.download, {
-    url: 'https://docs.example/downloads/alfa.zip',
-    sha256: catalog.skills[1]!.zipSha256,
-    verified: false,
+  await withClient(async (client) => {
+    const result = await callTool(client, 'get_skill', { name: 'alfa' });
+    const data = result.data as Record<string, unknown>;
+    assert.equal(data.content, '# Alfa\r\n');
+    assert.equal((data.files as Array<{ path: string }>)[1]?.path, 'references/example.json');
+    assert.deepEqual(data.download, {
+      url: 'https://docs.example/downloads/alfa.zip',
+      sha256: catalog.skills[1]!.zipSha256,
+      verified: false,
+    });
   });
 });
 
 void test('tool get_skill_file: valida e devolve somente o apoio solicitado', async () => {
-  const result = await service.getSkillFile('alfa', 'references/example.json');
-  assert.equal(result.data.kind, 'text');
-  assert.equal(result.data.content, '{"ok":true}\n');
-  assert.equal(result.data.mimeType, 'application/json');
+  await withClient(async (client) => {
+    const result = await callTool(client, 'get_skill_file', {
+      name: 'alfa',
+      path: 'references/example.json',
+    });
+    const data = result.data as Record<string, unknown>;
+    assert.equal(data.kind, 'text');
+    assert.equal(data.content, '{"ok":true}\n');
+    assert.equal(data.mimeType, 'application/json');
 
-  await assert.rejects(
-    service.getSkillFile('alfa', 'unknown.txt'),
-    (error: unknown) => error instanceof ServiceError && error.code === 'FILE_NOT_FOUND',
-  );
+    const failure = await callTool(
+      client,
+      'get_skill_file',
+      { name: 'alfa', path: 'unknown.txt' },
+      true,
+    );
+    assert.deepEqual(failure, {
+      ok: false,
+      error: {
+        code: 'FILE_NOT_FOUND',
+        message: 'Arquivo da skill não encontrado',
+        retryable: false,
+      },
+    });
+  });
 });
 
 void test('tool get_project_context: entrega AGENTS.md com hash e proveniência', async () => {
-  const result = await service.getProjectContext();
-  assert.equal(result.data.content, '# Agents\n');
-  assert.equal(result.data.sha256, catalog.agents.sha256);
-  assert.equal(result.catalogVersion, snapshot.catalogVersion);
+  await withClient(async (client) => {
+    const result = await callTool(client, 'get_project_context', {});
+    const data = result.data as Record<string, unknown>;
+    assert.equal(data.content, '# Agents\n');
+    assert.equal(data.sha256, catalog.agents.sha256);
+    assert.equal(result.catalogVersion, snapshot.catalogVersion);
+  });
 });

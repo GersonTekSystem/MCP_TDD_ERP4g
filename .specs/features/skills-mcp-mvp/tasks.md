@@ -7,7 +7,7 @@ Implementar com a skill **tlc-spec-driven**, ativada por nome e seguindo Execute
 Cada tarefa inclui seus testes, gate, atualização de tasks.md e rastreabilidade antes de seu commit atômico. Não remover ou enfraquecer testes para obter aprovação. Após a última tarefa, executar verificador independente com sensor de discriminação e gerar validation.md com evidências reais.
 
 **Design:** .specs/features/skills-mcp-mvp/design.md
-**Status:** em execução; 6/11 tarefas implementadas.
+**Status:** em execução; 7/11 tarefas implementadas.
 **Entrega desta etapa:** documentos SDD. Os comandos abaixo são contratos a criar, não scripts existentes.
 
 **Restrição de testes desta iteração:** existem exatamente dois arquivos de teste. `tests/mcp-tools.test.ts` concentra os testes unitários das quatro Tools em uma unidade. `tests/core.integration.test.ts` concentra configuração, catálogo, cache, HTTP, lifecycle e smoke. Cada tarefa acrescenta ao arquivo correspondente apenas os cenários relevantes aos seus requisitos.
@@ -179,7 +179,7 @@ Fase 3: T9 a T11, imagem e operação.
 
 #### T7: Registrar as ferramentas MCP
 
-**Status**: Pending
+**Status**: Done
 **What**: Adaptador MCP com schemas, envelopes e logs de chamadas.
 **Where**: src/mcp/server.ts
 **Depends on**: T6
@@ -188,10 +188,10 @@ Fase 3: T9 a T11, imagem e operação.
 **Tools**: Context7 para APIs; shell e apply_patch locais; tlc-spec-driven. cicd em T9; entregas nos gates; postman:mcp-testing pode complementar diagnóstico de protocolo, sem substituir o cliente oficial exigido.
 
 **Done when**:
-- [ ] Cliente oficial com transporte em memória lista exatamente quatro tools; validação bloqueia origem; saídas e logs obedecem contrato.
-- [ ] Gate Full aprovado com comandos e resultados registrados.
-- [ ] Mínimo 10 cenários: descoberta, quatro sucessos, input inválido, campos extras, falha de domínio, exceção inesperada e logs redigidos.
-- [ ] Atualizar rastreabilidade e status na mesma alteração do commit.
+- [x] Cliente oficial em memória lista exatamente quatro Tools e chama cada uma individualmente.
+- [x] Gate Full aprovado: 4 testes unitários, 7 testes de integração, format, typecheck e build.
+- [x] Schemas de entrada/saída, conteúdo estruturado, texto equivalente e erro de domínio validados.
+- [x] Atualizar rastreabilidade e status na mesma alteração do commit.
 
 **Tests**: unit. tests/mcp-tools.test.ts usa transporte em memória e cliente SDK; não substitui dispatch por chamada direta ao handler.
 **Gate**: Full

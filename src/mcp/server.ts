@@ -1,0 +1,223 @@
+import { McpServer } from '@modelcontextprotocol/server';
+import * as z from 'zod/v4';
+
+import { ServiceError } from '../errors.js';
+import type { SkillsService } from '../skills/service.js';
+import { SERVICE_NAME, SERVICE_VERSION } from '../version.js';
+
+const annotations = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: true,
+};
+
+const failureSchema = z.object({
+  ok: z.literal(false),
+  error: z.object({
+    code: z.string(),
+    message: z.string(),
+    retryable: z.boolean(),
+  }),
+});
+
+const provenanceSchema = {
+  ok: z.literal(true),
+  sourceUrl: z.url(),
+  catalogVersion: z.string().regex(/^[a-f0-9]{64}$/),
+  catalogFetchedAt: z.iso.datetime(),
+};
+
+const skillSummarySchema = z.object({ name: z.string(), description: z.string() });
+const fileMetadataSchema = z.object({
+  path: z.string(),
+  url: z.url(),
+  sha256: z.string(),
+  size: z.number().int(),
+});
+
+const outputs = {
+  list: z.union([
+    z.object({
+      ...provenanceSchema,
+      data: z.object({
+        skills: z.array(skillSummarySchema),
+        total: z.number().int(),
+        limit: z.number().int(),
+        offset: z.number().int(),
+        nextOffset: z.number().int().nullable(),
+      }),
+    }),
+    failureSchema,
+  ]),
+  skill: z.union([
+    z.object({
+      ...provenanceSchema,
+      data: z.object({
+        name: z.string(),
+        description: z.string(),
+        content: z.string(),
+        sha256: z.string(),
+        files: z.array(fileMetadataSchema),
+        download: z.object({ url: z.url(), sha256: z.string(), verified: z.literal(false) }),
+      }),
+    }),
+    failureSchema,
+  ]),
+  file: z.union([
+    z.object({
+      ...provenanceSchema,
+      data: z.union([
+        z.object({
+          name: z.string(),
+          path: z.string(),
+          sha256: z.string(),
+          size: z.number().int(),
+          verified: z.literal(true),
+          kind: z.literal('text'),
+          content: z.string(),
+          mimeType: z.string(),
+        }),
+        z.object({
+          name: z.string(),
+          path: z.string(),
+          sha256: z.string(),
+          size: z.number().int(),
+          verified: z.literal(true),
+          kind: z.literal('binary'),
+          downloadUrl: z.url(),
+        }),
+      ]),
+    }),
+    failureSchema,
+  ]),
+  context: z.union([
+    z.object({
+      ...provenanceSchema,
+      data: z.object({ content: z.string(), sha256: z.string() }),
+    }),
+    failureSchema,
+  ]),
+};
+
+export interface ToolLog {
+  timestamp: string;
+  level: 'info' | 'error';
+  tool: string;
+  durationMs: number;
+  outcome: string;
+}
+
+export type ToolLogger = (entry: ToolLog) => void;
+
+function result(envelope: object, isError = false) {
+  return {
+    content: [{ type: 'text' as const, text: JSON.stringify(envelope) }],
+    structuredContent: envelope as Record<string, unknown>,
+    ...(isError ? { isError: true } : {}),
+  };
+}
+
+function handler(tool: string, logger: ToolLogger, operation: () => Promise<object>) {
+  return async () => {
+    const started = performance.now();
+    try {
+      const envelope = await operation();
+      logger({
+        timestamp: new Date().toISOString(),
+        level: 'info',
+        tool,
+        durationMs: Math.round(performance.now() - started),
+        outcome: 'ok',
+      });
+      return result(envelope);
+    } catch (error) {
+      const failure =
+        error instanceof ServiceError
+          ? error
+          : new ServiceError('INTERNAL_ERROR', 'Falha interna ao executar a ferramenta', false);
+      logger({
+        timestamp: new Date().toISOString(),
+        level: 'error',
+        tool,
+        durationMs: Math.round(performance.now() - started),
+        outcome: failure.code,
+      });
+      return result(
+        {
+          ok: false,
+          error: {
+            code: failure.code,
+            message: failure.message,
+            retryable: failure.retryable,
+          },
+        },
+        true,
+      );
+    }
+  };
+}
+
+export function createMcpServer(
+  service: SkillsService,
+  logger: ToolLogger = (entry) => console.log(JSON.stringify(entry)),
+): McpServer {
+  const server = new McpServer({ name: SERVICE_NAME, version: SERVICE_VERSION });
+
+  server.registerTool(
+    'list_skills',
+    {
+      description: 'Lista as skills publicadas no catálogo TDD ERP.',
+      annotations,
+      inputSchema: z
+        .object({
+          query: z.string().max(200).optional(),
+          limit: z.number().int().min(1).max(100).optional(),
+          offset: z.number().int().min(0).optional(),
+        })
+        .strict(),
+      outputSchema: outputs.list,
+    },
+    (input) => handler('list_skills', logger, () => service.listSkills(input))(),
+  );
+
+  server.registerTool(
+    'get_skill',
+    {
+      description: 'Obtém o SKILL.md e o manifesto de arquivos de uma skill.',
+      annotations,
+      inputSchema: z.object({ name: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/) }).strict(),
+      outputSchema: outputs.skill,
+    },
+    ({ name }) => handler('get_skill', logger, () => service.getSkill(name))(),
+  );
+
+  server.registerTool(
+    'get_skill_file',
+    {
+      description: 'Obtém um arquivo de apoio declarado por uma skill.',
+      annotations,
+      inputSchema: z
+        .object({
+          name: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+          path: z.string().min(1).max(240),
+        })
+        .strict(),
+      outputSchema: outputs.file,
+    },
+    ({ name, path }) => handler('get_skill_file', logger, () => service.getSkillFile(name, path))(),
+  );
+
+  server.registerTool(
+    'get_project_context',
+    {
+      description: 'Obtém o AGENTS.md publicado para o projeto TDD ERP.',
+      annotations,
+      inputSchema: z.object({}).strict(),
+      outputSchema: outputs.context,
+    },
+    handler('get_project_context', logger, () => service.getProjectContext()),
+  );
+
+  return server;
+}

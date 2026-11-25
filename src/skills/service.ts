@@ -52,7 +52,13 @@ const textExtensions = new Set([
 export class SkillsService {
   constructor(private readonly repository: CatalogReader) {}
 
-  async listSkills(input: { query?: string; limit?: number; offset?: number } = {}) {
+  async listSkills(
+    input: {
+      query?: string | undefined;
+      limit?: number | undefined;
+      offset?: number | undefined;
+    } = {},
+  ) {
     const snapshot = await this.repository.getSnapshot();
     const query = input.query?.trim().toLowerCase() ?? '';
     const limit = input.limit ?? 50;
