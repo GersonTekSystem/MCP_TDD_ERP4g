@@ -34,19 +34,52 @@ npm run smoke -- http://127.0.0.1:3000/mcp live
 
 O smoke lista as quatro Tools, escolhe uma skill publicada e chama `list_skills`, `get_skill`, `get_skill_file` e `get_project_context`. Ele termina com código diferente de zero se faltar uma Tool, houver envelope inválido, erro MCP, divergência de snapshot ou conteúdo sem integridade confirmada.
 
-Um cliente MCP compatível com Streamable HTTP deve apontar para:
+## Conectar ao OpenCode 2.x
+
+No OpenCode 2.3.0, adicione o servidor dentro de `mcp.servers` no arquivo global indicado por `opencode debug paths`. No Windows, o caminho padrão é `C:\Users\<usuario>\.config\opencode\opencode.json`.
+
+O objeto a acrescentar ao lado dos outros servidores é:
+
+```json
+"mcp-tdd-erp4g": {
+  "type": "remote",
+  "url": "http://127.0.0.1:3000/mcp",
+  "oauth": false,
+  "disabled": false
+}
+```
+
+Exemplo com a estrutura ao redor:
 
 ```json
 {
-  "mcpServers": {
-    "tdd-erp": {
-      "url": "http://127.0.0.1:3000/mcp"
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "disabled": false
+      },
+      "mcp-tdd-erp4g": {
+        "type": "remote",
+        "url": "http://127.0.0.1:3000/mcp",
+        "oauth": false,
+        "disabled": false
+      }
     }
   }
 }
 ```
 
-O nome exato da propriedade de configuração pode variar entre clientes; a URL do transporte permanece a mesma.
+O MCP local não exige `headers`. Na configuração do OpenCode 2.3.0, use `disabled: false`; a forma antiga `enabled: true` não é o campo atual do schema. Depois de salvar:
+
+```powershell
+opencode reload
+opencode mcp list
+```
+
+Se o container estiver publicado na porta 3100 do host, altere apenas a URL para `http://127.0.0.1:3100/mcp`.
 
 Para parar e remover o container:
 
@@ -110,6 +143,21 @@ docker inspect mcp-tdd-erp4g --format '{{.State.Status}}|{{.State.Health.Status}
 docker logs mcp-tdd-erp4g
 ```
 
+- Se o nome já estiver reservado por um container parado ou em estado `Created`, remova-o antes de executar outro:
+
+  ```powershell
+  docker rm -f mcp-tdd-erp4g
+  ```
+
+- Se a porta 3000 estiver ocupada, publique o MCP em outra porta do host e mantenha a porta 3000 do container:
+
+  ```powershell
+  docker run -d --name mcp-tdd-erp4g -p 127.0.0.1:3100:3000 mcp-tdd-erp4g:dev
+  npm run smoke -- http://127.0.0.1:3100/mcp live
+  ```
+
+- `docker run <id-do-container>` tenta localizar uma imagem com esse nome. Para reutilizar um container existente, use `docker start <nome-ou-id>`.
+- Um redirect para Grafana ou outro serviço indica que a porta do host aponta para esse serviço, não para o MCP.
 - Se `/health` falhar, confira porta, bind e logs de inicialização.
 - Se `/health` passar e o smoke falhar, confira a origem do catálogo, seus hashes e o acesso HTTPS do container.
 - `UPSTREAM_TIMEOUT`, `UPSTREAM_TOO_LARGE`, `UPSTREAM_REDIRECT` e `INTEGRITY_MISMATCH` indicam falhas controladas na leitura do catálogo.
