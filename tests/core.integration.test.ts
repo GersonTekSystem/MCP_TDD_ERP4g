@@ -1,7 +1,48 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 
+import { parseCatalog } from '../src/catalog/schema.js';
 import { loadConfig } from '../src/config.js';
+
+const digest = (value: string | Uint8Array): string =>
+  createHash('sha256').update(value).digest('hex');
+
+function catalogFixture() {
+  const markdown = '# Alfa\r\n\r\nSkill de criação.';
+  const reference = '{"ok":true}\n';
+  return {
+    markdown,
+    reference,
+    manifest: {
+      agents: { markdown: '/AGENTS.md', sha256: digest('# Agents\n') },
+      skills: [
+        {
+          name: 'alfa',
+          description: 'Criação de casos',
+          markdown: '/skills/alfa/SKILL.md',
+          download: '/downloads/alfa.zip',
+          markdownSha256: digest(markdown),
+          zipSha256: digest('zip'),
+          files: [
+            {
+              path: 'SKILL.md',
+              url: '/skills/alfa/SKILL.md',
+              sha256: digest(markdown),
+              size: Buffer.byteLength(markdown),
+            },
+            {
+              path: 'references/example.json',
+              url: '/skills/alfa/references/example.json',
+              sha256: digest(reference),
+              size: Buffer.byteLength(reference),
+            },
+          ],
+        },
+      ],
+    },
+  };
+}
 
 void test('core: configuração aplica defaults e aceita overrides válidos', () => {
   const defaults = loadConfig({});
@@ -65,6 +106,37 @@ void test('core: configuração limita a origem do catálogo', () => {
           error instanceof Error && error.message === 'Configuração inválida: CATALOG_BASE_URL'
         );
       },
+    );
+  }
+});
+
+void test('core: catálogo válido preserva o contrato publicado', () => {
+  const fixture = catalogFixture();
+  const catalog = parseCatalog(
+    Buffer.from(JSON.stringify(fixture.manifest)),
+    new URL('https://docs.example/'),
+  );
+
+  assert.equal(catalog.skills[0]?.name, 'alfa');
+  assert.equal(catalog.skills[0]?.files.length, 2);
+  assert.equal(catalog.agents.markdown, '/AGENTS.md');
+});
+
+void test('core: catálogo rejeita conjunto ambíguo ou destino inseguro', () => {
+  const base = new URL('https://docs.example/');
+  const duplicate = catalogFixture().manifest;
+  duplicate.skills.push(structuredClone(duplicate.skills[0]!));
+
+  const traversal = catalogFixture().manifest;
+  traversal.skills[0]!.files[1]!.path = '../secret.txt';
+
+  const external = catalogFixture().manifest;
+  external.skills[0]!.files[1]!.url = '//evil.example/secret.txt';
+
+  for (const manifest of [duplicate, traversal, external]) {
+    assert.throws(
+      () => parseCatalog(Buffer.from(JSON.stringify(manifest)), base),
+      (error: unknown) => error instanceof Error && error.message === 'Catálogo de skills inválido',
     );
   }
 });

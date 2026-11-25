@@ -177,12 +177,12 @@ Os cenários obrigatórios e resultados esperados estão em test-plan.md e na ta
 | MCP-07 | Consulta | T6 | Tasks | In Tasks |
 | MCP-08 | Consulta | T6 | Tasks | In Tasks |
 | MCP-09 | Consulta | T7 | Tasks | In Tasks |
-| MCP-10 | Origem | T3 | Tasks | In Tasks |
+| MCP-10 | Origem | T3 | Implementing | Implementing |
 | MCP-11 | Origem | T5, T6 | Tasks | In Tasks |
 | MCP-12 | Origem | T5 | Tasks | In Tasks |
 | MCP-13 | Origem | T5 | Tasks | In Tasks |
 | MCP-14 | Origem | T6 | Tasks | In Tasks |
-| MCP-15 | Origem | T3 | Tasks | In Tasks |
+| MCP-15 | Origem | T3 | Implementing | Implementing |
 | MCP-16 | Origem | T4 | Tasks | In Tasks |
 | MCP-17 | Origem | T4 | Tasks | In Tasks |
 | MCP-18 | Origem | T4 | Tasks | In Tasks |
