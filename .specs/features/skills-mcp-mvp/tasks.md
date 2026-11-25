@@ -7,7 +7,7 @@ Implementar com a skill **tlc-spec-driven**, ativada por nome e seguindo Execute
 Cada tarefa inclui seus testes, gate, atualização de tasks.md e rastreabilidade antes de seu commit atômico. Não remover ou enfraquecer testes para obter aprovação. Após a última tarefa, executar verificador independente com sensor de discriminação e gerar validation.md com evidências reais.
 
 **Design:** .specs/features/skills-mcp-mvp/design.md
-**Status:** em execução; 10/11 tarefas implementadas.
+**Status:** implementação concluída; 11/11 tarefas implementadas, validação independente pendente.
 **Entrega desta etapa:** documentos SDD. Os comandos abaixo são contratos a criar, não scripts existentes.
 
 **Restrição de testes desta iteração:** existem exatamente dois arquivos de teste. `tests/mcp-tools.test.ts` concentra os testes unitários das quatro Tools em uma unidade. `tests/core.integration.test.ts` concentra configuração, catálogo, cache, HTTP, lifecycle e smoke. Cada tarefa acrescenta ao arquivo correspondente apenas os cenários relevantes aos seus requisitos.
@@ -261,7 +261,7 @@ Fase 3: T9 a T11, imagem e operação.
 
 #### T11: Documentar a operação reproduzível
 
-**Status**: Pending
+**Status**: Done
 **What**: README operacional com build, execução local, conexão e diagnóstico.
 **Where**: README.md
 **Depends on**: T10
@@ -270,10 +270,10 @@ Fase 3: T9 a T11, imagem e operação.
 **Tools**: Context7 para APIs; shell e apply_patch locais; tlc-spec-driven. cicd em T9; entregas nos gates; postman:mcp-testing pode complementar diagnóstico de protocolo, sem substituir o cliente oficial exigido.
 
 **Done when**:
-- [ ] Roteiro funciona em checkout limpo, porta publicada em loopback e limitações explícitas; todas as evidências finais reunidas.
-- [ ] Gate Release aprovado com comandos e resultados registrados.
-- [ ] Mínimo 5 verificações: build, bind do host, conexão, erros/diagnóstico e parada.
-- [ ] Atualizar rastreabilidade e status na mesma alteração do commit.
+- [x] Roteiro funciona em checkout limpo, porta publicada em loopback e limitações explícitas; todas as evidências finais reunidas.
+- [x] Gate Release aprovado com comandos e resultados registrados.
+- [x] Mínimo 5 verificações: build, bind do host, conexão, erros/diagnóstico e parada.
+- [x] Atualizar rastreabilidade e status na mesma alteração do commit.
 
 **Tests**: manual acceptance. Aceitação manual seguindo os comandos; não gerar testes que só comparem frases do README.
 **Gate**: Release
@@ -334,6 +334,8 @@ T1 contém os arquivos de uma única toolchain. T8 inclui a entrada de processo 
 T9: Gate Build aprovado com lint, format:check, typecheck, 4 testes unitários, 8 testes de integração e build runtime. A imagem `mcp-tdd-erp4g:dev` foi criada com ID `sha256:3ba9336728e5791f6fb6babb04216fbd034adc48355eba073acc6eeb75707f34`. Inspeções confirmaram `USER node`, somente dependências de produção, ausência de testes e TypeScript no runtime, `/health` 200, as quatro Tools via cliente oficial e encerramento SIGTERM com código 0.
 
 T10: 4 testes unitários e 10 testes de integração passaram. Três cenários exercitam o smoke: conjunto de Tools inválido, envelope inválido e fluxo completo. `npm run smoke -- http://127.0.0.1:3100/mcp live` chamou as quatro Tools no container contra o portal, selecionou `consultar-docs-tdd`, registrou a origem `https://tdd-erp.teksystem.com.br/skills/index.json`, uma versão SHA-256 e encerrou com código 0; o container também encerrou com código 0.
+
+T11: o roteiro do README foi conferido com build da imagem, bind publicado em `127.0.0.1`, `/health`, conexão pelo cliente oficial, smoke das quatro Tools, inspeção/logs e parada com código 0. Configuração, diagnóstico, domínios separados e a limitação de instalação local estão documentados.
 
 As quantidades mínimas são piso de cenários distintos, não substituem cobertura dos requisitos. Parametrizações são permitidas; registrar quantidade real e correspondência AC → teste. Atualizar contagens apenas com justificativa, sem reduzir critérios ou remover casos para obter gate verde.
 

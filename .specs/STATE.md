@@ -13,10 +13,10 @@
 ## Handoff
 
 - **Feature**: .specs/features/skills-mcp-mvp
-- **Phase / Task**: Execute autorizado; preparando baseline e T1.
-- **Completed**: Constituição e planejamento documental; nenhuma tarefa de implementação concluída.
-- **In-progress**: Nenhum código iniciado; documentos concluídos e gates estruturais aprovados.
-- **Next step**: Consolidar os dois arquivos de teste definidos pelo usuário e executar T1.
-- **Blockers**: Nenhum para a especificação; disponibilidade Docker só será aferida na execução.
-- **Uncommitted files**: CONSTITUTION.md, AGENTS.md, README.md e .specs/.
-- **Branch**: main, sem commits na inspeção inicial.
+- **Phase / Task**: Execute; T1 a T11 implementadas, aguardando verificação independente.
+- **Completed**: Core do catálogo, quatro Tools, Streamable HTTP, imagem Docker, smoke live e documentação operacional.
+- **In-progress**: Validação TLC independente e sensor de discriminação.
+- **Next step**: Reexecutar gates, confrontar os 36 requisitos e gerar validation.md.
+- **Blockers**: Nenhum.
+- **Uncommitted files**: README.md, CONSTITUTION.md, STATE.md e tasks.md da conclusão de T11.
+- **Branch**: main.

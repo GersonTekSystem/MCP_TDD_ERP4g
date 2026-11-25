@@ -1,6 +1,6 @@
 # Plano de testes e aceitação
 
-Status: planejado. Nenhum teste de runtime ou Docker executado nesta etapa.
+Status: implementado. Gates de runtime, Docker e smoke live executados; verificação independente pendente.
 Base confirmada pelo usuário: unitários, integração HTTP controlada e smoke MCP real ao container.
 
 ## Estratégia

@@ -168,49 +168,49 @@ Os cenários obrigatórios e resultados esperados estão em test-plan.md e na ta
 
 | Requirement ID | Story | Tasks | Phase | Status |
 | --- | --- | --- | --- | --- |
-| MCP-01 | Base | T1 | Implementing | Implementing |
-| MCP-02 | Base | T2 | Implementing | Implementing |
-| MCP-03 | Consulta | T7 | Implementing | Implementing |
-| MCP-04 | Consulta | T6 | Implementing | Implementing |
-| MCP-05 | Consulta | T6 | Implementing | Implementing |
-| MCP-06 | Consulta | T6 | Implementing | Implementing |
-| MCP-07 | Consulta | T6 | Implementing | Implementing |
-| MCP-08 | Consulta | T6 | Implementing | Implementing |
-| MCP-09 | Consulta | T7 | Implementing | Implementing |
-| MCP-10 | Origem | T3 | Implementing | Implementing |
-| MCP-11 | Origem | T5, T6 | Implementing | Implementing |
-| MCP-12 | Origem | T5 | Implementing | Implementing |
-| MCP-13 | Origem | T5 | Implementing | Implementing |
-| MCP-14 | Origem | T6 | Implementing | Implementing |
-| MCP-15 | Origem | T3 | Implementing | Implementing |
-| MCP-16 | Origem | T4 | Implementing | Implementing |
-| MCP-17 | Origem | T4 | Implementing | Implementing |
-| MCP-18 | Origem | T4 | Implementing | Implementing |
-| MCP-19 | Origem | T4, T7 | Implementing | Implementing |
-| MCP-20 | Cache | T5 | Implementing | Implementing |
-| MCP-21 | Cache | T5 | Implementing | Implementing |
-| MCP-22 | Cache | T5 | Implementing | Implementing |
-| MCP-23 | Cache | T5 | Implementing | Implementing |
-| MCP-24 | Cache | T5 | Implementing | Implementing |
-| MCP-25 | Consulta | T6 | Implementing | Implementing |
-| MCP-26 | Transporte | T8 | Implementing | Implementing |
-| MCP-27 | Transporte | T7 | Implementing | Implementing |
-| MCP-28 | Transporte | T8 | Implementing | Implementing |
-| MCP-29 | Transporte | T8 | Implementing | Implementing |
-| MCP-30 | Transporte | T8 | Implementing | Implementing |
-| MCP-31 | Transporte | T7 | Implementing | Implementing |
-| MCP-32 | Entrega | T9 | Tasks | In Tasks |
-| MCP-33 | Entrega | T11 | Tasks | In Tasks |
-| MCP-34 | Entrega | T1, T4, T5, T6, T7, T8 | Tasks | In Tasks |
-| MCP-35 | Entrega | T10 | Tasks | In Tasks |
-| MCP-36 | Entrega | T11 | Tasks | In Tasks |
+| MCP-01 | Base | T1 | Execute | Implemented |
+| MCP-02 | Base | T2 | Execute | Implemented |
+| MCP-03 | Consulta | T7 | Execute | Implemented |
+| MCP-04 | Consulta | T6 | Execute | Implemented |
+| MCP-05 | Consulta | T6 | Execute | Implemented |
+| MCP-06 | Consulta | T6 | Execute | Implemented |
+| MCP-07 | Consulta | T6 | Execute | Implemented |
+| MCP-08 | Consulta | T6 | Execute | Implemented |
+| MCP-09 | Consulta | T7 | Execute | Implemented |
+| MCP-10 | Origem | T3 | Execute | Implemented |
+| MCP-11 | Origem | T5, T6 | Execute | Implemented |
+| MCP-12 | Origem | T5 | Execute | Implemented |
+| MCP-13 | Origem | T5 | Execute | Implemented |
+| MCP-14 | Origem | T6 | Execute | Implemented |
+| MCP-15 | Origem | T3 | Execute | Implemented |
+| MCP-16 | Origem | T4 | Execute | Implemented |
+| MCP-17 | Origem | T4 | Execute | Implemented |
+| MCP-18 | Origem | T4 | Execute | Implemented |
+| MCP-19 | Origem | T4, T7 | Execute | Implemented |
+| MCP-20 | Cache | T5 | Execute | Implemented |
+| MCP-21 | Cache | T5 | Execute | Implemented |
+| MCP-22 | Cache | T5 | Execute | Implemented |
+| MCP-23 | Cache | T5 | Execute | Implemented |
+| MCP-24 | Cache | T5 | Execute | Implemented |
+| MCP-25 | Consulta | T6 | Execute | Implemented |
+| MCP-26 | Transporte | T8 | Execute | Implemented |
+| MCP-27 | Transporte | T7 | Execute | Implemented |
+| MCP-28 | Transporte | T8 | Execute | Implemented |
+| MCP-29 | Transporte | T8 | Execute | Implemented |
+| MCP-30 | Transporte | T8 | Execute | Implemented |
+| MCP-31 | Transporte | T7 | Execute | Implemented |
+| MCP-32 | Entrega | T9 | Execute | Implemented |
+| MCP-33 | Entrega | T11 | Execute | Implemented |
+| MCP-34 | Entrega | T1, T4, T5, T6, T7, T8 | Execute | Implemented |
+| MCP-35 | Entrega | T10 | Execute | Implemented |
+| MCP-36 | Entrega | T11 | Execute | Implemented |
 
-**Coverage:** 36 requisitos, 36 mapeados; zero sem tarefa. Implementados: 0. Verificados em runtime: 0.
+**Coverage:** 36 requisitos, 36 mapeados; zero sem tarefa. Implementados: 36. Verificados independentemente: 0.
 
 ## Success Criteria
 
-- [ ] Todos os requisitos têm testes ou evidência de inspeção apropriada no plano.
-- [ ] Quatro ferramentas funcionam com respostas válidas e erros controlados.
-- [ ] Gates de tarefas passam e não há testes removidos ou ignorados para obter sucesso.
-- [ ] Build Docker, health e smoke MCP real executados.
+- [x] Todos os requisitos têm testes ou evidência de inspeção apropriada no plano.
+- [x] Quatro ferramentas funcionam com respostas válidas e erros controlados.
+- [x] Gates de tarefas passam e não há testes removidos ou ignorados para obter sucesso.
+- [x] Build Docker, health e smoke MCP real executados.
 - [ ] Verificador independente produz validation.md com PASS e sensor de discriminação.

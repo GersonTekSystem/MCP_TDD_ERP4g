@@ -1,7 +1,7 @@
 # Constituição do MCP TDD ERP4g
 
 Versão documental: 1.0.0. Data: 2026-11-25. Escopo: este repositório.
-Status: baseline de especificação; o MVP ainda não foi implementado.
+Status: MVP implementado; verificação independente pendente.
 
 ## Missão
 
@@ -33,4 +33,3 @@ Node.js 24, TypeScript strict, ESM e npm. SDK MCP TypeScript v2 com pacotes comp
 ## Definição de pronto
 
 Todos os critérios da feature têm evidência. Gates de qualidade passam. A imagem inicia e aceita chamadas MCP reais. O roteiro do README foi executado. O verificador independente registra PASS com file:line, comandos, resultados e sensor de discriminação. Se Docker estiver indisponível, a verificação de container permanece pendente e o MVP não é declarado concluído.
-
