@@ -7,7 +7,7 @@ Implementar com a skill **tlc-spec-driven**, ativada por nome e seguindo Execute
 Cada tarefa inclui seus testes, gate, atualização de tasks.md e rastreabilidade antes de seu commit atômico. Não remover ou enfraquecer testes para obter aprovação. Após a última tarefa, executar verificador independente com sensor de discriminação e gerar validation.md com evidências reais.
 
 **Design:** .specs/features/skills-mcp-mvp/design.md
-**Status:** em execução; 8/11 tarefas implementadas.
+**Status:** em execução; 9/11 tarefas implementadas.
 **Entrega desta etapa:** documentos SDD. Os comandos abaixo são contratos a criar, não scripts existentes.
 
 **Restrição de testes desta iteração:** existem exatamente dois arquivos de teste. `tests/mcp-tools.test.ts` concentra os testes unitários das quatro Tools em uma unidade. `tests/core.integration.test.ts` concentra configuração, catálogo, cache, HTTP, lifecycle e smoke. Cada tarefa acrescenta ao arquivo correspondente apenas os cenários relevantes aos seus requisitos.
@@ -221,7 +221,7 @@ Fase 3: T9 a T11, imagem e operação.
 
 #### T9: Empacotar o runtime em Docker
 
-**Status**: Pending
+**Status**: Done
 **What**: Imagem multi-stage executável e seu contexto mínimo de build.
 **Where**: Dockerfile
 **Depends on**: T8
@@ -230,10 +230,10 @@ Fase 3: T9 a T11, imagem e operação.
 **Tools**: Context7 para APIs; shell e apply_patch locais; tlc-spec-driven. cicd em T9; entregas nos gates; postman:mcp-testing pode complementar diagnóstico de protocolo, sem substituir o cliente oficial exigido.
 
 **Done when**:
-- [ ] Imagem usa usuário não root; health e tools/list reais passam; runtime não contém devDependencies e não depende do checkout.
-- [ ] Gate Docker aprovado com comandos e resultados registrados.
-- [ ] Mínimo 5 asserções: usuário, conteúdo runtime, health, tools/list e encerramento; registrar comandos e image ID.
-- [ ] Atualizar rastreabilidade e status na mesma alteração do commit.
+- [x] Imagem usa usuário não root; health e tools/list reais passam; runtime não contém devDependencies e não depende do checkout.
+- [x] Gate Docker aprovado com comandos e resultados registrados.
+- [x] Mínimo 5 asserções: usuário, conteúdo runtime, health, tools/list e encerramento; registrar comandos e image ID.
+- [x] Atualizar rastreabilidade e status na mesma alteração do commit.
 
 **Tests**: container integration. Build e integração de container na mesma tarefa; .dockerignore e .env.example acompanham o contrato de entrega.
 **Gate**: Docker
@@ -331,6 +331,8 @@ T1 contém os arquivos de uma única toolchain. T8 inclui a entrada de processo 
 
 ## Evidências de execução
 
-Nenhuma tarefa de implementação foi executada. As quantidades mínimas são piso de cenários distintos, não substituem cobertura dos requisitos. Parametrizações são permitidas; registrar quantidade real e correspondência AC → teste. Atualizar contagens apenas com justificativa, sem reduzir critérios ou remover casos para obter gate verde.
+T9: Gate Build aprovado com lint, format:check, typecheck, 4 testes unitários, 8 testes de integração e build runtime. A imagem `mcp-tdd-erp4g:dev` foi criada com ID `sha256:3ba9336728e5791f6fb6babb04216fbd034adc48355eba073acc6eeb75707f34`. Inspeções confirmaram `USER node`, somente dependências de produção, ausência de testes e TypeScript no runtime, `/health` 200, as quatro Tools via cliente oficial e encerramento SIGTERM com código 0.
+
+As quantidades mínimas são piso de cenários distintos, não substituem cobertura dos requisitos. Parametrizações são permitidas; registrar quantidade real e correspondência AC → teste. Atualizar contagens apenas com justificativa, sem reduzir critérios ou remover casos para obter gate verde.
 
 Ao concluir, o verificador rederiva cobertura da spec, confronta valores esperados, injeta falhas em cópia isolada e confirma que os testes falham. Não usar git stash para o sensor. Registrar diff/commits, comandos, file:line e veredito em validation.md. Se houver lacuna, corrigir e repetir dentro do limite de três ciclos do TLC.
