@@ -168,7 +168,7 @@ Os cenários obrigatórios e resultados esperados estão em test-plan.md e na ta
 
 | Requirement ID | Story | Tasks | Phase | Status |
 | --- | --- | --- | --- | --- |
-| MCP-01 | Base | T1 | Tasks | In Tasks |
+| MCP-01 | Base | T1 | Implementing | Implementing |
 | MCP-02 | Base | T2 | Tasks | In Tasks |
 | MCP-03 | Consulta | T7 | Tasks | In Tasks |
 | MCP-04 | Consulta | T6 | Tasks | In Tasks |

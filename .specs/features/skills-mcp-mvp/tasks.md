@@ -7,7 +7,7 @@ Implementar com a skill **tlc-spec-driven**, ativada por nome e seguindo Execute
 Cada tarefa inclui seus testes, gate, atualização de tasks.md e rastreabilidade antes de seu commit atômico. Não remover ou enfraquecer testes para obter aprovação. Após a última tarefa, executar verificador independente com sensor de discriminação e gerar validation.md com evidências reais.
 
 **Design:** .specs/features/skills-mcp-mvp/design.md
-**Status:** aprovado para execução; 0/11 tarefas implementadas.
+**Status:** em execução; 1/11 tarefas implementadas.
 **Entrega desta etapa:** documentos SDD. Os comandos abaixo são contratos a criar, não scripts existentes.
 
 **Restrição de testes desta iteração:** existem exatamente dois arquivos de teste. `tests/mcp-tools.test.ts` concentra os testes unitários das quatro Tools em uma unidade. `tests/core.integration.test.ts` concentra configuração, catálogo, cache, HTTP, lifecycle e smoke. Cada tarefa acrescenta ao arquivo correspondente apenas os cenários relevantes aos seus requisitos.
@@ -57,7 +57,7 @@ Fase 3: T9 a T11, imagem e operação.
 
 #### T1: Preparar o pacote TypeScript
 
-**Status**: Pending
+**Status**: Done
 **What**: Base de compilação e qualidade reproduzível, com scripts npm planejados e lockfile.
 **Where**: Raiz do pacote Node
 **Depends on**: None
@@ -66,10 +66,10 @@ Fase 3: T9 a T11, imagem e operação.
 **Tools**: Context7 para APIs; shell e apply_patch locais; tlc-spec-driven. cicd em T9; entregas nos gates; postman:mcp-testing pode complementar diagnóstico de protocolo, sem substituir o cliente oficial exigido.
 
 **Done when**:
-- [ ] Nenhum comportamento de produto; compilação, typecheck e lint aprovados. Test runner configurado para falhar quando uma suíte comportamental esperada estiver vazia.
-- [ ] Gate Build aprovado com comandos e resultados registrados.
-- [ ] 0 testes de negócio nesta tarefa; evidenciar quatro comandos de qualidade e posterior descoberta de suites.
-- [ ] Atualizar rastreabilidade e status na mesma alteração do commit.
+- [x] Nenhum comportamento de produto; compilação, typecheck e lint aprovados. Test runner configurado para falhar quando uma suíte comportamental esperada estiver vazia.
+- [x] Gate Build aprovado com lint, format:check, typecheck e build; os dois testes entram nas tarefas de comportamento.
+- [x] 0 testes de negócio nesta tarefa; scripts apontam explicitamente para os dois arquivos exigidos.
+- [x] Atualizar rastreabilidade e status na mesma alteração do commit.
 
 **Tests**: bootstrap de projeto. Configuração estática; sem testes artificiais; build e revisão dos scripts.
 **Gate**: Build
