@@ -183,10 +183,10 @@ Os cenários obrigatórios e resultados esperados estão em test-plan.md e na ta
 | MCP-13 | Origem | T5 | Tasks | In Tasks |
 | MCP-14 | Origem | T6 | Tasks | In Tasks |
 | MCP-15 | Origem | T3 | Implementing | Implementing |
-| MCP-16 | Origem | T4 | Tasks | In Tasks |
-| MCP-17 | Origem | T4 | Tasks | In Tasks |
-| MCP-18 | Origem | T4 | Tasks | In Tasks |
-| MCP-19 | Origem | T4, T7 | Tasks | In Tasks |
+| MCP-16 | Origem | T4 | Implementing | Implementing |
+| MCP-17 | Origem | T4 | Implementing | Implementing |
+| MCP-18 | Origem | T4 | Implementing | Implementing |
+| MCP-19 | Origem | T4, T7 | Implementing | Implementing |
 | MCP-20 | Cache | T5 | Tasks | In Tasks |
 | MCP-21 | Cache | T5 | Tasks | In Tasks |
 | MCP-22 | Cache | T5 | Tasks | In Tasks |

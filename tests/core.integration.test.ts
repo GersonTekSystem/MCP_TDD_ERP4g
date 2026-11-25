@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { test } from 'node:test';
 
+import { fetchBytes } from '../src/catalog/fetch.js';
 import { parseCatalog } from '../src/catalog/schema.js';
 import { loadConfig } from '../src/config.js';
+import { ServiceError } from '../src/errors.js';
 
 const digest = (value: string | Uint8Array): string =>
   createHash('sha256').update(value).digest('hex');
@@ -139,4 +143,51 @@ void test('core: catálogo rejeita conjunto ambíguo ou destino inseguro', () =>
       (error: unknown) => error instanceof Error && error.message === 'Catálogo de skills inválido',
     );
   }
+});
+
+void test('core: cliente HTTP limita origem, prazo e tamanho', async (context) => {
+  let redirected = 0;
+  const server = createServer((request, response) => {
+    switch (request.url) {
+      case '/ok':
+        response.end('conteúdo');
+        return;
+      case '/redirect':
+        response.writeHead(302, { location: '/target' }).end();
+        return;
+      case '/target':
+        redirected += 1;
+        response.end('não deveria chegar');
+        return;
+      case '/large':
+        response.end('12345');
+        return;
+      case '/slow':
+        setTimeout(() => response.end('tarde'), 150).unref();
+        return;
+      default:
+        response.writeHead(503).end('detalhe privado');
+    }
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  context.after(() => server.close());
+  const { port } = server.address() as AddressInfo;
+  const url = (path: string) => new URL(path, `http://127.0.0.1:${port}`);
+
+  const ok = await fetchBytes(url('/ok'), { maxBytes: 64, timeoutMs: 500 });
+  assert.equal(new TextDecoder().decode(ok), 'conteúdo');
+
+  const failures: Array<[string, string, number, number]> = [
+    ['/redirect', 'UPSTREAM_REDIRECT', 64, 500],
+    ['/large', 'UPSTREAM_TOO_LARGE', 4, 500],
+    ['/slow', 'UPSTREAM_TIMEOUT', 64, 25],
+    ['/failure', 'UPSTREAM_HTTP_ERROR', 64, 500],
+  ];
+  for (const [path, code, maxBytes, timeoutMs] of failures) {
+    await assert.rejects(
+      fetchBytes(url(path), { maxBytes, timeoutMs }),
+      (error: unknown) => error instanceof ServiceError && error.code === code,
+    );
+  }
+  assert.equal(redirected, 0);
 });
