@@ -1,6 +1,6 @@
 # Plano de testes e aceitação
 
-Status: implementado. Primeiro ciclo independente encontrou lacunas e foi remediado; segundo ciclo pendente.
+Status: implementado e verificado independentemente; sensor final eliminou 3/3 mutações.
 Base confirmada pelo usuário: unitários, integração HTTP controlada e smoke MCP real ao container.
 
 ## Estratégia

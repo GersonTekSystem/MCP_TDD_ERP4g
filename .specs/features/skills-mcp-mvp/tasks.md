@@ -7,7 +7,7 @@ Implementar com a skill **tlc-spec-driven**, ativada por nome e seguindo Execute
 Cada tarefa inclui seus testes, gate, atualização de tasks.md e rastreabilidade antes de seu commit atômico. Não remover ou enfraquecer testes para obter aprovação. Após a última tarefa, executar verificador independente com sensor de discriminação e gerar validation.md com evidências reais.
 
 **Design:** .specs/features/skills-mcp-mvp/design.md
-**Status:** implementação concluída; 11/11 tarefas implementadas, validação independente pendente.
+**Status:** concluído; 11/11 tarefas implementadas e validação independente PASS.
 **Entrega desta etapa:** documentos SDD. Os comandos abaixo são contratos a criar, não scripts existentes.
 
 **Restrição de testes desta iteração:** existem exatamente dois arquivos de teste. `tests/mcp-tools.test.ts` concentra os testes unitários das quatro Tools em uma unidade. `tests/core.integration.test.ts` concentra configuração, catálogo, cache, HTTP, lifecycle e smoke. Cada tarefa acrescenta ao arquivo correspondente apenas os cenários relevantes aos seus requisitos.
@@ -338,6 +338,8 @@ T10: 4 testes unitários e 11 testes de integração passaram. Três cenários e
 T11: o roteiro do README foi conferido com build da imagem, bind publicado em `127.0.0.1`, `/health`, conexão pelo cliente oficial, smoke das quatro Tools, inspeção/logs e parada com código 0. Configuração, diagnóstico, domínios separados e a limitação de instalação local estão documentados.
 
 Validação C1: FAIL. Gates e Docker passaram, mas o sensor eliminou apenas 1/3 mutações. Remediação: teste SHA com tamanho constante, TTL/renovação/TTL zero, mismatch de size com código correto, schema de path compartilhado, binário, UTF-8 inválido, ausências sem fetch, snapshots antigo/novo, dois clientes, logs e fechamento durante chamada em andamento. Segundo ciclo independente pendente.
+
+Validação final: PASS. Os 36 requisitos foram rederivados; 15 testes, gates, Docker e smoke live passaram. O sensor isolado eliminou 3/3 mutações de SHA, TTL e path, sem alterar o checkout principal. Evidências completas em `validation.md`.
 
 As quantidades mínimas são piso de cenários distintos, não substituem cobertura dos requisitos. Parametrizações são permitidas; registrar quantidade real e correspondência AC → teste. Atualizar contagens apenas com justificativa, sem reduzir critérios ou remover casos para obter gate verde.
 

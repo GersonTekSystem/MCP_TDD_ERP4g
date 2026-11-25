@@ -1,7 +1,7 @@
 # Skills MCP MVP Specification
 
 Data: 2026-11-25. Escopo: Large, com desenho e tarefas explícitos.
-Status: implementação concluída; segundo ciclo de verificação independente pendente.
+Status: implementação e verificação independente concluídas com PASS.
 Documento normativo junto de design.md e CONSTITUTION.md.
 
 ## Problem Statement
@@ -168,44 +168,44 @@ Os cenários obrigatórios e resultados esperados estão em test-plan.md e na ta
 
 | Requirement ID | Story | Tasks | Phase | Status |
 | --- | --- | --- | --- | --- |
-| MCP-01 | Base | T1 | Execute | Implemented |
-| MCP-02 | Base | T2 | Execute | Implemented |
-| MCP-03 | Consulta | T7 | Execute | Implemented |
-| MCP-04 | Consulta | T6 | Execute | Implemented |
-| MCP-05 | Consulta | T6 | Execute | Implemented |
-| MCP-06 | Consulta | T6 | Execute | Implemented |
-| MCP-07 | Consulta | T6 | Execute | Implemented |
-| MCP-08 | Consulta | T6 | Execute | Implemented |
-| MCP-09 | Consulta | T7 | Execute | Implemented |
-| MCP-10 | Origem | T3 | Execute | Implemented |
-| MCP-11 | Origem | T5, T6 | Execute | Implemented |
-| MCP-12 | Origem | T5 | Execute | Implemented |
-| MCP-13 | Origem | T5 | Execute | Implemented |
-| MCP-14 | Origem | T6 | Execute | Implemented |
-| MCP-15 | Origem | T3 | Execute | Implemented |
-| MCP-16 | Origem | T4 | Execute | Implemented |
-| MCP-17 | Origem | T4 | Execute | Implemented |
-| MCP-18 | Origem | T4 | Execute | Implemented |
-| MCP-19 | Origem | T4, T7 | Execute | Implemented |
-| MCP-20 | Cache | T5 | Execute | Implemented |
-| MCP-21 | Cache | T5 | Execute | Implemented |
-| MCP-22 | Cache | T5 | Execute | Implemented |
-| MCP-23 | Cache | T5 | Execute | Implemented |
-| MCP-24 | Cache | T5 | Execute | Implemented |
-| MCP-25 | Consulta | T6 | Execute | Implemented |
-| MCP-26 | Transporte | T8 | Execute | Implemented |
-| MCP-27 | Transporte | T7 | Execute | Implemented |
-| MCP-28 | Transporte | T8 | Execute | Implemented |
-| MCP-29 | Transporte | T8 | Execute | Implemented |
-| MCP-30 | Transporte | T8 | Execute | Implemented |
-| MCP-31 | Transporte | T7 | Execute | Implemented |
-| MCP-32 | Entrega | T9 | Execute | Implemented |
-| MCP-33 | Entrega | T11 | Execute | Implemented |
-| MCP-34 | Entrega | T1, T4, T5, T6, T7, T8 | Execute | Implemented |
-| MCP-35 | Entrega | T10 | Execute | Implemented |
-| MCP-36 | Entrega | T11 | Execute | Implemented |
+| MCP-01 | Base | T1 | Verify | Verified |
+| MCP-02 | Base | T2 | Verify | Verified |
+| MCP-03 | Consulta | T7 | Verify | Verified |
+| MCP-04 | Consulta | T6 | Verify | Verified |
+| MCP-05 | Consulta | T6 | Verify | Verified |
+| MCP-06 | Consulta | T6 | Verify | Verified |
+| MCP-07 | Consulta | T6 | Verify | Verified |
+| MCP-08 | Consulta | T6 | Verify | Verified |
+| MCP-09 | Consulta | T7 | Verify | Verified |
+| MCP-10 | Origem | T3 | Verify | Verified |
+| MCP-11 | Origem | T5, T6 | Verify | Verified |
+| MCP-12 | Origem | T5 | Verify | Verified |
+| MCP-13 | Origem | T5 | Verify | Verified |
+| MCP-14 | Origem | T6 | Verify | Verified |
+| MCP-15 | Origem | T3 | Verify | Verified |
+| MCP-16 | Origem | T4 | Verify | Verified |
+| MCP-17 | Origem | T4 | Verify | Verified |
+| MCP-18 | Origem | T4 | Verify | Verified |
+| MCP-19 | Origem | T4, T7 | Verify | Verified |
+| MCP-20 | Cache | T5 | Verify | Verified |
+| MCP-21 | Cache | T5 | Verify | Verified |
+| MCP-22 | Cache | T5 | Verify | Verified |
+| MCP-23 | Cache | T5 | Verify | Verified |
+| MCP-24 | Cache | T5 | Verify | Verified |
+| MCP-25 | Consulta | T6 | Verify | Verified |
+| MCP-26 | Transporte | T8 | Verify | Verified |
+| MCP-27 | Transporte | T7 | Verify | Verified |
+| MCP-28 | Transporte | T8 | Verify | Verified |
+| MCP-29 | Transporte | T8 | Verify | Verified |
+| MCP-30 | Transporte | T8 | Verify | Verified |
+| MCP-31 | Transporte | T7 | Verify | Verified |
+| MCP-32 | Entrega | T9 | Verify | Verified |
+| MCP-33 | Entrega | T11 | Verify | Verified |
+| MCP-34 | Entrega | T1, T4, T5, T6, T7, T8 | Verify | Verified |
+| MCP-35 | Entrega | T10 | Verify | Verified |
+| MCP-36 | Entrega | T11 | Verify | Verified |
 
-**Coverage:** 36 requisitos, 36 mapeados; zero sem tarefa. Implementados: 36. Verificados independentemente: 0.
+**Coverage:** 36 requisitos, 36 mapeados; zero sem tarefa. Implementados: 36. Verificados independentemente: 36.
 
 ## Success Criteria
 
@@ -213,4 +213,4 @@ Os cenários obrigatórios e resultados esperados estão em test-plan.md e na ta
 - [x] Quatro ferramentas funcionam com respostas válidas e erros controlados.
 - [x] Gates de tarefas passam e não há testes removidos ou ignorados para obter sucesso.
 - [x] Build Docker, health e smoke MCP real executados.
-- [ ] Verificador independente produz validation.md com PASS e sensor de discriminação.
+- [x] Verificador independente produz validation.md com PASS e sensor de discriminação.

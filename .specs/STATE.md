@@ -13,10 +13,10 @@
 ## Handoff
 
 - **Feature**: .specs/features/skills-mcp-mvp
-- **Phase / Task**: Execute; T1 a T11 implementadas, aguardando verificação independente.
-- **Completed**: Core do catálogo, quatro Tools, Streamable HTTP, imagem Docker, smoke live e documentação operacional.
-- **In-progress**: Lacunas do primeiro ciclo independente remediadas; segundo ciclo TLC pendente.
-- **Next step**: Reexecutar sensor de discriminação, gates e Docker; gerar validation.md somente com PASS.
+- **Phase / Task**: Verify concluído; T1 a T11 implementadas e verificadas.
+- **Completed**: Core do catálogo, quatro Tools, Streamable HTTP, imagem Docker, smoke live, documentação operacional e validação independente PASS.
+- **In-progress**: Nenhum.
+- **Next step**: Conectar um cliente MCP local a `http://127.0.0.1:3000/mcp` para a avaliação inicial de uso.
 - **Blockers**: Nenhum.
-- **Uncommitted files**: README.md, CONSTITUTION.md, STATE.md e tasks.md da conclusão de T11.
+- **Uncommitted files**: validation.md e atualizações finais de rastreabilidade.
 - **Branch**: main.
