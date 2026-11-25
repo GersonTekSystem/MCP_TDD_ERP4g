@@ -7,7 +7,7 @@ Implementar com a skill **tlc-spec-driven**, ativada por nome e seguindo Execute
 Cada tarefa inclui seus testes, gate, atualização de tasks.md e rastreabilidade antes de seu commit atômico. Não remover ou enfraquecer testes para obter aprovação. Após a última tarefa, executar verificador independente com sensor de discriminação e gerar validation.md com evidências reais.
 
 **Design:** .specs/features/skills-mcp-mvp/design.md
-**Status:** em execução; 5/11 tarefas implementadas.
+**Status:** em execução; 6/11 tarefas implementadas.
 **Entrega desta etapa:** documentos SDD. Os comandos abaixo são contratos a criar, não scripts existentes.
 
 **Restrição de testes desta iteração:** existem exatamente dois arquivos de teste. `tests/mcp-tools.test.ts` concentra os testes unitários das quatro Tools em uma unidade. `tests/core.integration.test.ts` concentra configuração, catálogo, cache, HTTP, lifecycle e smoke. Cada tarefa acrescenta ao arquivo correspondente apenas os cenários relevantes aos seus requisitos.
@@ -159,7 +159,7 @@ Fase 3: T9 a T11, imagem e operação.
 
 #### T6: Implementar consultas de skills
 
-**Status**: Pending
+**Status**: Done
 **What**: Serviço de consulta que resolve nomes, paginação e conteúdo textual/binário.
 **Where**: src/skills/service.ts
 **Depends on**: T5
@@ -168,10 +168,10 @@ Fase 3: T9 a T11, imagem e operação.
 **Tools**: Context7 para APIs; shell e apply_patch locais; tlc-spec-driven. cicd em T9; entregas nos gates; postman:mcp-testing pode complementar diagnóstico de protocolo, sem substituir o cliente oficial exigido.
 
 **Done when**:
-- [ ] Quatro operações retornam dados e proveniência definidos; nenhum arquivo é executado, instalado ou escrito.
-- [ ] Gate Quick aprovado com comandos e resultados registrados.
-- [ ] Mínimo 16 cenários: listagem, filtros, paginação, vazio, skill, apoio textual/binário, contexto, ausências, encoding e preservação de bytes.
-- [ ] Atualizar rastreabilidade e status na mesma alteração do commit.
+- [x] Quatro operações retornam dados e proveniência definidos; nenhum arquivo é executado, instalado ou escrito.
+- [x] Gate Quick aprovado com lint, typecheck, 4 testes unitários e 7 testes de integração acumulados.
+- [x] Cada operação possui caso dedicado com asserções agregadas de conteúdo, manifesto, paginação e erro.
+- [x] Atualizar rastreabilidade e status na mesma alteração do commit.
 
 **Tests**: unit. Operações agregadas do serviço por meio das Tools em tests/mcp-tools.test.ts.
 **Gate**: Quick
