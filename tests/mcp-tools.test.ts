@@ -309,6 +309,96 @@ async function withClient<T>(
   }
 }
 
+void test('knowledge U2: páginas Unicode preservam bytes, offset, hash e proveniência do documento inteiro', async () => {
+  const content = 'a'.repeat(1023) + '😀fim';
+  const fixture = knowledgeServiceFixture([
+    documentFixture('a.md', content),
+    documentFixture('empty.md', ''),
+    documentFixture('hidden.md', 'secret', { hidden: true }),
+  ]);
+  const service = fixture.service;
+  const first = await service.getDocument({
+    path: 'a.md',
+    maxBytes: 1024,
+    expectedContentVersion: fixture.snapshot.contentVersion,
+  });
+  assert.deepEqual(first, {
+    ok: true,
+    sourceUrl: 'https://docs.example/knowledge/markdown/a.md',
+    contentVersion: fixture.snapshot.contentVersion,
+    knowledgeFetchedAt: '2026-11-26T12:00:00.000Z',
+    integrity: 'corpus-sha256',
+    data: {
+      path: 'a.md',
+      title: 'a.md',
+      sourceUrl: 'https://docs.example/knowledge/markdown/a.md',
+      content: 'a'.repeat(1023),
+      sha256: sha256(content),
+      totalBytes: 1030,
+      returnedBytes: 1023,
+      offset: 0,
+      nextOffset: 1023,
+      truncated: true,
+    },
+  });
+  const second = await service.getDocument({ path: 'a.md', offset: 1023, maxBytes: 1024 });
+  assert.deepEqual(second.data, {
+    path: 'a.md',
+    title: 'a.md',
+    sourceUrl: 'https://docs.example/knowledge/markdown/a.md',
+    content: '😀fim',
+    sha256: sha256(content),
+    totalBytes: 1030,
+    returnedBytes: 7,
+    offset: 1023,
+    nextOffset: null,
+    truncated: false,
+  });
+  assert.equal(first.data.content + second.data.content, content);
+  assert.equal((await service.getDocument({ path: 'a.md', offset: 1024 })).data.content, 'fim');
+  for (const offset of [1027, 9999])
+    assert.deepEqual((await service.getDocument({ path: 'a.md', offset })).data, {
+      path: 'a.md',
+      title: 'a.md',
+      sourceUrl: 'https://docs.example/knowledge/markdown/a.md',
+      content: '',
+      sha256: sha256(content),
+      totalBytes: 1030,
+      returnedBytes: 0,
+      offset,
+      nextOffset: null,
+      truncated: false,
+    });
+  assert.deepEqual((await service.getDocument({ path: 'empty.md' })).data, {
+    path: 'empty.md',
+    title: 'empty.md',
+    sourceUrl: 'https://docs.example/knowledge/markdown/empty.md',
+    content: '',
+    sha256: sha256(''),
+    totalBytes: 0,
+    returnedBytes: 0,
+    offset: 0,
+    nextOffset: null,
+    truncated: false,
+  });
+  for (const path of ['missing.md', 'hidden.md'])
+    await assert.rejects(
+      service.getDocument({ path }),
+      (error: unknown) =>
+        error instanceof ServiceError &&
+        error.code === 'DOCUMENT_NOT_FOUND' &&
+        error.message === 'Documento não encontrado' &&
+        !error.retryable,
+    );
+  await assert.rejects(
+    service.getDocument({ path: 'missing.md', expectedContentVersion: sha256('old') }),
+    (error: unknown) =>
+      error instanceof ServiceError &&
+      error.code === 'KNOWLEDGE_VERSION_MISMATCH' &&
+      error.retryable,
+  );
+});
+
 async function callTool(
   client: Client,
   name: string,

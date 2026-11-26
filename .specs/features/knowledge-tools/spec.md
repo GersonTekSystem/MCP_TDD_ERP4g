@@ -165,8 +165,8 @@ O MCP fornece skills e AGENTS.md, mas o harness depende de outra ferramenta HTTP
 | KNW-14 | Filtros | T5 | Implemented |
 | KNW-15 | Ordenação | T5 | Implemented |
 | KNW-16 | Excerpt | T5 | Implemented |
-| KNW-17 | Documento | T6 | In Tasks |
-| KNW-18 | Ausência | T6 | In Tasks |
+| KNW-17 | Documento | T6 | Implemented |
+| KNW-18 | Ausência | T6 | Implemented |
 | KNW-19 | Ordem | T7 | In Tasks |
 | KNW-20 | Orçamento | T7 | In Tasks |
 | KNW-21 | Atomicidade | T7 | In Tasks |

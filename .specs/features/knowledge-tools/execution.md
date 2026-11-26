@@ -76,3 +76,19 @@ Quick gate: 5 unit tests passed, typecheck green, 23 integration retained (28 to
 | KNW-11 version | tests/mcp-tools.test.ts:286 `assert.rejects(...KNOWLEDGE_VERSION_MISMATCH && error.retryable)` | Error before any results | Yes |
 
 Reverse map: every new U1 assertion maps to rows above. A/B/C/D pass: literal expected values independent of production scorer/hash, complete envelope deep equality, no speculative tests or test deletion. Status: Implemented search; shared version/envelope requirements remain Implementing until T8.
+
+## T6
+
+Assumptions: offsets count Unicode code points; UTF-8 bytes constrain content only; lookup uses snapshot paths without I/O. Files: knowledge/service.ts, mcp-tools.test.ts and records. Success: literal emoji boundary, full-document metadata and indistinguishable missing/hidden errors.
+
+Quick gate: 6 unit tests passed and typecheck green; 29 tracked total including 23 retained integrations. Zero skips.
+
+| Criterion / AC | Evidence and assertion | Expected | Covered |
+| --- | --- | --- | --- |
+| KNW-12/17 first page all fields | tests/mcp-tools.test.ts:325 `assert.deepEqual(first, {...})` | Exact envelope, 1023 bytes, nextOffset=1023, truncated=true, total=1030/full hash | Yes |
+| KNW-17 continuation/code points | tests/mcp-tools.test.ts:345 `assert.deepEqual(second.data, {...})`; :357 `assert.equal(first.data.content + second.data.content, content)`; :358 suffix=fim | Emoji intact, seven bytes, next=null, code-point offset | Yes |
+| KNW-17 end/beyond/empty | tests/mcp-tools.test.ts:360/:372 `assert.deepEqual(...data, {...})` | Empty body/zero bytes, original offset/full hash, no truncation | Yes |
+| KNW-18 missing/hidden | tests/mcp-tools.test.ts:385 `assert.rejects(...DOCUMENT_NOT_FOUND && message === ... && !retryable)` | Same precise domain error | Yes |
+| KNW-11 expected before lookup | tests/mcp-tools.test.ts:393 `assert.rejects(...KNOWLEDGE_VERSION_MISMATCH && retryable)` | Version mismatch even for absent path | Yes |
+
+Reverse map: U2 assertions map exactly to rows above; A/B/C/D pass, every payload field compared, no weakened/removed tests. Status: Implemented, not Verified.

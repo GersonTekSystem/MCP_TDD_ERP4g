@@ -198,9 +198,9 @@ São 12 tarefas em três fases coesas. Se o futuro pedido usar o prompt de imple
 
 **Done when**:
 
-- [ ] Caso do emoji e offset final/além passam; hash e total referem-se ao documento inteiro; ausência/hidden são indistinguíveis.
-- [ ] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
-- [ ] Status/rastreabilidade atualizados antes do commit atômico.
+- [x] Caso do emoji e offset final/além passam; hash e total referem-se ao documento inteiro; ausência/hidden são indistinguíveis.
+- [x] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
+- [x] Status/rastreabilidade atualizados antes do commit atômico.
 
 **Tests**: unit — U2 no arquivo mcp-tools.test.ts.
 

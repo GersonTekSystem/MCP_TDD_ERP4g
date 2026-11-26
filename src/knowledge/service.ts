@@ -1,5 +1,10 @@
 import { ServiceError } from '../errors.js';
 import {
+  type KnowledgeDocument,
+  type GetKnowledgeDocumentInput,
+  getKnowledgeDocumentInputSchema,
+} from './schema.js';
+import {
   type KnowledgeSnapshot,
   type SearchKnowledgeInput,
   lexicalTokens,
@@ -20,8 +25,48 @@ export interface KnowledgeSuccess<T> {
   data: T;
 }
 
+function documentPage(document: KnowledgeDocument, offset: number, maxBytes: number) {
+  let content = '';
+  let returnedBytes = 0;
+  let position = 0;
+  let returnedPoints = 0;
+  let truncated = false;
+  for (const point of document.content) {
+    if (position++ < offset) continue;
+    const bytes = Buffer.byteLength(point);
+    if (returnedBytes + bytes > maxBytes) {
+      truncated = true;
+      break;
+    }
+    content += point;
+    returnedBytes += bytes;
+    returnedPoints += 1;
+  }
+  return {
+    path: document.path,
+    title: document.title,
+    sourceUrl: document.sourceUrl,
+    content,
+    sha256: document.sha256,
+    totalBytes: document.contentBytes,
+    returnedBytes,
+    nextOffset: truncated ? offset + returnedPoints : null,
+    truncated,
+  };
+}
+
 export class KnowledgeService {
   constructor(private readonly repository: KnowledgeReader) {}
+
+  async getDocument(input: GetKnowledgeDocumentInput) {
+    const args = getKnowledgeDocumentInputSchema.parse(input);
+    const snapshot = await this.currentSnapshot(args.expectedContentVersion);
+    const document = this.findDocument(snapshot, args.path);
+    return this.success(snapshot, document.sourceUrl, {
+      ...documentPage(document, args.offset, args.maxBytes),
+      offset: args.offset,
+    });
+  }
 
   async searchKnowledge(input: SearchKnowledgeInput) {
     const args = searchKnowledgeInputSchema.parse(input);
@@ -89,6 +134,15 @@ export class KnowledgeService {
     if (expected !== undefined && expected !== snapshot.contentVersion)
       throw new ServiceError('KNOWLEDGE_VERSION_MISMATCH', 'A versão do conhecimento mudou', true);
     return snapshot;
+  }
+
+  private findDocument(snapshot: KnowledgeSnapshot, path: string): KnowledgeDocument {
+    const document = snapshot.documents.find(
+      (candidate) => candidate.path === path && !candidate.hidden,
+    );
+    if (document === undefined)
+      throw new ServiceError('DOCUMENT_NOT_FOUND', 'Documento não encontrado', false);
+    return document;
   }
 
   private success<T>(snapshot: KnowledgeSnapshot, sourceUrl: string, data: T): KnowledgeSuccess<T> {
