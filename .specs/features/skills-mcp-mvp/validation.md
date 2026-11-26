@@ -55,10 +55,10 @@ All twelve tasks are marked `Done` in `.specs/features/skills-mcp-mvp/tasks.md`;
 | MCP-30 | Stop drains in-flight work and closes within ten seconds; `tests/core.integration.test.ts:583-585` asserts completed call, elapsed bound and closed health endpoint. | PASS |
 | MCP-31 | One redacted structured log per Tool call; `tests/mcp-tools.test.ts:290-296` asserts outcomes, timestamps, durations and absence of remote content/paths. | PASS |
 | MCP-32 | Container runs compiled runtime as non-root; `Dockerfile:25-34` copies production artifacts, selects `USER node`, defines healthcheck and starts compiled JS. Cycle-2 Docker inspection passed. | PASS |
-| MCP-33 | Host publishing is loopback-only; `README.md:21-26` documents and explains `127.0.0.1:3000:3000`. | PASS |
-| MCP-34 | Standard suite is portal-independent; `README.md:94` identifies the two controlled-fixture test files and confines public access to live smoke. | PASS |
+| MCP-33 | Host publishing is loopback-only; `scripts/docker-rebuild.mjs:9` fixes `127.0.0.1:3100:3000`, and the Operations gate observed exactly `127.0.0.1:3100`. | PASS |
+| MCP-34 | Standard suite is portal-independent; `README.md:138` identifies the two controlled-fixture test files and confines public access to live smoke. | PASS |
 | MCP-35 | Smoke requires all four Tools and valid results; `tests/core.integration.test.ts:570-574` asserts success, selected skill/file, four Tools and SHA-256 catalog version. | PASS |
-| MCP-36 | Reproducible operations and limitation are documented; `README.md:16-116` covers image, run, client URL, separate domains, configuration, tests, native run and diagnosis. | PASS |
+| MCP-36 | Reproducible operations and limitation are documented; `README.md:16-175` covers image, run, OpenCode, Codex, separate domains, configuration, tests, native run and diagnosis. | PASS |
 | MCP-37 | Rebuild builds before replacement, removes only the named container, publishes loopback port 3100, waits for health and runs live smoke; `scripts/docker-rebuild.mjs:7-11` fixes the image/container/endpoints and `scripts/docker-rebuild.mjs:50-56` enforces that order. The Operations gate recreated container `885be2ff7a98...` with `127.0.0.1:3100->3000/tcp` and its live smoke exited 0. | PASS |
 | MCP-38 | Restart acts on the existing named container; `package.json:14` invokes `docker start mcp-tdd-erp4g`. After a deliberate stop, `npm run docker:start` retained ID `885be2ff7a98...`, restored the same bind and the live smoke exited 0. | PASS |
 
@@ -89,6 +89,7 @@ Cycle 4 re-executed the complete Build and Operations gates against commit `4501
 - **Docker lifecycle gate**: `npm run docker:rebuild` built `mcp-tdd-erp4g:dev` before `docker rm -f`, replaced existing ID `79f6abddd559...` with `885be2ff7a98...`, bound `127.0.0.1:3100:3000`, reached health and completed its internal live smoke - PASS.
 - **Restart assertion**: after `docker stop`, `npm run docker:start` restored ID `885be2ff7a98...`; `docker inspect` retained `127.0.0.1:3100` and a second live smoke passed.
 - **Live smoke**: `npm run smoke -- http://127.0.0.1:3100/mcp live` called all four Tools against `https://tdd-erp.teksystem.com.br/skills/index.json`, selected `consultar-docs-tdd`, returned a SHA-256 catalog version and exited 0.
+- **Harness clients**: OpenCode 2.3.0 and Codex CLI 0.172.0 each invoked `list_skills({ query: "diagnosticar", limit: 1 })` through `tdd-erp4g` and received `diagnosticar-execucao-tdd` with the same source and catalog version.
 - **Test-count baseline**: 0 product tests before the feature; 15 after it; delta +15. The requested two test files are preserved.
 
 ## Code Quality and Edge Cases

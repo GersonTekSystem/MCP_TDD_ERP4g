@@ -52,32 +52,14 @@ O smoke lista as quatro Tools, escolhe uma skill publicada e chama `list_skills`
 
 ## Conectar ao OpenCode 2.x
 
-No OpenCode 2.3.0, adicione o servidor dentro de `mcp.servers` no arquivo global indicado por `opencode debug paths`. No Windows, o caminho padrão é `C:\Users\<usuario>\.config\opencode\opencode.json`.
-
-O objeto a acrescentar ao lado dos outros servidores é:
-
-```json
-"mcp-tdd-erp4g": {
-  "type": "remote",
-  "url": "http://127.0.0.1:3100/mcp",
-  "oauth": false,
-  "disabled": false
-}
-```
-
-Exemplo com a estrutura ao redor:
+No OpenCode 2.3.0, adicione o servidor dentro de `mcp.servers`. O exemplo validado usa o arquivo `opencode/opencode.json` do projeto:
 
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
     "servers": {
-      "context7": {
-        "type": "remote",
-        "url": "https://mcp.context7.com/mcp",
-        "disabled": false
-      },
-      "mcp-tdd-erp4g": {
+      "tdd-erp4g": {
         "type": "remote",
         "url": "http://127.0.0.1:3100/mcp",
         "oauth": false,
@@ -88,12 +70,27 @@ Exemplo com a estrutura ao redor:
 }
 ```
 
-O MCP local não exige `headers`. Na configuração do OpenCode 2.3.0, use `disabled: false`; a forma antiga `enabled: true` não é o campo atual do schema. Depois de salvar:
+Como `opencode/opencode.json` não é um dos caminhos descobertos automaticamente, registre seu caminho absoluto no serviço de fundo e reinicie-o:
 
 ```powershell
-opencode reload
+opencode service set env OPENCODE_CONFIG "C:\caminho\do\projeto\opencode\opencode.json"
+opencode service restart
 opencode mcp list
 ```
+
+O MCP local não exige `headers`. O status esperado é `tdd-erp4g connected`. Se preferir a descoberta automática, use `opencode.json` na raiz do projeto, `.opencode/opencode.json` ou o arquivo global indicado por `opencode debug paths`.
+
+## Conectar ao Codex
+
+Registre o mesmo endpoint Streamable HTTP pela CLI:
+
+```powershell
+codex mcp add tdd-erp4g --url http://127.0.0.1:3100/mcp
+codex mcp get tdd-erp4g
+codex mcp list
+```
+
+A configuração é global e compartilhada pela CLI e pela extensão. Abra uma nova sessão do Codex depois de adicionar o servidor. A validação desta entrega chamou `list_skills` pelo OpenCode e pelo Codex e recebeu o mesmo catálogo.
 
 Para parar e remover o container:
 

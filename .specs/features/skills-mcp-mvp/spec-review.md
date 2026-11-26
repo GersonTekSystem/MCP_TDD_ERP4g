@@ -1,44 +1,33 @@
 # Revisão da especificação
 
-Data: 2026-11-25.
-Veredito: PASS documental. Este relatório não é validação de implementação.
+Data da revisão inicial: 2026-11-25. Encerramento: 2026-11-26.
+Veredito: PASS. Especificação, implementação e verificação independente concluídas.
 
 ## Escopo revisado
 
-CONSTITUTION.md, AGENTS.md, README.md, STATE.md e os documentos de contexto, requisitos, desenho, tarefas, plano de testes e pesquisa da feature skills-mcp-mvp.
+CONSTITUTION.md, AGENTS.md, README.md, STATE.md e os documentos de contexto, requisitos, desenho, tarefas, plano de testes, pesquisa e validação da feature `skills-mcp-mvp`.
 
 ## Gates estruturais
 
-Executados a partir da raiz deste repositório, usando os scripts da skill tlc-spec-driven:
+Executados a partir da raiz deste repositório com os scripts da skill `tlc-spec-driven`:
 
 ```text
-python <skill-dir>/scripts/validate_spec.py .specs/features/skills-mcp-mvp/spec.md --strict
-python <skill-dir>/scripts/validate_tasks.py .specs/features/skills-mcp-mvp/tasks.md --strict
+python <skill-dir>/scripts/validate_spec.py .specs/features/skills-mcp-mvp
+python <skill-dir>/scripts/validate_tasks.py .specs/features/skills-mcp-mvp
+python <skill-dir>/scripts/validate_state.py .specs/features/skills-mcp-mvp
 ```
 
-Resultados: ambos retornaram código 0, com 0 erros e 0 avisos.
+Os três validadores retornaram código 0. O validador de tarefas mantém um aviso não bloqueante de granularidade porque T12 lista o script, seus atalhos npm e a documentação como uma entrega operacional coesa.
 
-## Rastreabilidade e revisão semântica
+## Rastreabilidade final
 
-Conferência complementar por Python:
-- 36 critérios EARS com IDs únicos.
-- 36 requisitos na tabela de rastreabilidade.
-- Todos associados a tarefas e ao plano de testes.
-- 11 tarefas com dependências, testes, gates e commits planejados.
-- Links relativos verificados após a inclusão deste relatório.
-- Sem pipeline e sem validation.md de implementação.
+- 38 critérios EARS com IDs únicos.
+- 38 requisitos na tabela de rastreabilidade.
+- 12 tarefas concluídas, cada uma com requisito, teste ou evidência operacional, gate e commit.
+- 15 testes em exatamente dois arquivos: 4 unitários e 11 de integração.
+- Build Docker, health, smoke live, OpenCode e Codex comprovados contra `127.0.0.1:3100/mcp`.
+- Verificação independente com 38/38 requisitos aprovados e sensor eliminando 4/4 mutações.
 
-Revisão semântica: expectativas de busca por acentos foram corrigidas para diferenciar criacao de criação; contratos de binários, ZIP, origem e versão do catálogo foram explicitados. A base de testes foi confirmada pelo usuário. As demais premissas estão identificadas em spec.md sem atribuir aprovação individual.
+## Resultado
 
-Os validadores estruturais são heurísticos e não substituem a revisão de comportamento. O verificador independente obrigatório roda ao final de Execute, não nesta etapa documental.
-
-## Limitações
-
-Nenhum código de serviço, pacote npm, Dockerfile executável ou suíte de runtime foi criado. Nenhuma imagem foi construída nem cliente conectado ao futuro MCP. Os comandos operacionais são contratos para a execução das tarefas.
-
-A pesquisa consultou o catálogo público e os metadados dos SDKs. Compatibilidade dos pacotes será comprovada pelos testes, não apenas pelos seus peer ranges. Docker ainda não foi aferido.
-
-## Próximo marco
-
-Executar T1 a T11 conforme o fluxo TLC, com gates e commits atômicos. Ao terminar, produzir validation.md por verificador independente e manter evidências do smoke ao container.
-
+Não há implementação pendente no escopo do MVP. O relatório `validation.md` contém as evidências por requisito, os comandos executados, o intervalo de commits, as limitações e o sensor de discriminação. Instalador local, autenticação para publicação externa, múltiplos catálogos e instalação automática de skills permanecem evoluções fora do escopo.

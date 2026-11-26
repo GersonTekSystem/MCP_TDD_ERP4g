@@ -14,9 +14,9 @@
 
 - **Feature**: .specs/features/skills-mcp-mvp
 - **Phase / Task**: Verify concluído; T1 a T12 implementadas e 38/38 requisitos verificados independentemente.
-- **Completed**: Core do catálogo, quatro Tools, Streamable HTTP, imagem Docker, smoke live, documentação operacional, atalhos `docker:rebuild` e `docker:start`, Gate Operations e sensor de discriminação.
+- **Completed**: Core do catálogo, quatro Tools, Streamable HTTP, imagem Docker, smoke live, documentação operacional, atalhos `docker:rebuild` e `docker:start`, integração com OpenCode e Codex, Gate Operations e sensor de discriminação.
 - **In-progress**: Nenhum.
-- **Next step**: MVP pronto para uso local e futura decisão de publicação.
+- **Next step**: MVP pronto para uso local e evoluções posteriores.
 - **Blockers**: Nenhum.
 - **Uncommitted files**: Nenhum.
 - **Branch**: main.
