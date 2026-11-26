@@ -1,6 +1,6 @@
 # Knowledge tools e atalhos MCP Specification
 
-Status: especificado para revisão; nenhuma implementação autorizada nesta entrega.
+Status: Implementing; implementação local autorizada em 2026-11-26, verificação independente pendente.
 Complexidade TLC: Large, por envolver recuperação HTTP, snapshot, busca, protocolo e adaptadores para quatro harnesses.
 Contrato detalhado: [design.md](design.md). Execução futura: [tasks.md](tasks.md).
 
@@ -182,13 +182,13 @@ O MCP fornece skills e AGENTS.md, mas o harness depende de outra ferramenta HTTP
 | KNW-31 | Smoke | T10 | In Tasks |
 | KNW-32 | Docker | T12 | In Tasks |
 | KNW-33 | Harnesses | T12 | In Tasks |
-| KNW-34 | Governança | T1 | In Tasks |
+| KNW-34 | Governança | T1 | Implemented |
 | KNW-35 | Cancelamento | T3, T4 | In Tasks |
 | KNW-36 | Catálogo de comandos | T9 | In Tasks |
 | KNW-37 | Adaptadores | T11 | In Tasks |
 | KNW-38 | Drift | T11 | In Tasks |
 
-Coverage: 38 requisitos, 38 mapeados, zero implementados/verificados nesta feature.
+Coverage: 38 requisitos, 38 mapeados; status individual na tabela. Nenhum requisito Verified nesta etapa.
 
 ## Success Criteria
 

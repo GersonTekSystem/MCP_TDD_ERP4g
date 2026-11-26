@@ -22,6 +22,14 @@
 - **Date**: 2026-11-26
 - **Status**: active
 
+### AD-003
+- **Decision**: Consumir knowledge publicado no portal em reposit?rio independente de skills, verificando o corpus normalizado contra contentVersion; expor sete tools, sete prompts e adaptadores de comandos gerados. Constitui??o 1.2.0.
+- **Reason**: Consultar arquitetura e contratos pelo MCP com versão coerente, sem transferir autoria do portal nem depender de HTTP externo no harness.
+- **Trade-off**: A primeira consulta carrega o corpus limitado; renova??o depende da origem e não usa stale fallback. catalogVersion e contentVersion não se comparam.
+- **Scope**: Feature knowledge-tools e wrappers próprios deste MCP, sem instala??o autom?tica, altera??o do portal, pipeline ou deploy. AD-002 permanece ativa.
+- **Date**: 2026-11-26
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: .specs/features/knowledge-tools
