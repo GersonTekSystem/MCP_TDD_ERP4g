@@ -314,7 +314,7 @@ Proof: walk - `claude mcp add --transport http tdd-erp4g http://192.168.254.230:
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** Verifier at HEAD `542023d`, 2026-11-26. Retornou com FAIL e 5 achados (verification.md).
 **Walked:** 2026-11-26, commit `6a60dbe`, no SRV15VM (`ssh root@192.168.254.230`) e na máquina do dev (WSL na rede interna).
 
 - **Build da imagem:** `git archive --format=tar HEAD | ssh <srv> docker build --label org.opencontainers.image.revision=<sha> -t mcp-tdd-erp4g:candidata -`. As 22 etapas passaram no builder clássico do Docker 19.03.13 e geraram a imagem `c91da3a5e0d5` (243 MB).
