@@ -7,7 +7,7 @@ Implementar com a skill **tlc-spec-driven**, ativada por nome e seguindo Execute
 Cada tarefa inclui seus testes, gate, atualização de tasks.md e rastreabilidade antes de seu commit atômico. Não remover ou enfraquecer testes para obter aprovação. Após a última tarefa, executar verificador independente com sensor de discriminação e gerar validation.md com evidências reais.
 
 **Design:** .specs/features/skills-mcp-mvp/design.md
-**Status:** concluído; 11/11 tarefas implementadas e validação independente PASS.
+**Status:** implementação concluída; 12/12 tarefas implementadas e verificação independente de T12 pendente.
 **Entrega desta etapa:** documentos SDD. Os comandos abaixo são contratos a criar, não scripts existentes.
 
 **Restrição de testes desta iteração:** existem exatamente dois arquivos de teste. `tests/mcp-tools.test.ts` concentra os testes unitários das quatro Tools em uma unidade. `tests/core.integration.test.ts` concentra configuração, catálogo, cache, HTTP, lifecycle e smoke. Cada tarefa acrescenta ao arquivo correspondente apenas os cenários relevantes aos seus requisitos.
@@ -36,20 +36,21 @@ Comandos planejados: T1 cria os scripts npm; T10 cria smoke. Até lá usar os ga
 | Docker | T9 | Gate Build; docker build -t mcp-tdd-erp4g:dev .; iniciar imagem com fixture; cliente oficial verifica health/tools/list |
 | Smoke | T10 | Gate Build; Gate Docker; npm run smoke -- http://127.0.0.1:3000/mcp fixture |
 | Release | T11 | Gate Smoke; executar roteiro README; revisar git diff e rastreabilidade |
+| Operations | T12 | Gate Build; npm run docker:rebuild; docker stop mcp-tdd-erp4g; npm run docker:start; npm run smoke -- http://127.0.0.1:3100/mcp live |
 
 O bootstrap T1 ainda não possui testes de produto: npm test pode apresentar ausência explícita apenas nesse commit inicial, sem declarar cobertura. A partir de T2, nenhuma suíte comportamental pode usar passWithNoTests ou equivalente. O gate Build completo com todos os testes é obrigatório ao concluir a fase 1.
 
 ## Execution Plan
 
-Execução sequencial. As dependências abaixo indicam a ordem escolhida, inclusive quando módulos poderiam ser desenvolvidos separadamente. O plano tem três fases e onze tarefas. No início de Execute, oferecer a delegação prevista no TLC antes de despachar workers; a especificação não autoriza workers automaticamente. O verificador final independente segue a regra própria da skill.
+Execução sequencial. As dependências abaixo indicam a ordem escolhida, inclusive quando módulos poderiam ser desenvolvidos separadamente. O plano tem três fases e doze tarefas. No início de Execute, oferecer a delegação prevista no TLC antes de despachar workers; a especificação não autoriza workers automaticamente. O verificador final independente segue a regra própria da skill.
 
 ```text
-T1 -> T2 -> T3 -> T4 -> T5 -> T6 -> T7 -> T8 -> T9 -> T10 -> T11
+T1 -> T2 -> T3 -> T4 -> T5 -> T6 -> T7 -> T8 -> T9 -> T10 -> T11 -> T12
 ```
 
 Fase 1: T1 a T5, base e acesso ao catálogo.
 Fase 2: T6 a T8, consultas e protocolo.
-Fase 3: T9 a T11, imagem e operação.
+Fase 3: T9 a T12, imagem e operação.
 
 ## Task Breakdown
 
@@ -279,6 +280,26 @@ Fase 3: T9 a T11, imagem e operação.
 **Gate**: Release
 **Commit**: docs(mcp): document local docker workflow
 
+#### T12: Automatizar o ciclo Docker local
+
+**Status**: Done
+**What**: Atalhos npm para reconstruir, substituir, validar e reiniciar o container local.
+**Where**: package.json, scripts/docker-rebuild.mjs e README.md
+**Depends on**: T11
+**Reuses**: Dockerfile, health HTTP e scripts/smoke.mjs.
+**Requirement**: MCP-37, MCP-38
+**Tools**: Context7 para Docker e npm; shell e apply_patch locais; tlc-spec-driven e cicd.
+
+**Done when**:
+- [x] `npm run docker:rebuild` constrói a imagem antes de remover o container homônimo, recria o bind `127.0.0.1:3100:3000`, aguarda health e aprova o smoke live.
+- [x] `npm run docker:start` inicia o container existente depois de uma parada sem criar outro container.
+- [x] Gate Operations aprovado e documentado; os dois arquivos de teste existentes continuam passando sem novo arquivo de teste.
+- [x] Atualizar rastreabilidade e status na mesma alteração do commit.
+
+**Tests**: aceitação operacional real. Executar os dois scripts contra Docker e manter os dois arquivos de teste existentes.
+**Gate**: Operations
+**Commit**: build(docker): automate local container lifecycle
+
 ## Task Granularity Check
 
 | Task | Entrega coesa | Status |
@@ -294,6 +315,7 @@ Fase 3: T9 a T11, imagem e operação.
 | T9 | Empacotar o runtime em Docker; testes e wiring indispensáveis acompanham a entrega | OK |
 | T10 | Criar verificador de conexão ao container; testes e wiring indispensáveis acompanham a entrega | OK |
 | T11 | Documentar a operação reproduzível; testes e wiring indispensáveis acompanham a entrega | OK |
+| T12 | Automatizar o ciclo Docker local e sua validação real | OK |
 
 T1 contém os arquivos de uma única toolchain. T8 inclui a entrada de processo indispensável ao componente HTTP. T9 inclui filtros do contexto Docker. São unidades de entrega coesas; não agrupar lógica de catálogo ou ferramentas nesses commits.
 
@@ -312,6 +334,7 @@ T1 contém os arquivos de uma única toolchain. T8 inclui a entrada de processo 
 | T9 | T8 | T8 | Match |
 | T10 | T9 | T9 | Match |
 | T11 | T10 | T10 | Match |
+| T12 | T11 | T11 | Match |
 
 ## Test Co-location Validation
 
@@ -328,6 +351,7 @@ T1 contém os arquivos de uma única toolchain. T8 inclui a entrada de processo 
 | T9 | Empacotar o runtime em Docker | container integration | container integration | OK |
 | T10 | Criar verificador de conexão ao container | container integration | container integration | OK |
 | T11 | Documentar a operação reproduzível | manual acceptance | manual acceptance | OK |
+| T12 | Automatizar o ciclo Docker local | operational acceptance | operational acceptance | OK |
 
 ## Evidências de execução
 
@@ -336,6 +360,8 @@ T9: Gate Build aprovado com lint, format:check, typecheck, testes e build runtim
 T10: 4 testes unitários e 11 testes de integração passaram. Três cenários exercitam o smoke: conjunto de Tools inválido, envelope inválido e fluxo completo. `npm run smoke -- http://127.0.0.1:3100/mcp live` chamou as quatro Tools no container contra o portal, selecionou `consultar-docs-tdd`, registrou a origem `https://tdd-erp.teksystem.com.br/skills/index.json`, uma versão SHA-256 e encerrou com código 0; o container também encerrou com código 0.
 
 T11: o roteiro do README foi conferido com build da imagem, bind publicado em `127.0.0.1`, `/health`, conexão pelo cliente oficial, smoke das quatro Tools, inspeção/logs e parada com código 0. Configuração, diagnóstico, domínios separados e a limitação de instalação local estão documentados.
+
+T12: Gate Build aprovou lint, format:check, typecheck, 4 testes unitários, 11 testes de integração e build. `npm run docker:rebuild` construiu a imagem `sha256:1beece792119e2dd35b280828938f156b904ae756bfab06689c791c12561c6d0`, substituiu o container existente, publicou `127.0.0.1:3100` e aprovou o smoke live das quatro Tools. Depois de `docker stop`, `npm run docker:start` reutilizou o container `79f6abddd559233a39193da136eba8380daf5a9e1ac1227cde020538e01f5b11`; o smoke live voltou a passar.
 
 Validação C1: FAIL. Gates e Docker passaram, mas o sensor eliminou apenas 1/3 mutações. Remediação: teste SHA com tamanho constante, TTL/renovação/TTL zero, mismatch de size com código correto, schema de path compartilhado, binário, UTF-8 inválido, ausências sem fetch, snapshots antigo/novo, dois clientes, logs e fechamento durante chamada em andamento. Segundo ciclo independente pendente.
 

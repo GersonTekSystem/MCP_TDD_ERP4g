@@ -1,6 +1,6 @@
 # Plano de testes e aceitação
 
-Status: implementado e verificado independentemente; sensor final eliminou 3/3 mutações.
+Status: implementação concluída; verificação independente de MCP-37 e MCP-38 pendente.
 Base confirmada pelo usuário: unitários, integração HTTP controlada e smoke MCP real ao container.
 
 ## Estratégia
@@ -67,6 +67,8 @@ Não baixar fixtures automaticamente do portal. Elas são artefatos controlados 
 | MCP-34 | Suíte padrão usa somente fixtures e HTTP loopback; o portal aparece apenas no smoke live explícito. | T1, T4, T5, T6, T7, T8 |
 | MCP-35 | Fixture determinística e modo live; ferramenta ausente, isError e envelope divergente reprovam o smoke. | T10 |
 | MCP-36 | Executar roteiro em checkout limpo; endpoint correto; diferenciar health de prova de conexão MCP. | T11 |
+| MCP-37 | Executar o atalho completo com container homônimo existente; confirmar build anterior à remoção, bind em 3100, health e smoke live. | T12 |
+| MCP-38 | Parar o container recriado, executar o atalho de start e confirmar o mesmo ID em execução e o smoke live aprovado. | T12 |
 
 ## Fronteiras adicionais dos contratos
 

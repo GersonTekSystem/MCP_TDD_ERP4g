@@ -1,7 +1,7 @@
 # Skills MCP MVP Specification
 
 Data: 2026-11-25. Escopo: Large, com desenho e tarefas explícitos.
-Status: implementação e verificação independente concluídas com PASS.
+Status: implementação concluída; verificação independente de MCP-37 e MCP-38 pendente.
 Documento normativo junto de design.md e CONSTITUTION.md.
 
 ## Problem Statement
@@ -142,6 +142,8 @@ As skills do TDD ERP já são publicadas em HTTP, mas o agente precisa conhecer 
 3. WHEN a suíte automatizada padrão executar THEN seus testes SHALL usar fixtures controladas sem depender da disponibilidade do portal público. (MCP-34)
 4. WHEN o smoke test receber a URL de um container ativo THEN ele SHALL conectar pelo cliente oficial, verificar as quatro ferramentas, executar as quatro e encerrar com código 0 apenas se todas as asserções passarem. (MCP-35)
 5. WHEN o desenvolvedor consultar o README de operação THEN ele SHALL encontrar comandos reproduzíveis de build, execução, conexão, testes e diagnóstico com a limitação de instalação local explícita. (MCP-36)
+6. WHEN o desenvolvedor executar `npm run docker:rebuild` THEN o projeto SHALL construir a imagem, substituir somente o container `mcp-tdd-erp4g`, publicar `127.0.0.1:3100:3000`, aguardar o health check e executar o smoke live. (MCP-37)
+7. WHEN o container `mcp-tdd-erp4g` existente estiver parado THEN `npm run docker:start` SHALL iniciá-lo sem criar outro container ou interpretar seu ID como imagem. (MCP-38)
 
 **Independent Test:** Build e smoke real ao container, incluindo falha deliberada e teardown.
 
@@ -204,8 +206,10 @@ Os cenários obrigatórios e resultados esperados estão em test-plan.md e na ta
 | MCP-34 | Entrega | T1, T4, T5, T6, T7, T8 | Verify | Verified |
 | MCP-35 | Entrega | T10 | Verify | Verified |
 | MCP-36 | Entrega | T11 | Verify | Verified |
+| MCP-37 | Entrega | T12 | Execute | Implemented |
+| MCP-38 | Entrega | T12 | Execute | Implemented |
 
-**Coverage:** 36 requisitos, 36 mapeados; zero sem tarefa. Implementados: 36. Verificados independentemente: 36.
+**Coverage:** 38 requisitos, 38 mapeados; zero sem tarefa. Implementados: 38. Verificados independentemente: 36.
 
 ## Success Criteria
 
@@ -213,4 +217,4 @@ Os cenários obrigatórios e resultados esperados estão em test-plan.md e na ta
 - [x] Quatro ferramentas funcionam com respostas válidas e erros controlados.
 - [x] Gates de tarefas passam e não há testes removidos ou ignorados para obter sucesso.
 - [x] Build Docker, health e smoke MCP real executados.
-- [x] Verificador independente produz validation.md com PASS e sensor de discriminação.
+- [ ] Verificador independente produz validation.md com PASS para os 38 requisitos.

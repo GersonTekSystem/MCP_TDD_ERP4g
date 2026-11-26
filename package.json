@@ -10,6 +10,8 @@
     "build": "tsc -p tsconfig.json",
     "build:runtime": "tsc -p tsconfig.runtime.json",
     "clean": "node --eval \"import('node:fs/promises').then(fs => fs.rm('dist', { recursive: true, force: true }))\"",
+    "docker:rebuild": "node scripts/docker-rebuild.mjs",
+    "docker:start": "docker start mcp-tdd-erp4g",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",

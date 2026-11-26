@@ -15,21 +15,37 @@ Todas as respostas de sucesso incluem `sourceUrl`, `catalogVersion` e `catalogFe
 
 ## Executar com Docker
 
-Pré-requisitos: Docker com o daemon ativo. Node.js 24 e npm são necessários no host somente para executar a suíte e o cliente de smoke.
+Pré-requisitos: Docker com o daemon ativo, Node.js 24 e npm instalados no host.
+
+Na primeira execução ou depois de alterar o código, construa a imagem, substitua o container homônimo, aguarde o health check e execute o smoke live:
+
+```powershell
+npm ci
+npm run docker:rebuild
+```
+
+O comando publica o MCP em `127.0.0.1:3100`. Depois de reiniciar a máquina, reutilize o mesmo container:
+
+```powershell
+npm run docker:start
+```
+
+Os comandos equivalentes, sem os atalhos npm, são:
 
 ```powershell
 docker build -t mcp-tdd-erp4g:dev .
-docker run -d --name mcp-tdd-erp4g -p 127.0.0.1:3000:3000 mcp-tdd-erp4g:dev
-Invoke-RestMethod http://127.0.0.1:3000/health
+docker rm -f mcp-tdd-erp4g
+docker run -d --name mcp-tdd-erp4g -p 127.0.0.1:3100:3000 mcp-tdd-erp4g:dev
+npm run smoke -- http://127.0.0.1:3100/mcp live
 ```
 
-A publicação `127.0.0.1:3000:3000` mantém o MVP acessível apenas na máquina local. A imagem executa como usuário `node`, contém somente dependências de produção e não exige volume do checkout.
+A publicação `127.0.0.1:3100:3000` mantém o MVP acessível apenas na máquina local. A imagem executa como usuário `node`, contém somente dependências de produção e não exige volume do checkout. `docker:rebuild` remove somente o container chamado `mcp-tdd-erp4g`; se o smoke falhar, ele mantém o container em execução para diagnóstico.
 
 Instale as dependências de desenvolvimento e valide a conexão real com o cliente oficial MCP:
 
 ```powershell
 npm ci
-npm run smoke -- http://127.0.0.1:3000/mcp live
+npm run smoke -- http://127.0.0.1:3100/mcp live
 ```
 
 O smoke lista as quatro Tools, escolhe uma skill publicada e chama `list_skills`, `get_skill`, `get_skill_file` e `get_project_context`. Ele termina com código diferente de zero se faltar uma Tool, houver envelope inválido, erro MCP, divergência de snapshot ou conteúdo sem integridade confirmada.
@@ -43,7 +59,7 @@ O objeto a acrescentar ao lado dos outros servidores é:
 ```json
 "mcp-tdd-erp4g": {
   "type": "remote",
-  "url": "http://127.0.0.1:3000/mcp",
+  "url": "http://127.0.0.1:3100/mcp",
   "oauth": false,
   "disabled": false
 }
@@ -63,7 +79,7 @@ Exemplo com a estrutura ao redor:
       },
       "mcp-tdd-erp4g": {
         "type": "remote",
-        "url": "http://127.0.0.1:3000/mcp",
+        "url": "http://127.0.0.1:3100/mcp",
         "oauth": false,
         "disabled": false
       }
@@ -78,8 +94,6 @@ O MCP local não exige `headers`. Na configuração do OpenCode 2.3.0, use `disa
 opencode reload
 opencode mcp list
 ```
-
-Se o container estiver publicado na porta 3100 do host, altere apenas a URL para `http://127.0.0.1:3100/mcp`.
 
 Para parar e remover o container:
 
