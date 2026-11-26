@@ -99,6 +99,28 @@ docker stop -t 10 mcp-tdd-erp4g
 docker rm mcp-tdd-erp4g
 ```
 
+## Servidor interno
+
+O MCP roda no servidor do Jenkins (SRV15VM) em `http://192.168.254.230:3100/mcp`. Ele atende a rede interna e a VPN, sem autenticação (AD-002).
+
+Conecte o Claude Code e confira o status `connected`:
+
+```powershell
+claude mcp add --transport http tdd-erp4g http://192.168.254.230:3100/mcp
+claude mcp list
+```
+
+No Codex, use `codex mcp add tdd-erp4g --url http://192.168.254.230:3100/mcp`. No OpenCode, use o exemplo de [Conectar ao OpenCode 2.x](#conectar-ao-opencode-2x) com essa `url`.
+
+O [Jenkinsfile](Jenkinsfile) publica cada commit da `master` em quatro estágios. As outras branches rodam só o primeiro.
+
+1. Testes: `npm ci`, `lint`, `format:check`, `typecheck` e `test`.
+2. Imagem: `docker build` com o label `org.opencontainers.image.revision` do commit.
+3. Deploy: [scripts/deploy-interno.sh](scripts/deploy-interno.sh) recria o container `mcp-tdd-erp4g` com `--restart always`, porta `3100`, `ALLOWED_HOSTS=192.168.254.230`, 256 MiB de memória e logs de 3 arquivos de 10 MB. Se a versão nova não ficar `healthy` em 60 s, o script volta a imagem anterior e o build falha.
+4. Smoke: `node scripts/smoke.mjs http://192.168.254.230:3100/mcp live`.
+
+Para voltar uma versão já publicada, reverta o commit na `master`. O pipeline publica o revert como qualquer outro commit, porque o servidor só recebe deploy pelo Jenkinsfile (AD-002).
+
 ## Catálogo e configuração
 
 A documentação e o MCP podem operar em domínios distintos. `CATALOG_BASE_URL` identifica a origem HTTP consultada pelo MCP; ela não precisa coincidir com o domínio em que o container será publicado. A origem deve expor `/skills/index.json` e os caminhos declarados nesse catálogo.
@@ -112,6 +134,7 @@ A documentação e o MCP podem operar em domínios distintos. `CATALOG_BASE_URL`
 | `CATALOG_CACHE_TTL_SECONDS` | `300` | Inteiro de 0 a 3600. |
 | `UPSTREAM_TIMEOUT_MS` | `10000` | Inteiro de 100 a 60000. |
 | `ALLOWED_ORIGINS` | vazio | Origens de clientes web, exatas e separadas por vírgula. |
+| `ALLOWED_HOSTS` | vazio | Hostnames extras aceitos no cabeçalho `Host`, separados por vírgula, sem porta ou esquema. `127.0.0.1`, `localhost` e `[::1]` são sempre aceitos. |
 
 Exemplo com catálogo em outro domínio:
 
@@ -122,7 +145,7 @@ docker run -d --name mcp-tdd-erp4g `
   mcp-tdd-erp4g:dev
 ```
 
-O arquivo [.env.example](.env.example) contém todas as variáveis. O MVP local não implementa autenticação ou quotas; uma publicação externa exige essa camada e a configuração de hosts do proxy em uma evolução de deploy.
+O arquivo [.env.example](.env.example) contém todas as variáveis. O MCP não implementa autenticação ou quotas. O [servidor interno](#servidor-interno) atende a rede interna por `ALLOWED_HOSTS`; uma publicação fora dela exige essa camada.
 
 ## Desenvolvimento e testes
 

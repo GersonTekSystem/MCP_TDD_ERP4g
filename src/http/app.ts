@@ -22,7 +22,7 @@ export function createHttpApplication(
 ): HttpApplication {
   const app = createMcpExpressApp({
     host: config.host,
-    allowedHosts: ['127.0.0.1', 'localhost', '[::1]'],
+    allowedHosts: config.allowedHosts,
     allowedOrigins: config.allowedOrigins.map((origin) => new URL(origin).hostname),
     jsonLimit: '64kb',
   });
