@@ -25,17 +25,16 @@
 ## Handoff
 
 - **Feature**: .specs/features/deploy-servidor-interno
-- **Phase / Task**: Execute concluído (T1 a T8). O Verificador deu FAIL com 5 achados. Três foram fechados (`1af1e74` e `fd92e10`). Continuam abertos C13 (build da branch no Jenkins) e C14/C15 (build da `master` depois do merge).
+- **Phase / Task**: Execute concluído (T1 a T8). O Verificador deu FAIL com 5 achados. Quatro foram fechados (`1af1e74`, `fd92e10` e `91459f2`, o C13). Continua aberto C14/C15 (build da `master` depois do merge).
 - **Completed**:
   - spec e tasks aprovadas em 2026-11-26;
   - versão da branch publicada no SRV15VM (`6a60dbe`), com walks C7 a C12 e C16;
   - `check_proofs` com 20 pass na rodada 2.
 - **In-progress**: Nenhum.
 - **Next step**:
-  1. Push da branch, com OK explícito do usuário.
-  2. Criar o job "MCP TDD ERP4g" e o webhook GitLab→Jenkins, e fazer o walk do C13.
-  3. MR e merge pelo Gerson, e walk de C14 e C15.
-  4. Fechar os achados, rodar `check_proofs` e `validate_verification` e destilar as lições.
-- **Blockers**: OK do usuário para o push; merge do Gerson.
+  1. MR de `feat/deploy-servidor-interno` para `master` e merge pelo Gerson.
+  2. Acompanhar o build da `master` (Testes → Imagem → Deploy → Smoke) e fazer o walk de C14 e C15 (label `org.opencontainers.image.revision` igual ao commit do merge).
+  3. Fechar o achado, rodar `check_proofs` e `validate_verification` e destilar as lições.
+- **Blockers**: merge do Gerson.
 - **Uncommitted files**: `.specs/features/deploy-servidor-interno/proofs.md`, que o `check_proofs` regenera a cada HEAD e fica fora do commit.
-- **Branch**: feat/deploy-servidor-interno (a partir de `master`, ainda sem push).
+- **Branch**: feat/deploy-servidor-interno, enviada ao GitLab. Job Jenkins "MCP TDD ERP4g" e webhook id 79 criados em 2026-11-26.
