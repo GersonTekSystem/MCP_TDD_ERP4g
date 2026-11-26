@@ -10,13 +10,25 @@
 - **Date**: 2026-11-25
 - **Status**: active
 
+### AD-002
+- **Decision**: Publicar o MCP no servidor interno do Jenkins (SRV15VM, `http://192.168.254.230:3100/mcp`), atualizado por pipeline Jenkins a cada commit na `master`. Os hosts aceitos passam a ser configuráveis por `ALLOWED_HOSTS`. A execução local continua só em loopback. O princípio 7 da constituição e o AGENTS.md são emendados para refletir isso (constituição 1.1.0).
+- **Reason**: GitLab e Jenkins são internos; hospedar o MCP na AWS não compensa. Perguntas ao usuário em 2026-11-26:
+  - "Quando o Gerson atualizar o código, como o container deve ser atualizado?" → "Pipeline no Jenkins".
+  - "Emendo o princípio 7 e o AGENTS.md para permitir o deploy no servidor interno via Jenkins (local continua só loopback), com versão 1.1.0 e decisão AD-002 no STATE.md?" → "Sim, emendar".
+  - "Posso subir no servidor (192.168.254.230:3100) a versão da branch, antes do Gerson revisar o MR, para validar que funciona de verdade pela rede?" → "Sim, validar antes".
+  - Restrição do usuário: "O host tem que permanecer local quando o servidor estiver rodando localmente para debug".
+- **Trade-off**: O serviço fica aberto à rede interna sem autenticação, o que é aceitável porque ele só lê conteúdo já público no portal. O deploy depende do Docker 19.03.13 do SRV15VM e convive com o reboot diário das 07:00.
+- **Scope**: CONSTITUTION.md (princípio 7), AGENTS.md, `src/config.ts`, `src/http/app.ts`, Jenkinsfile e feature `.specs/features/deploy-servidor-interno`.
+- **Date**: 2026-11-26
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: .specs/features/skills-mcp-mvp
-- **Phase / Task**: Verify concluído; T1 a T12 implementadas e 38/38 requisitos verificados independentemente.
-- **Completed**: Core do catálogo, quatro Tools, Streamable HTTP, imagem Docker, smoke live, documentação operacional, atalhos `docker:rebuild` e `docker:start`, integração com OpenCode e Codex, Gate Operations e sensor de discriminação.
+- **Feature**: .specs/features/deploy-servidor-interno
+- **Phase / Task**: Tasks; tasks.md (T1 a T8) aguardando aprovação do usuário.
+- **Completed**: skills-mcp-mvp concluída (T1 a T12; 38/38 requisitos verificados). spec.md desta feature aprovada em 2026-11-26.
 - **In-progress**: Nenhum.
-- **Next step**: MVP pronto para uso local e evoluções posteriores.
+- **Next step**: Aprovação de tasks.md, depois `validate_tasks.py --execute` e T1.
 - **Blockers**: Nenhum.
-- **Uncommitted files**: Nenhum.
-- **Branch**: main.
+- **Uncommitted files**: .specs/STATE.md, .specs/features/deploy-servidor-interno/spec.md e tasks.md.
+- **Branch**: feat/deploy-servidor-interno (a partir de `master`).
