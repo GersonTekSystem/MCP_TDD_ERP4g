@@ -102,13 +102,13 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Sem `ALLOWED_HOSTS`, `Host: 192.168.254.230:3100` recebe 403 com `{"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: 192.168.254.230"},"id":null}`.
-- [ ] Com `ALLOWED_HOSTS=192.168.254.230`, `GET /health` com `Host: 192.168.254.230:3100` e com `Host: 192.168.254.230:9999` responde 200 `{"status":"ok"}`.
-- [ ] Com `ALLOWED_HOSTS` definida, `127.0.0.1:3000`, `localhost` e `[::1]:3000` continuam com 200.
-- [ ] Com `ALLOWED_HOSTS` definida, `outro.exemplo:3100` recebe 403 com `Invalid Host: outro.exemplo`.
-- [ ] Sem `HOST`, o servidor escuta em `127.0.0.1`.
-- [ ] Gate check passes: `npm run typecheck && npm test`
-- [ ] Test count: 17 integração e 4 unitários passam.
+- [x] Sem `ALLOWED_HOSTS`, `Host: 192.168.254.230:3100` recebe 403 com `{"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: 192.168.254.230"},"id":null}`.
+- [x] Com `ALLOWED_HOSTS=192.168.254.230`, `GET /health` com `Host: 192.168.254.230:3100` e com `Host: 192.168.254.230:9999` responde 200 `{"status":"ok"}`.
+- [x] Com `ALLOWED_HOSTS` definida, `127.0.0.1:3000`, `localhost` e `[::1]:3000` continuam com 200.
+- [x] Com `ALLOWED_HOSTS` definida, `outro.exemplo:3100` recebe 403 com `Invalid Host: outro.exemplo`.
+- [x] Sem `HOST`, o servidor escuta em `127.0.0.1`.
+- [x] Gate check passes: `npm run typecheck && npm test`
+- [x] Test count: 17 integração e 4 unitários passam.
 
 **Tests**: integration
 **Gate**: full

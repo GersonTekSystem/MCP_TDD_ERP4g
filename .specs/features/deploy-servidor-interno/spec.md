@@ -141,12 +141,12 @@ O MCP só atende requisições endereçadas a `localhost`, porque `src/http/app.
 
 | Requirement ID | Story | Tasks | Phase | Status |
 | --- | --- | --- | --- | --- |
-| HOST-01 | Rede interna | T2 | Tasks | In Tasks |
-| HOST-02 | Rede interna | T2 | Tasks | In Tasks |
-| HOST-03 | Rede interna | T2 | Tasks | In Tasks |
-| HOST-04 | Rede interna | T2 | Tasks | In Tasks |
+| HOST-01 | Rede interna | T2 | Execute | Implementing |
+| HOST-02 | Rede interna | T2 | Execute | Implementing |
+| HOST-03 | Rede interna | T2 | Execute | Implementing |
+| HOST-04 | Rede interna | T2 | Execute | Implementing |
 | HOST-05 | Rede interna | T1, T3 | Execute | Implementing |
-| HOST-06 | Rede interna | T2 | Tasks | In Tasks |
+| HOST-06 | Rede interna | T2 | Execute | Implementing |
 | DEPLOY-01 | Servidor | T4 | Tasks | In Tasks |
 | DEPLOY-02 | Servidor | T4 | Tasks | In Tasks |
 | DEPLOY-03 | Servidor | T4 | Tasks | In Tasks |
