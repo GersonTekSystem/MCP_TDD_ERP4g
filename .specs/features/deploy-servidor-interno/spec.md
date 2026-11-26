@@ -153,9 +153,9 @@ O MCP só atende requisições endereçadas a `localhost`, porque `src/http/app.
 | DEPLOY-04 | Servidor | T4 | Execute | Implementing |
 | DEPLOY-05 | Servidor | T4 | Execute | Implementing |
 | DEPLOY-06 | Servidor | T4 | Execute | Implementing |
-| DEPLOY-07 | Jenkins | T5 | Tasks | In Tasks |
-| DEPLOY-08 | Jenkins | T5 | Tasks | In Tasks |
-| DEPLOY-09 | Jenkins | T5 | Tasks | In Tasks |
+| DEPLOY-07 | Jenkins | T5 | Execute | Implementing |
+| DEPLOY-08 | Jenkins | T5 | Execute | Implementing |
+| DEPLOY-09 | Jenkins | T5 | Execute | Implementing |
 | DOC-01 | Cliente | T6 | Tasks | In Tasks |
 
 **Coverage:** 16 total, 16 mapped to tasks, 0 unmapped

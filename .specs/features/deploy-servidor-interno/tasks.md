@@ -177,9 +177,9 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Os estágios Imagem, Deploy e Smoke têm `when { branch 'master' }`; o de Testes roda sempre.
-- [ ] A imagem recebe o label `org.opencontainers.image.revision=$GIT_COMMIT`.
-- [ ] Gate check passes: `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`
+- [x] Os estágios Imagem, Deploy e Smoke têm `when { branch 'master' }`; o de Testes roda sempre.
+- [x] A imagem recebe o label `org.opencontainers.image.revision=$GIT_COMMIT`.
+- [x] Gate check passes: `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`
 
 **Tests**: none
 **Gate**: build
