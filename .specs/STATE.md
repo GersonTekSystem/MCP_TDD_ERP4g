@@ -12,11 +12,11 @@
 
 ## Handoff
 
-- **Feature**: .specs/features/skills-mcp-mvp
-- **Phase / Task**: Verify concluído; T1 a T12 implementadas e 38/38 requisitos verificados independentemente.
-- **Completed**: Core do catálogo, quatro Tools, Streamable HTTP, imagem Docker, smoke live, documentação operacional, atalhos `docker:rebuild` e `docker:start`, integração com OpenCode e Codex, Gate Operations e sensor de discriminação.
-- **In-progress**: Nenhum.
-- **Next step**: MVP pronto para uso local e evoluções posteriores.
-- **Blockers**: Nenhum.
-- **Uncommitted files**: Nenhum.
-- **Branch**: main.
+- **Feature**: .specs/features/knowledge-tools
+- **Phase / Task**: Planejamento SDD concluído; Execute não iniciado por instrução explícita do usuário.
+- **Completed**: Spec com 38 requisitos, contexto, pesquisa, design, comandos portáveis, 12 tarefas, plano de testes e prompt autossuficiente. MVP skills-mcp-mvp permanece entregue/verificado no commit 2a56a65, publicado em origin/master.
+- **In-progress**: Nenhuma implementação. T1 a T12 da nova feature estão pendentes.
+- **Next step**: Quando o usuário solicitar implementação, seguir implementation-prompt.md; reconciliar origin/master (9614c34, 19 commits adiante no fechamento) preservando AD-002/deploy/ALLOWED_HOSTS, depois iniciar a emenda de T1 com próximo ID/versão livre.
+- **Blockers**: Nenhum para planejamento. Runtime/compatibilidade dos quatro harnesses serão verificados na execução futura.
+- **Uncommitted files**: .specs/features/knowledge-tools/ e atualização deste Handoff. Sem alteração de fontes, configuração de cliente ou Docker nesta rodada.
+- **Branch**: main, acompanhando origin/master; permanecer no checkout atual.
