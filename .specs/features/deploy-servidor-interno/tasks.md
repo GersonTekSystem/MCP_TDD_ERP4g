@@ -334,9 +334,12 @@ The feature's live state, written as it happens - a compaction gives no warning.
   - `docker inspect` mostrou `imagem=sha256:c91da3a5...`, `Health=healthy` e `Restart=always`.
   - A imagem `quebrada` foi removida em seguida.
 - **Claude Code (C16):** num diretório temporário, `claude mcp add --transport http tdd-erp4g http://192.168.254.230:3100/mcp` e depois `claude mcp list` mostrou `tdd-erp4g: http://192.168.254.230:3100/mcp (HTTP) - ✔ Connected`. O registro foi removido com `claude mcp remove tdd-erp4g -s local`.
-- **Pendentes:**
-  - C13 depende do push da branch e da criação do job (OK do usuário);
-  - C14 e C15 dependem do merge na `master`.
+- **Branch no Jenkins (C13)**, 2026-11-26 10:28:
+  - Com OK do usuário: push da branch (`7a6daa0`), job "MCP TDD ERP4g" criado a partir de "Painel de Controle AWS" e webhook id 79 no GitLab, só push.
+  - O build #1 de `feat/deploy-servidor-interno` terminou em SUCCESS em 1m25s. O estágio Testes rodou `npm run lint`, `npm run format:check` ("All matched files use Prettier code style!"), `npm run typecheck` e `npm test` (4 unitários e 17 de integração, todos passando).
+  - O console mostra `Stage "Imagem" skipped due to when conditional`, e o mesmo para "Deploy" e "Smoke".
+  - A `master` não aparece no job, porque ainda não tem Jenkinsfile.
+- **Pendentes:** C14 e C15 dependem do merge na `master`.
 
 ---
 
