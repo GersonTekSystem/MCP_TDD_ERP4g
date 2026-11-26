@@ -5,10 +5,25 @@ export interface Config {
   catalogCacheTtlMs: number;
   upstreamTimeoutMs: number;
   allowedOrigins: string[];
+  allowedHosts: string[];
 }
+
+const LOOPBACK_HOSTS = ['127.0.0.1', 'localhost', '[::1]'];
 
 function invalid(name: string): never {
   throw new Error(`Configuração inválida: ${name}`);
+}
+
+function allowedHost(raw: string): string {
+  if (raw.includes('*')) return invalid('ALLOWED_HOSTS');
+  let hostname: string;
+  try {
+    hostname = new URL(`http://${raw}`).hostname;
+  } catch {
+    return invalid('ALLOWED_HOSTS');
+  }
+  if (hostname !== raw.toLowerCase()) return invalid('ALLOWED_HOSTS');
+  return hostname;
 }
 
 function integer(
@@ -74,6 +89,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       return origin(item, 'ALLOWED_ORIGINS').origin;
     });
 
+  const allowedHosts = [
+    ...LOOPBACK_HOSTS,
+    ...(env.ALLOWED_HOSTS ?? '')
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean)
+      .map(allowedHost),
+  ];
+
   return {
     host,
     port: integer(env, 'PORT', 3000, 1, 65_535),
@@ -81,5 +105,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     catalogCacheTtlMs: integer(env, 'CATALOG_CACHE_TTL_SECONDS', 300, 0, 3600) * 1000,
     upstreamTimeoutMs: integer(env, 'UPSTREAM_TIMEOUT_MS', 10_000, 100, 60_000),
     allowedOrigins,
+    allowedHosts,
   };
 }

@@ -79,6 +79,7 @@ void test('core: configuração aplica defaults e aceita overrides válidos', ()
     catalogCacheTtlMs: 300_000,
     upstreamTimeoutMs: 10_000,
     allowedOrigins: [],
+    allowedHosts: ['127.0.0.1', 'localhost', '[::1]'],
   });
 
   const configured = loadConfig({
@@ -132,6 +133,34 @@ void test('core: configuração limita a origem do catálogo', () => {
           error instanceof Error && error.message === 'Configuração inválida: CATALOG_BASE_URL'
         );
       },
+    );
+  }
+});
+
+void test('config: ALLOWED_HOSTS normaliza hostnames e rejeita porta, esquema, caminho, credenciais e curinga', () => {
+  assert.deepEqual(loadConfig({ ALLOWED_HOSTS: 'SRV.Exemplo, ,192.168.254.230' }).allowedHosts, [
+    '127.0.0.1',
+    'localhost',
+    '[::1]',
+    'srv.exemplo',
+    '192.168.254.230',
+  ]);
+
+  for (const value of [
+    '192.168.254.230:3100',
+    'srv.exemplo:80',
+    'http://srv.exemplo',
+    'srv.exemplo/mcp',
+    'user@srv.exemplo',
+    '*',
+    '*.exemplo',
+    'srv.exemplo,*',
+  ]) {
+    assert.throws(
+      () => loadConfig({ ALLOWED_HOSTS: value }),
+      (error: unknown) =>
+        error instanceof Error && error.message === 'Configuração inválida: ALLOWED_HOSTS',
+      value,
     );
   }
 });
@@ -517,6 +546,7 @@ void test('core: HTTP expõe health, protege Origin e atende cliente MCP statele
     catalogCacheTtlMs: 60_000,
     upstreamTimeoutMs: 500,
     allowedOrigins: ['https://allowed.example'],
+    allowedHosts: ['127.0.0.1', 'localhost', '[::1]'],
   };
   const repository = new CatalogRepository({
     baseUrl: config.catalogBaseUrl,

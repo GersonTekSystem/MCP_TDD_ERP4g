@@ -78,12 +78,12 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] `loadConfig({})` devolve `allowedHosts: ['127.0.0.1', 'localhost', '[::1]']`.
-- [ ] `loadConfig({ ALLOWED_HOSTS: 'SRV.Exemplo, ,192.168.254.230' })` devolve o loopback mais `srv.exemplo` e `192.168.254.230`.
-- [ ] Item com porta, esquema, caminho, credenciais ou `*` falha com `Configuração inválida: ALLOWED_HOSTS`.
-- [ ] Os testes existentes que montam `Config` recebem o campo novo, sem enfraquecer nenhuma asserção.
-- [ ] Gate check passes: `npm run typecheck && npm test`
-- [ ] Test count: 12 integração e 4 unitários passam (eram 11 e 4).
+- [x] `loadConfig({})` devolve `allowedHosts: ['127.0.0.1', 'localhost', '[::1]']`.
+- [x] `loadConfig({ ALLOWED_HOSTS: 'SRV.Exemplo, ,192.168.254.230' })` devolve o loopback mais `srv.exemplo` e `192.168.254.230`.
+- [x] Item com porta, esquema, caminho, credenciais ou `*` falha com `Configuração inválida: ALLOWED_HOSTS`.
+- [x] Os testes existentes que montam `Config` recebem o campo novo, sem enfraquecer nenhuma asserção.
+- [x] Gate check passes: `npm run typecheck && npm test`
+- [x] Test count: 12 integração e 4 unitários passam (eram 11 e 4).
 
 **Tests**: integration
 **Gate**: full
