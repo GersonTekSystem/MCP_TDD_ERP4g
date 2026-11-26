@@ -223,9 +223,9 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Versão documental 1.1.0, com a data de 2026-11-26.
-- [ ] O princípio 7 cita AD-002 e mantém "sem .gitlab-ci.yml, Runner ou registry".
-- [ ] Gate check passes: `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`
+- [x] Versão documental 1.1.0, com a data de 2026-11-26.
+- [x] O princípio 7 cita AD-002 e mantém "sem .gitlab-ci.yml, Runner ou registry".
+- [x] Gate check passes: `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`
 
 **Tests**: none
 **Gate**: build
