@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: inline em `.specs/features/deploy-servidor-interno/spec.md` (escopo Medium)
-**Status**: Approved
+**Status**: In Progress
 **Approved**: 2026-11-26 - user: "Aprovo as tarefas"
 **Build**: `npm run build; npm run typecheck; npm run lint; npm run format:check`
 **Run integration**: `npm run build --silent && node --test --test-reporter=spec dist/tests/core.integration.test.js`
@@ -247,8 +247,8 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] O AGENTS.md continua proibindo `.gitlab-ci.yml`, alterar o portal e instalar skills no host.
-- [ ] Gate check passes: `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`
+- [x] O AGENTS.md continua proibindo `.gitlab-ci.yml`, alterar o portal e instalar skills no host.
+- [x] Gate check passes: `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`
 
 **Tests**: none
 **Gate**: build
