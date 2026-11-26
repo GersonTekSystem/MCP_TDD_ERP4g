@@ -1,6 +1,6 @@
 # deploy-servidor-interno proofs
 
-**HEAD**: 542023d
+**HEAD**: 5167680
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 20 pass, 0 fail
@@ -33,13 +33,13 @@
 `Run integration` - exit 0
 
 ```
-✔ smoke: rejeita erro e representações divergentes da Tool (0.50524ms)
-✔ core: HTTP expõe health, protege Origin e atende cliente MCP stateless (3230.201531ms)
-✔ host: sem ALLOWED_HOSTS só o loopback é aceito (11.390942ms)
-✔ host: hostname de ALLOWED_HOSTS é aceito em qualquer porta (1.819829ms)
-✔ host: loopback continua aceito com ALLOWED_HOSTS definida (2.207699ms)
-✔ host: hostname fora de ALLOWED_HOSTS recebe 403 (2.139919ms)
-✔ host: sem HOST o servidor escuta só em 127.0.0.1 (0.692111ms)
+✔ smoke: rejeita erro e representações divergentes da Tool (0.437178ms)
+✔ core: HTTP expõe health, protege Origin e atende cliente MCP stateless (3208.985676ms)
+✔ host: sem ALLOWED_HOSTS só o loopback é aceito (6.022456ms)
+✔ host: hostname de ALLOWED_HOSTS é aceito em qualquer porta (1.62723ms)
+✔ host: loopback continua aceito com ALLOWED_HOSTS definida (2.176344ms)
+✔ host: hostname fora de ALLOWED_HOSTS recebe 403 (1.669001ms)
+✔ host: sem HOST o servidor escuta só em 127.0.0.1 (0.619731ms)
 ℹ tests 17
 ℹ suites 0
 ℹ pass 17
@@ -47,7 +47,7 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3579.53352
+ℹ duration_ms 3531.744038
 ```
 
 `npm run smoke -- http://192.168.254.230:3100/mcp live` - exit 0
