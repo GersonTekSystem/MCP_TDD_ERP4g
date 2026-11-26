@@ -172,9 +172,9 @@ São 12 tarefas em três fases coesas. Se o futuro pedido usar o prompt de imple
 
 **Done when**:
 
-- [ ] Scores 3/1 e 7/3 da fixture, AND de tokens, hidden, filtros, paginação e excerpt conferidos; versão divergente falha.
-- [ ] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
-- [ ] Status/rastreabilidade atualizados antes do commit atômico.
+- [x] Scores 3/1 e 7/3 da fixture, AND de tokens, hidden, filtros, paginação e excerpt conferidos; versão divergente falha.
+- [x] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
+- [x] Status/rastreabilidade atualizados antes do commit atômico.
 
 **Tests**: unit — U1 no arquivo mcp-tools.test.ts, inicialmente serviço direto.
 

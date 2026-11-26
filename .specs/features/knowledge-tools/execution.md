@@ -59,3 +59,20 @@ Gate Full and phase-end Build green: lint, format:check, typecheck, npm test and
 | Empty index | tests/core.integration.test.ts:869 `assert.equal(empty.contentVersion, digest(''))`; :870 `assert.deepEqual(empty.documents, [])` | Empty corpus SHA accepted | Yes |
 
 Reverse map: I3/I4 assertions map to KNW-07..10; I1/I3 to KNW-03/04/06/07; I5 to KNW-06/35. A/B/C/D pass: real fixture HTTP values, exact hashes, actual close events and recovery; no assertion weakening, no third test file. Status: Implemented, not Verified.
+
+## T5
+
+Assumptions: exact lexical weights/AND/ASCII order from approved design, each request retains one snapshot. Files: knowledge/service.ts, mcp-tools.test.ts, records. Success: fixed independent fixture scores and full response fields.
+
+Quick gate: 5 unit tests passed, typecheck green, 23 integration retained (28 total tracked). Zero skipped. New U1 only.
+
+| Criterion / AC | Evidence and assertion | Expected | Covered |
+| --- | --- | --- | --- |
+| KNW-12 provenance and search payload | tests/mcp-tools.test.ts:174 `assert.deepEqual(execution, {...})` | Exact source/version/date/integrity and every result field, scores 3/1 | Yes |
+| KNW-13 tokens, accent/case, weights and body | tests/mcp-tools.test.ts:217 `assert.deepEqual(...scores, scores)` literals 7/3,6,1,3/1; :222 body result exact; :226 zero AND response | Literal ranking, dedup, AND | Yes |
+| KNW-14 hidden/filter exact | tests/mcp-tools.test.ts:174 excludes hidden; :234 `assert.deepEqual(...paths, ['units/asserts.md'])`; :241 `assert.equal(...total, 0)` | Case-sensitive group/state | Yes |
+| KNW-15 pagination/order/empty | tests/mcp-tools.test.ts:248 `assert.deepEqual(...paths, paths)`; :252-255 total/limit/offset/nextOffset exact; :274 tied paths a,b; :282 empty results | Explicit continuation and ASCII tie order | Yes |
+| KNW-16 excerpt | tests/mcp-tools.test.ts:268 `assert.equal(...excerpt, 'emoji'.repeat(200))`; :269 empty excerpt; :278 fallback line exact | 200 code points, original text, no ellipsis | Yes |
+| KNW-11 version | tests/mcp-tools.test.ts:286 `assert.rejects(...KNOWLEDGE_VERSION_MISMATCH && error.retryable)` | Error before any results | Yes |
+
+Reverse map: every new U1 assertion maps to rows above. A/B/C/D pass: literal expected values independent of production scorer/hash, complete envelope deep equality, no speculative tests or test deletion. Status: Implemented search; shared version/envelope requirements remain Implementing until T8.

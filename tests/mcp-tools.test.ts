@@ -8,6 +8,9 @@ import type { CatalogSnapshot, ContentDescriptor } from '../src/catalog/reposito
 import type { Catalog } from '../src/catalog/schema.js';
 import { createMcpServer, type ToolLog, type ToolLogger } from '../src/mcp/server.js';
 import { SkillsService } from '../src/skills/service.js';
+import { KnowledgeService } from '../src/knowledge/service.js';
+import type { KnowledgeDocument, KnowledgeSnapshot } from '../src/knowledge/schema.js';
+import { ServiceError } from '../src/errors.js';
 
 const sha256 = (value: string | Uint8Array) => createHash('sha256').update(value).digest('hex');
 const contents = new Map<string, Uint8Array>([
@@ -100,6 +103,194 @@ const repository = {
   },
 };
 const service = new SkillsService(repository);
+
+function documentFixture(
+  path: string,
+  content: string,
+  patch: Partial<KnowledgeDocument> = {},
+): KnowledgeDocument {
+  return {
+    path,
+    title: path,
+    description: '',
+    state: 'em-uso',
+    group: path.split('/')[0]!,
+    headings: [],
+    hidden: false,
+    content,
+    contentBytes: Buffer.byteLength(content),
+    sha256: sha256(content),
+    sourceUrl: `https://docs.example/knowledge/markdown/${path}`,
+    ...patch,
+  };
+}
+
+const knowledgeDocuments = [
+  documentFixture('estrutura/runner.md', '# IRunner\nO lote usa capturas e execução.\n', {
+    title: 'IRunner arquitetura',
+    description: 'Fluxo de execução',
+    headings: ['Lote', 'Capturas'],
+  }),
+  documentFixture('units/asserts.md', '# Asserts\nA execução compara resultados.\n', {
+    title: 'Asserts',
+    description: 'Capturas e validação',
+    headings: ['Contrato'],
+  }),
+  documentFixture('guias/oculto.md', '# Oculto\nexecução\n', {
+    title: 'Execução secreta',
+    description: 'Interno',
+    headings: ['Interno'],
+    hidden: true,
+  }),
+];
+
+function knowledgeServiceFixture(documents: readonly KnowledgeDocument[] = knowledgeDocuments) {
+  let reads = 0;
+  const snapshot: KnowledgeSnapshot = {
+    contentVersion: sha256(
+      documents.map((document) => `${document.path}\n${document.content}`).join('\n'),
+    ),
+    fetchedAt: '2026-11-26T12:00:00.000Z',
+    expiresAt: Number.MAX_SAFE_INTEGER,
+    documents,
+  };
+  const reader = {
+    indexUrl: new URL('https://docs.example/knowledge/index.json'),
+    getSnapshot() {
+      reads += 1;
+      return Promise.resolve(snapshot);
+    },
+  };
+  return { service: new KnowledgeService(reader), snapshot, reads: () => reads };
+}
+
+void test('knowledge U1: busca lexical tem scores literais, filtros, paginação e excerpt Unicode', async () => {
+  const { service, snapshot } = knowledgeServiceFixture();
+  assert.equal(
+    snapshot.contentVersion,
+    '1b868f5f43d39348634afc0194c00dec9d85085e12ee00e8cce546f624fe7749',
+  );
+  const execution = await service.searchKnowledge({ query: 'EXECUÇÃO' });
+  assert.deepEqual(execution, {
+    ok: true,
+    sourceUrl: 'https://docs.example/knowledge/index.json',
+    contentVersion: '1b868f5f43d39348634afc0194c00dec9d85085e12ee00e8cce546f624fe7749',
+    knowledgeFetchedAt: '2026-11-26T12:00:00.000Z',
+    integrity: 'corpus-sha256',
+    data: {
+      results: [
+        {
+          path: 'estrutura/runner.md',
+          title: 'IRunner arquitetura',
+          description: 'Fluxo de execução',
+          group: 'estrutura',
+          state: 'em-uso',
+          headings: ['Lote', 'Capturas'],
+          sourceUrl: 'https://docs.example/knowledge/markdown/estrutura/runner.md',
+          score: 3,
+          excerpt: 'O lote usa capturas e execução.',
+        },
+        {
+          path: 'units/asserts.md',
+          title: 'Asserts',
+          description: 'Capturas e validação',
+          group: 'units',
+          state: 'em-uso',
+          headings: ['Contrato'],
+          sourceUrl: 'https://docs.example/knowledge/markdown/units/asserts.md',
+          score: 1,
+          excerpt: 'A execução compara resultados.',
+        },
+      ],
+      total: 2,
+      limit: 10,
+      offset: 0,
+      nextOffset: null,
+    },
+  });
+  for (const [query, scores] of [
+    ['capturas execução', [7, 3]],
+    ['IRunner', [6]],
+    ['runner', [1]],
+    ['execucao execucao', [3, 1]],
+  ] as const)
+    assert.deepEqual(
+      (await service.searchKnowledge({ query })).data.results.map((entry) => entry.score),
+      scores,
+    );
+  const body = await service.searchKnowledge({ query: 'resultados' });
+  assert.deepEqual(
+    body.data.results.map(({ path, score, excerpt }) => ({ path, score, excerpt })),
+    [{ path: 'units/asserts.md', score: 1, excerpt: 'A execução compara resultados.' }],
+  );
+  assert.deepEqual((await service.searchKnowledge({ query: 'capturas inexistente' })).data, {
+    results: [],
+    total: 0,
+    limit: 10,
+    offset: 0,
+    nextOffset: null,
+  });
+  for (const filters of [{ group: 'units' }, { state: 'em-uso', group: 'units' }])
+    assert.deepEqual(
+      (await service.searchKnowledge({ query: 'execução', ...filters })).data.results.map(
+        ({ path }) => path,
+      ),
+      ['units/asserts.md'],
+    );
+  for (const filters of [{ group: 'Units' }, { state: 'EM-USO' }])
+    assert.equal((await service.searchKnowledge({ query: 'execução', ...filters })).data.total, 0);
+  for (const [offset, paths, nextOffset] of [
+    [0, ['estrutura/runner.md'], 1],
+    [1, ['units/asserts.md'], null],
+    [2, [], null],
+  ] as const) {
+    const page = (await service.searchKnowledge({ query: 'execução', limit: 1, offset })).data;
+    assert.deepEqual(
+      page.results.map(({ path }) => path),
+      paths,
+    );
+    assert.equal(page.total, 2);
+    assert.equal(page.limit, 1);
+    assert.equal(page.offset, offset);
+    assert.equal(page.nextOffset, nextOffset);
+  }
+  const longLine = '😀'.repeat(201) + ' needle';
+  const special = knowledgeServiceFixture([
+    documentFixture('estrutura/b.md', longLine, { title: 'needle' }),
+    documentFixture('estrutura/a.md', '', { title: 'needle' }),
+    documentFixture('estrutura/c.md', '  \nFallback😀\n', { title: 'unique' }),
+  ]).service;
+  const tied = await special.searchKnowledge({ query: 'needle' });
+  assert.deepEqual(
+    tied.data.results.map(({ path }) => path),
+    ['estrutura/b.md', 'estrutura/a.md'],
+  );
+  assert.equal(tied.data.results[0]?.excerpt, '😀'.repeat(200));
+  assert.equal(tied.data.results[1]?.excerpt, '');
+  const equalScores = knowledgeServiceFixture([
+    documentFixture('estrutura/b.md', 'needle'),
+    documentFixture('estrutura/a.md', 'needle'),
+  ]).service;
+  assert.deepEqual(
+    (await equalScores.searchKnowledge({ query: 'needle' })).data.results.map(({ path }) => path),
+    ['estrutura/a.md', 'estrutura/b.md'],
+  );
+  assert.equal(
+    (await special.searchKnowledge({ query: 'unique' })).data.results[0]?.excerpt,
+    'Fallback😀',
+  );
+  assert.deepEqual(
+    (await knowledgeServiceFixture([]).service.searchKnowledge({ query: 'x' })).data.results,
+    [],
+  );
+  await assert.rejects(
+    service.searchKnowledge({ query: 'execução', expectedContentVersion: sha256('other') }),
+    (error: unknown) =>
+      error instanceof ServiceError &&
+      error.code === 'KNOWLEDGE_VERSION_MISMATCH' &&
+      error.retryable,
+  );
+});
 
 async function withClient<T>(
   callback: (client: Client) => Promise<T>,
