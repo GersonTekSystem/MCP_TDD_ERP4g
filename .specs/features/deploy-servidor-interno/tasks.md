@@ -202,9 +202,9 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] A seção traz `claude mcp add --transport http tdd-erp4g http://192.168.254.230:3100/mcp`.
-- [ ] O roteiro local (`docker:rebuild`, `127.0.0.1:3100`) continua igual.
-- [ ] Gate check passes: `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`
+- [x] A seção traz `claude mcp add --transport http tdd-erp4g http://192.168.254.230:3100/mcp`.
+- [x] O roteiro local (`docker:rebuild`, `127.0.0.1:3100`) continua igual.
+- [x] Gate check passes: `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`
 
 **Tests**: none
 **Gate**: build
