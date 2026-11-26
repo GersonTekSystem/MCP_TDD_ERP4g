@@ -25,10 +25,17 @@
 ## Handoff
 
 - **Feature**: .specs/features/deploy-servidor-interno
-- **Phase / Task**: Tasks; tasks.md (T1 a T8) aguardando aprovação do usuário.
-- **Completed**: skills-mcp-mvp concluída (T1 a T12; 38/38 requisitos verificados). spec.md desta feature aprovada em 2026-11-26.
+- **Phase / Task**: Execute concluído (T1 a T8). O Verificador deu FAIL com 5 achados. Três foram fechados (`1af1e74` e `fd92e10`). Continuam abertos C13 (build da branch no Jenkins) e C14/C15 (build da `master` depois do merge).
+- **Completed**:
+  - spec e tasks aprovadas em 2026-11-26;
+  - versão da branch publicada no SRV15VM (`6a60dbe`), com walks C7 a C12 e C16;
+  - `check_proofs` com 20 pass na rodada 2.
 - **In-progress**: Nenhum.
-- **Next step**: Aprovação de tasks.md, depois `validate_tasks.py --execute` e T1.
-- **Blockers**: Nenhum.
-- **Uncommitted files**: .specs/STATE.md, .specs/features/deploy-servidor-interno/spec.md e tasks.md.
-- **Branch**: feat/deploy-servidor-interno (a partir de `master`).
+- **Next step**:
+  1. Push da branch, com OK explícito do usuário.
+  2. Criar o job "MCP TDD ERP4g" e o webhook GitLab→Jenkins, e fazer o walk do C13.
+  3. MR e merge pelo Gerson, e walk de C14 e C15.
+  4. Fechar os achados, rodar `check_proofs` e `validate_verification` e destilar as lições.
+- **Blockers**: OK do usuário para o push; merge do Gerson.
+- **Uncommitted files**: `.specs/features/deploy-servidor-interno/proofs.md`, que o `check_proofs` regenera a cada HEAD e fica fora do commit.
+- **Branch**: feat/deploy-servidor-interno (a partir de `master`, ainda sem push).
