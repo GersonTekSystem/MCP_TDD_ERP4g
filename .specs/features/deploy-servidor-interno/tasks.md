@@ -315,7 +315,28 @@ The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
 **Dispatched:** none
-**Walked:** none
+**Walked:** 2026-11-26, commit `6a60dbe`, no SRV15VM (`ssh root@192.168.254.230`) e na máquina do dev (WSL na rede interna).
+
+- **Build da imagem:** `git archive --format=tar HEAD | ssh <srv> docker build --label org.opencontainers.image.revision=<sha> -t mcp-tdd-erp4g:candidata -`. As 22 etapas passaram no builder clássico do Docker 19.03.13 e geraram a imagem `c91da3a5e0d5` (243 MB).
+- **Servidor (C7 a C10):** `ssh <srv> sh -s mcp-tdd-erp4g:candidata < scripts/deploy-interno.sh` imprimiu `deploy ok` e saiu com 0 em 33 s. `docker inspect` mostrou:
+  - `RestartPolicy.Name=always`;
+  - `HostConfig.Memory=268435456`;
+  - `LogConfig json-file {"max-file":"3","max-size":"10m"}`;
+  - `Health=healthy`;
+  - `ALLOWED_HOSTS=192.168.254.230`;
+  - o label `revision` igual ao commit.
+
+  `docker port` mostrou `3000/tcp -> 0.0.0.0:3100`. O aviso "kernel does not support swap limit" é do kernel Debian 10 e não impede o limite de memória.
+- **Smoke pela rede (C11):** `curl http://192.168.254.230:3100/health` respondeu `{"status":"ok","version":"0.1.0"}` com 200. `npm run smoke -- http://192.168.254.230:3100/mcp live` saiu com 0 e com `"ok":true`, listando as quatro tools, com a skill `consultar-docs-tdd`.
+- **Rollback (C12):**
+  - A imagem `mcp-tdd-erp4g:quebrada` foi criada com `FROM mcp-tdd-erp4g:atual` e `HEALTHCHECK --interval=5s --retries=1 CMD exit 1`.
+  - `sh -s mcp-tdd-erp4g:quebrada < scripts/deploy-interno.sh` imprimiu `deploy falhou: ... não ficou healthy em 60s` e o fim do log. Depois imprimiu `rollback: mcp-tdd-erp4g healthy de novo com a imagem anterior (sha256:c91da3a5...)` e saiu com 1, em 100 s.
+  - `docker inspect` mostrou `imagem=sha256:c91da3a5...`, `Health=healthy` e `Restart=always`.
+  - A imagem `quebrada` foi removida em seguida.
+- **Claude Code (C16):** num diretório temporário, `claude mcp add --transport http tdd-erp4g http://192.168.254.230:3100/mcp` e depois `claude mcp list` mostrou `tdd-erp4g: http://192.168.254.230:3100/mcp (HTTP) - ✔ Connected`. O registro foi removido com `claude mcp remove tdd-erp4g -s local`.
+- **Pendentes:**
+  - C13 depende do push da branch e da criação do job (OK do usuário);
+  - C14 e C15 dependem do merge na `master`.
 
 ---
 
