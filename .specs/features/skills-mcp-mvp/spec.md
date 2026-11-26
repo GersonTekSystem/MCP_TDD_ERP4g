@@ -1,7 +1,7 @@
 # Skills MCP MVP Specification
 
 Data: 2026-11-25. Escopo: Large, com desenho e tarefas explícitos.
-Status: implementação concluída; verificação independente de MCP-37 e MCP-38 pendente.
+Status: implementação e verificação independente concluídas; 38 requisitos aprovados.
 Documento normativo junto de design.md e CONSTITUTION.md.
 
 ## Problem Statement
@@ -206,10 +206,10 @@ Os cenários obrigatórios e resultados esperados estão em test-plan.md e na ta
 | MCP-34 | Entrega | T1, T4, T5, T6, T7, T8 | Verify | Verified |
 | MCP-35 | Entrega | T10 | Verify | Verified |
 | MCP-36 | Entrega | T11 | Verify | Verified |
-| MCP-37 | Entrega | T12 | Execute | Implemented |
-| MCP-38 | Entrega | T12 | Execute | Implemented |
+| MCP-37 | Entrega | T12 | Verify | Verified |
+| MCP-38 | Entrega | T12 | Verify | Verified |
 
-**Coverage:** 38 requisitos, 38 mapeados; zero sem tarefa. Implementados: 38. Verificados independentemente: 36.
+**Coverage:** 38 requisitos, 38 mapeados; zero sem tarefa. Implementados: 38. Verificados independentemente: 38.
 
 ## Success Criteria
 
@@ -217,4 +217,4 @@ Os cenários obrigatórios e resultados esperados estão em test-plan.md e na ta
 - [x] Quatro ferramentas funcionam com respostas válidas e erros controlados.
 - [x] Gates de tarefas passam e não há testes removidos ou ignorados para obter sucesso.
 - [x] Build Docker, health e smoke MCP real executados.
-- [ ] Verificador independente produz validation.md com PASS para os 38 requisitos.
+- [x] Verificador independente produz validation.md com PASS para os 38 requisitos.

@@ -1,6 +1,6 @@
 # Plano de testes e aceitação
 
-Status: implementação concluída; verificação independente de MCP-37 e MCP-38 pendente.
+Status: implementação e verificação independente concluídas; 38/38 requisitos aprovados e sensor final eliminou 4/4 mutações.
 Base confirmada pelo usuário: unitários, integração HTTP controlada e smoke MCP real ao container.
 
 ## Estratégia

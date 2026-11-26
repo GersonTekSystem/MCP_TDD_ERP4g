@@ -13,10 +13,10 @@
 ## Handoff
 
 - **Feature**: .specs/features/skills-mcp-mvp
-- **Phase / Task**: Execute concluído; T1 a T12 implementadas. Verificação independente de T12 pendente.
-- **Completed**: Core do catálogo, quatro Tools, Streamable HTTP, imagem Docker, smoke live, documentação operacional e atalhos `docker:rebuild` e `docker:start`.
-- **In-progress**: Verificação independente de MCP-37 e MCP-38.
-- **Next step**: Validar os atalhos Docker de T12 e atualizar validation.md.
+- **Phase / Task**: Verify concluído; T1 a T12 implementadas e 38/38 requisitos verificados independentemente.
+- **Completed**: Core do catálogo, quatro Tools, Streamable HTTP, imagem Docker, smoke live, documentação operacional, atalhos `docker:rebuild` e `docker:start`, Gate Operations e sensor de discriminação.
+- **In-progress**: Nenhum.
+- **Next step**: MVP pronto para uso local e futura decisão de publicação.
 - **Blockers**: Nenhum.
-- **Uncommitted files**: alterações de T12 antes do commit atômico.
+- **Uncommitted files**: Nenhum.
 - **Branch**: main.
