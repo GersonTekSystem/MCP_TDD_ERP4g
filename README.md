@@ -119,11 +119,7 @@ O [Jenkinsfile](Jenkinsfile) publica cada commit da `master` em quatro estágios
 3. Deploy: [scripts/deploy-interno.sh](scripts/deploy-interno.sh) recria o container `mcp-tdd-erp4g` com `--restart always`, porta `3100`, `ALLOWED_HOSTS=192.168.254.230`, 256 MiB de memória e logs de 3 arquivos de 10 MB. Se a versão nova não ficar `healthy` em 60 s, o script volta a imagem anterior e o build falha.
 4. Smoke: `node scripts/smoke.mjs http://192.168.254.230:3100/mcp live`.
 
-Cada deploy bem-sucedido deixa no servidor as imagens `mcp-tdd-erp4g:atual` e `mcp-tdd-erp4g:anterior`. Para voltar à anterior, rode a partir de um checkout, num shell POSIX (Git Bash ou WSL):
-
-```bash
-ssh <usuario>@192.168.254.230 sh -s mcp-tdd-erp4g:anterior < scripts/deploy-interno.sh
-```
+Para voltar uma versão já publicada, reverta o commit na `master`. O pipeline publica o revert como qualquer outro commit, porque o servidor só recebe deploy pelo Jenkinsfile (AD-002).
 
 ## Catálogo e configuração
 
