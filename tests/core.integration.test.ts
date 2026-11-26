@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { createServer } from 'node:http';
+import { createServer, request as httpRequest } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 
@@ -79,6 +79,7 @@ void test('core: configuração aplica defaults e aceita overrides válidos', ()
     catalogCacheTtlMs: 300_000,
     upstreamTimeoutMs: 10_000,
     allowedOrigins: [],
+    allowedHosts: ['127.0.0.1', 'localhost', '[::1]'],
   });
 
   const configured = loadConfig({
@@ -132,6 +133,31 @@ void test('core: configuração limita a origem do catálogo', () => {
           error instanceof Error && error.message === 'Configuração inválida: CATALOG_BASE_URL'
         );
       },
+    );
+  }
+});
+
+void test('config: ALLOWED_HOSTS normaliza hostnames e rejeita porta, esquema, caminho, credenciais e curinga', () => {
+  assert.deepEqual(
+    loadConfig({ ALLOWED_HOSTS: 'SRV.Exemplo, ,192.168.254.230,Café.Interno' }).allowedHosts,
+    ['127.0.0.1', 'localhost', '[::1]', 'srv.exemplo', '192.168.254.230', 'xn--caf-dma.interno'],
+  );
+
+  for (const value of [
+    '192.168.254.230:3100',
+    'srv.exemplo:80',
+    'http://srv.exemplo',
+    'srv.exemplo/mcp',
+    'user@srv.exemplo',
+    '*',
+    '*.exemplo',
+    'srv.exemplo,*',
+  ]) {
+    assert.throws(
+      () => loadConfig({ ALLOWED_HOSTS: value }),
+      (error: unknown) =>
+        error instanceof Error && error.message === 'Configuração inválida: ALLOWED_HOSTS',
+      value,
     );
   }
 });
@@ -517,6 +543,7 @@ void test('core: HTTP expõe health, protege Origin e atende cliente MCP statele
     catalogCacheTtlMs: 60_000,
     upstreamTimeoutMs: 500,
     allowedOrigins: ['https://allowed.example'],
+    allowedHosts: ['127.0.0.1', 'localhost', '[::1]'],
   };
   const repository = new CatalogRepository({
     baseUrl: config.catalogBaseUrl,
@@ -583,4 +610,98 @@ void test('core: HTTP expõe health, protege Origin e atende cliente MCP statele
   assert.equal(inFlightResult.isError ?? false, false);
   assert.ok(performance.now() - stopStarted < 10_000);
   await assert.rejects(fetch(new URL('/health', baseUrl)));
+});
+
+async function startFromEnvironment(context: TestContext, env: NodeJS.ProcessEnv) {
+  const config = loadConfig(env);
+  const repository = new CatalogRepository({
+    baseUrl: config.catalogBaseUrl,
+    cacheTtlMs: config.catalogCacheTtlMs,
+    timeoutMs: config.upstreamTimeoutMs,
+  });
+  const application = createHttpApplication(config, new SkillsService(repository), () => undefined);
+  const baseUrl = await application.start(0);
+  context.after(() => application.stop());
+  return { application, baseUrl };
+}
+
+function healthWithHost(baseUrl: URL, host: string): Promise<{ status: number; body: unknown }> {
+  return new Promise((resolve, reject) => {
+    const request = httpRequest(
+      { host: baseUrl.hostname, port: baseUrl.port, path: '/health', headers: { host } },
+      (response) => {
+        let data = '';
+        response.setEncoding('utf8');
+        response.on('data', (chunk: string) => {
+          data += chunk;
+        });
+        response.on('end', () => {
+          resolve({ status: response.statusCode ?? 0, body: JSON.parse(data) as unknown });
+        });
+      },
+    );
+    request.on('error', reject);
+    request.end();
+  });
+}
+
+const invalidHost = (hostname: string) => ({
+  jsonrpc: '2.0',
+  error: { code: -32000, message: `Invalid Host: ${hostname}` },
+  id: null,
+});
+
+void test('host: sem ALLOWED_HOSTS só o loopback é aceito', async (context) => {
+  const { baseUrl } = await startFromEnvironment(context, {});
+
+  for (const [host, hostname] of [
+    ['192.168.254.230:3100', '192.168.254.230'],
+    ['outro.exemplo', 'outro.exemplo'],
+  ] as const) {
+    const response = await healthWithHost(baseUrl, host);
+    assert.equal(response.status, 403, host);
+    assert.deepEqual(response.body, invalidHost(hostname), host);
+  }
+  for (const host of ['127.0.0.1:3000', 'localhost', '[::1]:3000']) {
+    assert.equal((await healthWithHost(baseUrl, host)).status, 200, host);
+  }
+});
+
+void test('host: hostname de ALLOWED_HOSTS é aceito em qualquer porta', async (context) => {
+  const { baseUrl } = await startFromEnvironment(context, { ALLOWED_HOSTS: '192.168.254.230' });
+
+  for (const host of ['192.168.254.230:3100', '192.168.254.230:9999']) {
+    const response = await healthWithHost(baseUrl, host);
+    assert.equal(response.status, 200, host);
+    assert.equal((response.body as { status: string }).status, 'ok', host);
+  }
+});
+
+void test('host: loopback continua aceito com ALLOWED_HOSTS definida', async (context) => {
+  const { baseUrl } = await startFromEnvironment(context, { ALLOWED_HOSTS: '192.168.254.230' });
+
+  for (const host of ['127.0.0.1:3000', 'localhost', '[::1]:3000']) {
+    const response = await healthWithHost(baseUrl, host);
+    assert.equal(response.status, 200, host);
+    assert.equal((response.body as { status: string }).status, 'ok', host);
+  }
+});
+
+void test('host: hostname fora de ALLOWED_HOSTS recebe 403', async (context) => {
+  const { baseUrl } = await startFromEnvironment(context, { ALLOWED_HOSTS: '192.168.254.230' });
+
+  for (const [host, hostname] of [
+    ['outro.exemplo:3100', 'outro.exemplo'],
+    ['192.168.254.231', '192.168.254.231'],
+  ] as const) {
+    const response = await healthWithHost(baseUrl, host);
+    assert.equal(response.status, 403, host);
+    assert.deepEqual(response.body, invalidHost(hostname), host);
+  }
+});
+
+void test('host: sem HOST o servidor escuta só em 127.0.0.1', async (context) => {
+  const { application } = await startFromEnvironment(context, {});
+
+  assert.equal((application.server.address() as AddressInfo).address, '127.0.0.1');
 });

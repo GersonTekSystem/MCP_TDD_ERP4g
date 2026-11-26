@@ -10,13 +10,29 @@
 - **Date**: 2026-11-25
 - **Status**: active
 
+### AD-002
+- **Decision**: Publicar o MCP no servidor interno do Jenkins (SRV15VM, `http://192.168.254.230:3100/mcp`), atualizado por pipeline Jenkins a cada commit na `master`. Os hosts aceitos passam a ser configuráveis por `ALLOWED_HOSTS`. A execução local continua só em loopback. O princípio 7 da constituição e o AGENTS.md são emendados para refletir isso (constituição 1.1.0).
+- **Reason**: GitLab e Jenkins são internos; hospedar o MCP na AWS não compensa. Perguntas ao usuário em 2026-11-26:
+  - "Quando o Gerson atualizar o código, como o container deve ser atualizado?" → "Pipeline no Jenkins".
+  - "Emendo o princípio 7 e o AGENTS.md para permitir o deploy no servidor interno via Jenkins (local continua só loopback), com versão 1.1.0 e decisão AD-002 no STATE.md?" → "Sim, emendar".
+  - "Posso subir no servidor (192.168.254.230:3100) a versão da branch, antes do Gerson revisar o MR, para validar que funciona de verdade pela rede?" → "Sim, validar antes".
+  - Restrição do usuário: "O host tem que permanecer local quando o servidor estiver rodando localmente para debug".
+- **Trade-off**: O serviço fica aberto à rede interna sem autenticação, o que é aceitável porque ele só lê conteúdo já público no portal. O deploy depende do Docker 19.03.13 do SRV15VM e convive com o reboot diário das 07:00.
+- **Scope**: CONSTITUTION.md (princípio 7), AGENTS.md, `src/config.ts`, `src/http/app.ts`, Jenkinsfile e feature `.specs/features/deploy-servidor-interno`.
+- **Date**: 2026-11-26
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: .specs/features/knowledge-tools
-- **Phase / Task**: Planejamento SDD concluído; Execute não iniciado por instrução explícita do usuário.
-- **Completed**: Spec com 38 requisitos, contexto, pesquisa, design, comandos portáveis, 12 tarefas, plano de testes e prompt autossuficiente. MVP skills-mcp-mvp permanece entregue/verificado no commit 2a56a65, publicado em origin/master.
-- **In-progress**: Nenhuma implementação. T1 a T12 da nova feature estão pendentes.
-- **Next step**: Quando o usuário solicitar implementação, seguir implementation-prompt.md; reconciliar origin/master (9614c34, 19 commits adiante no fechamento) preservando AD-002/deploy/ALLOWED_HOSTS, depois iniciar a emenda de T1 com próximo ID/versão livre.
-- **Blockers**: Nenhum para planejamento. Runtime/compatibilidade dos quatro harnesses serão verificados na execução futura.
-- **Uncommitted files**: .specs/features/knowledge-tools/ e atualização deste Handoff. Sem alteração de fontes, configuração de cliente ou Docker nesta rodada.
-- **Branch**: main, acompanhando origin/master; permanecer no checkout atual.
+- **Phase / Task**: Implementing; reconciliação local concluída, T1 próxima.
+- **Completed**: Planejamento registrado em e3fb671; origin/master 9614c34 integrado preservando AD-002, constituição 1.1.0, Jenkinsfile e ALLOWED_HOSTS. MVP continua histórico verificado.
+- **In-progress**: T1; tarefas T1..T12 autorizadas para implementação local.
+- **Next step**: Emendar constituição para 1.2.0/AD-003 e executar T1..T8 no primeiro lote.
+- **Blockers**: Nenhum no core; UAT posterior depende dos clientes disponíveis.
+- **Uncommitted files**: Resolução deste Handoff durante merge local.
+- **Branch**: main, acompanhando origin/master; sem push/deploy.
+
+## Histórico de handoff de deploy
+
+O handoff integrado de origin/master registrava Execute T1..T8 do deploy concluído e verificador FAIL com cinco achados, quatro fechados (1af1e74, fd92e10 e 91459f2/C13). C14/C15 dependiam do build da master após merge. A branch fora publicada no SRV15VM (6a60dbe), walks C7..C12/C16 e check_proofs com 20 pass na rodada 2. Próximos passos históricos: merge pelo Gerson, acompanhar build Testes/Imagem/Deploy/Smoke, conferir label org.opencontainers.image.revision, fechar achado e validar provas. Job Jenkins MCP TDD ERP4g e webhook 79 criados em 2026-11-26. Não há ação de deploy nesta feature; os artefatos originais foram preservados.
