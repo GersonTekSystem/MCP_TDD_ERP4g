@@ -151,10 +151,10 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] `sh -n scripts/deploy-interno.sh` não acusa erro.
-- [ ] Sucesso: tagueia a candidata como `mcp-tdd-erp4g:atual` e a imagem anterior como `mcp-tdd-erp4g:anterior`, e sai com 0.
-- [ ] Falha de saúde: imprime as últimas linhas do log, recria o container com a imagem anterior (se houver) e sai com 1.
-- [ ] Gate check passes: `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`
+- [x] `sh -n scripts/deploy-interno.sh` não acusa erro.
+- [x] Sucesso: tagueia a candidata como `mcp-tdd-erp4g:atual` e a imagem anterior como `mcp-tdd-erp4g:anterior`, e sai com 0.
+- [x] Falha de saúde: imprime as últimas linhas do log, recria o container com a imagem anterior (se houver) e sai com 1.
+- [x] Gate check passes: `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`
 
 **Tests**: none
 **Gate**: build

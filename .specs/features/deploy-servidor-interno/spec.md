@@ -147,12 +147,12 @@ O MCP só atende requisições endereçadas a `localhost`, porque `src/http/app.
 | HOST-04 | Rede interna | T2 | Execute | Implementing |
 | HOST-05 | Rede interna | T1, T3 | Execute | Implementing |
 | HOST-06 | Rede interna | T2 | Execute | Implementing |
-| DEPLOY-01 | Servidor | T4 | Tasks | In Tasks |
-| DEPLOY-02 | Servidor | T4 | Tasks | In Tasks |
-| DEPLOY-03 | Servidor | T4 | Tasks | In Tasks |
-| DEPLOY-04 | Servidor | T4 | Tasks | In Tasks |
-| DEPLOY-05 | Servidor | T4 | Tasks | In Tasks |
-| DEPLOY-06 | Servidor | T4 | Tasks | In Tasks |
+| DEPLOY-01 | Servidor | T4 | Execute | Implementing |
+| DEPLOY-02 | Servidor | T4 | Execute | Implementing |
+| DEPLOY-03 | Servidor | T4 | Execute | Implementing |
+| DEPLOY-04 | Servidor | T4 | Execute | Implementing |
+| DEPLOY-05 | Servidor | T4 | Execute | Implementing |
+| DEPLOY-06 | Servidor | T4 | Execute | Implementing |
 | DEPLOY-07 | Jenkins | T5 | Tasks | In Tasks |
 | DEPLOY-08 | Jenkins | T5 | Tasks | In Tasks |
 | DEPLOY-09 | Jenkins | T5 | Tasks | In Tasks |
