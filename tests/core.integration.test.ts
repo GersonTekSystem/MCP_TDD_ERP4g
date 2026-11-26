@@ -138,13 +138,10 @@ void test('core: configuração limita a origem do catálogo', () => {
 });
 
 void test('config: ALLOWED_HOSTS normaliza hostnames e rejeita porta, esquema, caminho, credenciais e curinga', () => {
-  assert.deepEqual(loadConfig({ ALLOWED_HOSTS: 'SRV.Exemplo, ,192.168.254.230' }).allowedHosts, [
-    '127.0.0.1',
-    'localhost',
-    '[::1]',
-    'srv.exemplo',
-    '192.168.254.230',
-  ]);
+  assert.deepEqual(
+    loadConfig({ ALLOWED_HOSTS: 'SRV.Exemplo, ,192.168.254.230,Café.Interno' }).allowedHosts,
+    ['127.0.0.1', 'localhost', '[::1]', 'srv.exemplo', '192.168.254.230', 'xn--caf-dma.interno'],
+  );
 
   for (const value of [
     '192.168.254.230:3100',

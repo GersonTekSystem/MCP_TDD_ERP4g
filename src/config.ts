@@ -15,15 +15,14 @@ function invalid(name: string): never {
 }
 
 function allowedHost(raw: string): string {
-  if (raw.includes('*')) return invalid('ALLOWED_HOSTS');
-  let hostname: string;
+  const ipv6 = raw.startsWith('[') && raw.endsWith(']');
+  const forbidden = ipv6 ? /[/@?#\\*\s]/ : /[:/@?#\\*\s[\]]/;
+  if (forbidden.test(raw)) return invalid('ALLOWED_HOSTS');
   try {
-    hostname = new URL(`http://${raw}`).hostname;
+    return new URL(`http://${raw}`).hostname;
   } catch {
     return invalid('ALLOWED_HOSTS');
   }
-  if (hostname !== raw.toLowerCase()) return invalid('ALLOWED_HOSTS');
-  return hostname;
 }
 
 function integer(
