@@ -127,8 +127,8 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] `.env.example` lista `ALLOWED_HOSTS=` vazio, mantendo o loopback como padrão.
-- [ ] Gate check passes: `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`
+- [x] `.env.example` lista `ALLOWED_HOSTS=` vazio, mantendo o loopback como padrão.
+- [x] Gate check passes: `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`
 
 **Tests**: none
 **Gate**: build
