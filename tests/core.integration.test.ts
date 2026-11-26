@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { createServer, request as httpRequest } from 'node:http';
+import { createServer, request as httpRequest, type RequestListener } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { test, type TestContext } from 'node:test';
 
@@ -13,6 +13,7 @@ import { type Config, loadConfig } from '../src/config.js';
 import { ServiceError } from '../src/errors.js';
 import { createHttpApplication } from '../src/http/app.js';
 import { SkillsService } from '../src/skills/service.js';
+import { KnowledgeRepository } from '../src/knowledge/repository.js';
 import {
   parseKnowledgeIndex,
   searchKnowledgeInputSchema,
@@ -668,6 +669,285 @@ function knowledgeMetadata(path = 'estrutura/runner.md') {
     headings: [] as string[],
   };
 }
+
+function knowledgeFixture(entries: Array<{ path: string; content: string; hidden?: boolean }>) {
+  const normalized = entries.map((entry) => ({
+    ...entry,
+    content: entry.content.replace(/\r\n/g, '\n'),
+  }));
+  return {
+    contentVersion: digest(normalized.map((entry) => `${entry.path}\n${entry.content}`).join('\n')),
+    documents: entries.map((entry) => ({
+      ...knowledgeMetadata(entry.path),
+      hidden: entry.hidden ?? false,
+    })),
+  };
+}
+
+async function knowledgeOrigin(context: TestContext, handler: RequestListener) {
+  const server = createServer(handler);
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  context.after(() => {
+    server.closeAllConnections();
+    server.close();
+  });
+  return new URL(`http://127.0.0.1:${(server.address() as AddressInfo).port}`);
+}
+
+void test('knowledge I3/I4: hash literal, CRLF, hidden, TTL e snapshots imutáveis sem mistura', async (context) => {
+  const literal = [
+    { path: 'estrutura/runner.md', content: '# IRunner\nO lote usa capturas e execução.\n' },
+    { path: 'units/asserts.md', content: '# Asserts\nA execução compara resultados.\n' },
+    { path: 'guias/oculto.md', content: '# Oculto\nexecução\n', hidden: true },
+  ];
+  assert.equal(
+    knowledgeFixture(literal).contentVersion,
+    '1b868f5f43d39348634afc0194c00dec9d85085e12ee00e8cce546f624fe7749',
+  );
+  let entries = [
+    { path: 'z.md', content: '\uFEFF---\r\ntitle: Teste\r\n---\r\n espaço \r\nCR\rfinal\r\n' },
+    { path: 'a.md', content: 'oculto\n', hidden: true },
+  ];
+  let index = knowledgeFixture(entries);
+  let indexReads = 0;
+  let documentReads = 0;
+  let fail = false;
+  let release: (() => void) | undefined;
+  let started: (() => void) | undefined;
+  let held: Promise<void> | undefined;
+  const baseUrl = await knowledgeOrigin(context, (request, response) => {
+    if (request.url === '/knowledge/index.json') {
+      indexReads += 1;
+      response.end(JSON.stringify(index));
+      return;
+    }
+    documentReads += 1;
+    const entry = entries.find((item) => request.url === `/knowledge/markdown/${item.path}`);
+    if (fail) {
+      response.writeHead(503).end();
+      return;
+    }
+    if (held !== undefined) {
+      started?.();
+      void held.then(() => response.end(entry?.content));
+    } else response.end(entry?.content);
+  });
+  let now = 1000;
+  const repository = new KnowledgeRepository({
+    baseUrl,
+    cacheTtlMs: 100,
+    timeoutMs: 1000,
+    now: () => now,
+  });
+  assert.equal(indexReads, 0);
+  const snapshots = await Promise.all(Array.from({ length: 10 }, () => repository.getSnapshot()));
+  const a = snapshots[0]!;
+  assert.equal(indexReads, 1);
+  assert.equal(documentReads, 2);
+  assert.equal(new Set(snapshots).size, 1);
+  assert.deepEqual(
+    a.documents.map((document) => document.path),
+    ['z.md', 'a.md'],
+  );
+  assert.equal(a.documents[0]?.content, '\uFEFF---\ntitle: Teste\n---\n espaço \nCR\rfinal\n');
+  assert.equal(
+    a.documents[0]?.sha256,
+    digest('\uFEFF---\ntitle: Teste\n---\n espaço \nCR\rfinal\n'),
+  );
+  assert.equal(
+    a.documents[0]?.contentBytes,
+    Buffer.byteLength('\uFEFF---\ntitle: Teste\n---\n espaço \nCR\rfinal\n'),
+  );
+  assert.equal(a.documents[1]?.hidden, true);
+  assert.equal(a.fetchedAt, '1970-01-01T00:00:01.000Z');
+  assert.equal(a.expiresAt, 1100);
+  assert.equal(
+    Object.isFrozen(a) &&
+      Object.isFrozen(a.documents) &&
+      Object.isFrozen(a.documents[0]) &&
+      Object.isFrozen(a.documents[0]?.headings),
+    true,
+  );
+  now = 1099;
+  assert.equal(await repository.getSnapshot(), a);
+  now = 1100;
+  entries = [{ path: 'z.md', content: 'versão B\n' }];
+  index = knowledgeFixture(entries);
+  held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const waiting = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  const renewing = repository.getSnapshot();
+  await waiting;
+  assert.equal(a.documents[0]?.content, '\uFEFF---\ntitle: Teste\n---\n espaço \nCR\rfinal\n');
+  release?.();
+  const b = await renewing;
+  held = undefined;
+  assert.notEqual(a.contentVersion, b.contentVersion);
+  assert.equal(b.documents[0]?.content, 'versão B\n');
+  assert.equal(b.documents[0]?.sha256, digest('versão B\n'));
+  assert.equal(a.documents[1]?.content, 'oculto\n');
+  assert.equal(indexReads, 2);
+  now = 1200;
+  fail = true;
+  await assert.rejects(
+    repository.getSnapshot(),
+    (error: unknown) => error instanceof ServiceError && error.code === 'UPSTREAM_HTTP_ERROR',
+  );
+  fail = false;
+  const c = await repository.getSnapshot();
+  assert.notEqual(c, b);
+  assert.equal(indexReads, 4);
+  const noCache = new KnowledgeRepository({ baseUrl, cacheTtlMs: 0, timeoutMs: 1000 });
+  const simultaneous = await Promise.all([noCache.getSnapshot(), noCache.getSnapshot()]);
+  assert.equal(simultaneous[0], simultaneous[1]);
+  await noCache.getSnapshot();
+  assert.equal(indexReads, 6);
+});
+
+void test('knowledge I1/I3: falhas de índice, encoding e hash não publicam; próxima carga recupera', async (context) => {
+  const entries = [
+    { path: 'a.md', content: 'corpo\n' },
+    { path: 'hidden.md', content: 'privado\n', hidden: true },
+  ];
+  let index: unknown = knowledgeFixture(entries);
+  let mode = 'valid';
+  let reads = 0;
+  const baseUrl = await knowledgeOrigin(context, (request, response) => {
+    if (request.url === '/knowledge/index.json') {
+      if (mode === 'index-large') response.end('x'.repeat(2097153));
+      else response.end(JSON.stringify(index));
+      return;
+    }
+    reads += 1;
+    if (mode === 'invalid-utf8') response.end(Buffer.from([0xff]));
+    else if (mode === 'document-large') response.end('x'.repeat(2097153));
+    else if (mode === 'tamper-hidden' && request.url?.endsWith('hidden.md'))
+      response.end('adulterado');
+    else response.end(entries.find((entry) => request.url?.endsWith(entry.path))?.content);
+  });
+  const repository = new KnowledgeRepository({ baseUrl, cacheTtlMs: 0, timeoutMs: 1000 });
+  for (const path of ['../a.md', '%61.md', 'https://other/a.md', 'a\\b.md']) {
+    index = { ...knowledgeFixture(entries), documents: [knowledgeMetadata(path)] };
+    await assert.rejects(
+      repository.getSnapshot(),
+      (error: unknown) => error instanceof ServiceError && error.code === 'KNOWLEDGE_INDEX_INVALID',
+    );
+    assert.equal(reads, 0);
+  }
+  index = knowledgeFixture(entries);
+  for (const [nextMode, code] of [
+    ['index-large', 'UPSTREAM_TOO_LARGE'],
+    ['invalid-utf8', 'CONTENT_ENCODING_INVALID'],
+    ['document-large', 'UPSTREAM_TOO_LARGE'],
+    ['tamper-hidden', 'KNOWLEDGE_INTEGRITY_MISMATCH'],
+  ]) {
+    mode = nextMode!;
+    await assert.rejects(
+      repository.getSnapshot(),
+      (error: unknown) => error instanceof ServiceError && error.code === code,
+    );
+    mode = 'valid';
+    assert.equal(
+      (await repository.getSnapshot()).contentVersion,
+      knowledgeFixture(entries).contentVersion,
+    );
+  }
+  index = {
+    ...knowledgeFixture(entries),
+    documents: [...knowledgeFixture(entries).documents].reverse(),
+  };
+  await assert.rejects(
+    repository.getSnapshot(),
+    (error: unknown) =>
+      error instanceof ServiceError && error.code === 'KNOWLEDGE_INTEGRITY_MISMATCH',
+  );
+  index = knowledgeFixture([]);
+  const empty = await repository.getSnapshot();
+  assert.equal(empty.contentVersion, digest(''));
+  assert.deepEqual(empty.documents, []);
+});
+
+void test('knowledge I5: quatro downloads, prazo total e falha cancelam irmãs sem iniciar fila', async (context) => {
+  const entries = Array.from({ length: 9 }, (_, i) => ({ path: `${i}.md`, content: `doc ${i}\n` }));
+  let mode = 'success';
+  let active = 0;
+  let peak = 0;
+  let started = 0;
+  let closed = 0;
+  const baseUrl = await knowledgeOrigin(context, (request, response) => {
+    if (request.url === '/knowledge/index.json') {
+      response.end(JSON.stringify(knowledgeFixture(entries)));
+      return;
+    }
+    active += 1;
+    started += 1;
+    peak = Math.max(peak, active);
+    response.on('close', () => {
+      active -= 1;
+      closed += 1;
+    });
+    const content = entries.find((entry) => request.url?.endsWith(entry.path))!.content;
+    if (mode === 'deadline') response.write('open');
+    else if (mode === 'failure') {
+      if (request.url?.endsWith('/0.md'))
+        setTimeout(() => response.writeHead(503).end(), 20).unref();
+      else response.write('open');
+    } else setTimeout(() => response.end(content), 10).unref();
+  });
+  const options = { baseUrl, cacheTtlMs: 0, timeoutMs: 2000, loadTimeoutMs: 100 };
+  const repository = new KnowledgeRepository(options);
+  await repository.getSnapshot();
+  assert.equal(peak, 4);
+  assert.equal(started, 9);
+  for (const [nextMode, code] of [
+    ['failure', 'UPSTREAM_HTTP_ERROR'],
+    ['deadline', 'UPSTREAM_TIMEOUT'],
+  ]) {
+    mode = nextMode!;
+    started = 0;
+    closed = 0;
+    const before = performance.now();
+    await assert.rejects(
+      repository.getSnapshot(),
+      (error: unknown) => error instanceof ServiceError && error.code === code && error.retryable,
+    );
+    assert.ok(performance.now() - before < 1000);
+    // Network close events can follow reader cancellation by one event-loop turn.
+    await new Promise<void>((resolve) => setTimeout(resolve, 25));
+    assert.equal(started, 4);
+    assert.equal(closed, 4);
+    assert.equal(active, 0);
+    mode = 'success';
+    assert.equal((await repository.getSnapshot()).documents.length, 9);
+  }
+});
+
+void test('knowledge I5: soma de payload chunked limita corpus sem depender de content-length', async (context) => {
+  // Every document is below 2 MiB; the ninth crosses the 16 MiB shared limit.
+  const content = 'x'.repeat(1_900_000);
+  const entries = Array.from({ length: 10 }, (_, i) => ({ path: `${i}.md`, content }));
+  let large = true;
+  const baseUrl = await knowledgeOrigin(context, (request, response) => {
+    if (request.url === '/knowledge/index.json') {
+      response.end(JSON.stringify(knowledgeFixture(large ? entries : [])));
+      return;
+    }
+    response.writeHead(200, { 'transfer-encoding': 'chunked' });
+    response.write(content.slice(0, 950000));
+    response.end(content.slice(950000));
+  });
+  const repository = new KnowledgeRepository({ baseUrl, cacheTtlMs: 1000, timeoutMs: 2000 });
+  await assert.rejects(
+    repository.getSnapshot(),
+    (error: unknown) =>
+      error instanceof ServiceError && error.code === 'UPSTREAM_TOO_LARGE' && !error.retryable,
+  );
+  large = false;
+  assert.deepEqual((await repository.getSnapshot()).documents, []);
+});
 
 void test('knowledge I2: transporte conta chunks e cancela leitura externa ou callback mantendo a causa', async (context) => {
   let notifyStarted: (() => void) | undefined;

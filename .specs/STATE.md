@@ -33,13 +33,13 @@
 ## Handoff
 
 - **Feature**: .specs/features/knowledge-tools
-- **Phase / Task**: Implementing; reconciliação local concluída, T1 próxima.
-- **Completed**: Planejamento registrado em e3fb671; origin/master 9614c34 integrado preservando AD-002, constituição 1.1.0, Jenkinsfile e ALLOWED_HOSTS. MVP continua histórico verificado.
-- **In-progress**: T1; tarefas T1..T12 autorizadas para implementação local.
-- **Next step**: Emendar constituição para 1.2.0/AD-003 e executar T1..T8 no primeiro lote.
-- **Blockers**: Nenhum no core; UAT posterior depende dos clientes disponíveis.
-- **Uncommitted files**: Resolução deste Handoff durante merge local.
-- **Branch**: main, acompanhando origin/master; sem push/deploy.
+- **Phase / Task**: Implementing; phase 1 T1..T4 committed locally.
+- **Completed**: Constitution 1.2.0/AD-003; contracts; cancelable transport; verified immutable corpus cache. Baseline 21, current 27 tests green. AD-002/Jenkins/ALLOWED_HOSTS preserved.
+- **In-progress**: Phase 2 T5..T8 next. No independent verification yet.
+- **Next step**: T5 lexical search, then bounded reading/context and MCP wiring. T9..T12 belong to next batch.
+- **Blockers**: None in core; future client UAT pending.
+- **Uncommitted files**: Task T4 changes included in its atomic commit.
+- **Branch**: main; no push/deploy.
 
 ## Histórico de handoff de deploy
 

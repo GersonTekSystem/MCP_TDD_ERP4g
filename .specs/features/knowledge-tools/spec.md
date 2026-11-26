@@ -151,14 +151,14 @@ O MCP fornece skills e AGENTS.md, mas o harness depende de outra ferramenta HTTP
 | --- | --- | --- | --- |
 | KNW-01 | Protocolo | T8 | In Tasks |
 | KNW-02 | Compatibilidade | T8, T10 | In Tasks |
-| KNW-03 | Índice | T2, T4 | In Tasks |
+| KNW-03 | Índice | T2, T4 | Implemented |
 | KNW-04 | Paths | T2 | Implemented |
-| KNW-05 | HTTP | T3, T4 | In Tasks |
-| KNW-06 | Limites | T3, T4 | In Tasks |
-| KNW-07 | Integridade | T4 | In Tasks |
-| KNW-08 | Concorrência | T4 | In Tasks |
-| KNW-09 | TTL | T4 | In Tasks |
-| KNW-10 | Falha | T4 | In Tasks |
+| KNW-05 | HTTP | T3, T4 | Implemented |
+| KNW-06 | Limites | T3, T4 | Implemented |
+| KNW-07 | Integridade | T4 | Implemented |
+| KNW-08 | Concorrência | T4 | Implemented |
+| KNW-09 | TTL | T4 | Implemented |
+| KNW-10 | Falha | T4 | Implemented |
 | KNW-11 | Versão | T5, T6, T7 | In Tasks |
 | KNW-12 | Proveniência | T5, T6, T7, T8 | In Tasks |
 | KNW-13 | Busca | T5 | In Tasks |
@@ -183,7 +183,7 @@ O MCP fornece skills e AGENTS.md, mas o harness depende de outra ferramenta HTTP
 | KNW-32 | Docker | T12 | In Tasks |
 | KNW-33 | Harnesses | T12 | In Tasks |
 | KNW-34 | Governança | T1 | Implemented |
-| KNW-35 | Cancelamento | T3, T4 | In Tasks |
+| KNW-35 | Cancelamento | T3, T4 | Implemented |
 | KNW-36 | Catálogo de comandos | T9 | In Tasks |
 | KNW-37 | Adaptadores | T11 | In Tasks |
 | KNW-38 | Drift | T11 | In Tasks |

@@ -144,9 +144,9 @@ São 12 tarefas em três fases coesas. Se o futuro pedido usar o prompt de imple
 
 **Done when**:
 
-- [ ] Corpus com CRLF/hidden valida; mismatch nunca publica; falha cancela irmãs; cache concorre e renova sem misturar versões.
-- [ ] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
-- [ ] Status/rastreabilidade atualizados antes do commit atômico.
+- [x] Corpus com CRLF/hidden valida; mismatch nunca publica; falha cancela irmãs; cache concorre e renova sem misturar versões.
+- [x] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
+- [x] Status/rastreabilidade atualizados antes do commit atômico.
 
 **Tests**: integration — I3/I4/I5 no arquivo core.integration.test.ts.
 

@@ -41,3 +41,21 @@ Gate Full: npm test + typecheck green; 4 + 19 = 23 tests, zero skip. Existing tr
 | KNW-05 regressions/preaborted | tests/core.integration.test.ts:748 `assert.rejects(...)`; :753 `assert.equal(..., 'abcde')`; existing transport aggregation :261 | Old redirect/status/timeout/size contracts unchanged | Yes |
 
 Reverse map: every new I2 assertion maps to T3 byte/cancel or old-consumer requirements; no framework tests. A/B/C/D pass: value/error identity and real socket close, no weakening/skips, native tests/two files. Status: Implemented, not Verified; repository primary-cause/total-deadline proof in T4.
+
+## T4
+
+Assumptions: process-local lazy snapshot; private test clock/deadline, production total deadline 30000ms; bounded concurrency four. Files: knowledge/repository.ts, core.integration.test.ts, records. Mechanical gate fix: Prettier normalized preexisting config.ts/http/app.ts formatting from remote merge; no behavior changes.
+
+Gate Full and phase-end Build green: lint, format:check, typecheck, npm test and build. 4 unit + 23 integration = 27, zero skip. Initial compile failed on overloaded helper type; fixed RequestListener annotation. Lint required typed allocation and Error narrowing; no test assertions changed.
+
+| Criterion / AC | Evidence and assertion | Expected | Covered |
+| --- | --- | --- | --- |
+| KNW-07 exact hash/order/hidden/CRLF/frontmatter/BOM/LF | tests/core.integration.test.ts:704 `assert.equal(...contentVersion, '1b868f5f43d39348634afc0194c00dec9d85085e12ee00e8cce546f624fe7749')`; :751-761 content/hash/bytes/hidden exact; :862 `assert.rejects(...KNOWLEDGE_INTEGRITY_MISMATCH)` | Exact corpus assembly, hidden participates, no stripping | Yes |
+| KNW-08/09 immutable singleflight/TTL0/expiry | tests/core.integration.test.ts:744-749 reads/identity/order; :764 `assert.equal(Object.isFrozen(...)..., true)`; :772 `assert.equal(await repository.getSnapshot(), a)`; :788-807 A/B hash/content/identity/reads | One load, atomic reference, precise expiry, TTL0 reload | Yes |
+| KNW-10 failures recover with no stale | tests/core.integration.test.ts:795 `assert.rejects(...)`; :801 `assert.notEqual(c, b)`; :802 `assert.equal(indexReads, 4)`; :853 precise restored hash | Expired/partial snapshot never returned | Yes |
+| KNW-03/04 validate before fetch | tests/core.integration.test.ts:834 `assert.rejects(...KNOWLEDGE_INDEX_INVALID)`; :838 `assert.equal(reads, 0)` | No document fetch for invalid index | Yes |
+| KNW-06 byte/index/document/corpus limits and encoding | tests/core.integration.test.ts:848 `assert.rejects(...error.code === code)`; :943 `assert.rejects(...UPSTREAM_TOO_LARGE && !error.retryable)`; :949 `assert.deepEqual(...documents, [])` | Correct error, recovery, chunked aggregate capped | Yes |
+| KNW-35 four fetches, primary failure/deadline, cancel/no queue/retry | tests/core.integration.test.ts:903 `assert.equal(peak, 4)`; :913 `assert.rejects(...error.code === code && error.retryable)`; :920-924 started=4/closed=4/active=0/recovery docs=9 | Max four, deadline/error closes siblings and frees next load | Yes |
+| Empty index | tests/core.integration.test.ts:869 `assert.equal(empty.contentVersion, digest(''))`; :870 `assert.deepEqual(empty.documents, [])` | Empty corpus SHA accepted | Yes |
+
+Reverse map: I3/I4 assertions map to KNW-07..10; I1/I3 to KNW-03/04/06/07; I5 to KNW-06/35. A/B/C/D pass: real fixture HTTP values, exact hashes, actual close events and recovery; no assertion weakening, no third test file. Status: Implemented, not Verified.
