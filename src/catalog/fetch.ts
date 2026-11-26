@@ -3,11 +3,22 @@ import { ServiceError } from '../errors.js';
 export interface FetchBytesOptions {
   maxBytes: number;
   timeoutMs: number;
+  signal?: AbortSignal;
+  onBytes?: (count: number) => void;
 }
 
 export async function fetchBytes(url: URL, options: FetchBytesOptions): Promise<Uint8Array> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), options.timeoutMs);
+  let timedOut = false;
+  const abort = () => controller.abort();
+  if (options.signal?.aborted) abort();
+  else options.signal?.addEventListener('abort', abort, { once: true });
+  const timer = setTimeout(() => {
+    if (!controller.signal.aborted) {
+      timedOut = true;
+      controller.abort();
+    }
+  }, options.timeoutMs);
   timer.unref();
 
   try {
@@ -18,9 +29,11 @@ export async function fetchBytes(url: URL, options: FetchBytesOptions): Promise<
     });
 
     if (response.status >= 300 && response.status < 400) {
+      await response.body?.cancel();
       throw new ServiceError('UPSTREAM_REDIRECT', 'A origem respondeu com redirecionamento', false);
     }
     if (response.status !== 200) {
+      await response.body?.cancel();
       const retryable = response.status === 429 || response.status >= 500;
       throw new ServiceError('UPSTREAM_HTTP_ERROR', 'A origem respondeu com erro HTTP', retryable);
     }
@@ -39,6 +52,7 @@ export async function fetchBytes(url: URL, options: FetchBytesOptions): Promise<
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
+        options.onBytes?.(value.byteLength);
         length += value.byteLength;
         if (length > options.maxBytes) {
           await reader.cancel();
@@ -50,6 +64,9 @@ export async function fetchBytes(url: URL, options: FetchBytesOptions): Promise<
         }
         chunks.push(value);
       }
+    } catch (error) {
+      await reader.cancel().catch(() => undefined);
+      throw error;
     } finally {
       reader.releaseLock();
     }
@@ -63,11 +80,12 @@ export async function fetchBytes(url: URL, options: FetchBytesOptions): Promise<
     return result;
   } catch (error) {
     if (error instanceof ServiceError) throw error;
-    if (controller.signal.aborted) {
+    if (timedOut) {
       throw new ServiceError('UPSTREAM_TIMEOUT', 'A origem excedeu o tempo limite', true);
     }
     throw new ServiceError('UPSTREAM_UNAVAILABLE', 'Não foi possível acessar a origem', true);
   } finally {
     clearTimeout(timer);
+    options.signal?.removeEventListener('abort', abort);
   }
 }

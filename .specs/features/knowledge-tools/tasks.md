@@ -118,9 +118,9 @@ São 12 tarefas em três fases coesas. Se o futuro pedido usar o prompt de imple
 
 **Done when**:
 
-- [ ] Abort externo encerra conexão pendente; callback observa chunks; timeout/redirect/limites antigos continuam válidos.
-- [ ] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
-- [ ] Status/rastreabilidade atualizados antes do commit atômico.
+- [x] Abort externo encerra conexão pendente; callback observa chunks; timeout/redirect/limites antigos continuam válidos.
+- [x] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
+- [x] Status/rastreabilidade atualizados antes do commit atômico.
 
 **Tests**: integration — I2 e regressões de fetch no arquivo core.integration.test.ts.
 

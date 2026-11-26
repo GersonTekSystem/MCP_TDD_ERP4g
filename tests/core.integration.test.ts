@@ -669,6 +669,93 @@ function knowledgeMetadata(path = 'estrutura/runner.md') {
   };
 }
 
+void test('knowledge I2: transporte conta chunks e cancela leitura externa ou callback mantendo a causa', async (context) => {
+  let notifyStarted: (() => void) | undefined;
+  let notifyClosed: (() => void) | undefined;
+  const started = new Promise<void>((resolve) => {
+    notifyStarted = resolve;
+  });
+  const closed = new Promise<void>((resolve) => {
+    notifyClosed = resolve;
+  });
+  let abortedReads = 0;
+  const server = createServer((request, response) => {
+    if (request.url === '/cancel') {
+      response.write('início');
+      notifyStarted?.();
+      response.on('close', () => {
+        abortedReads += 1;
+        notifyClosed?.();
+      });
+    } else if (request.url === '/callback') {
+      response.write('parcial');
+      response.on('close', () => {
+        abortedReads += 1;
+      });
+    } else {
+      response.writeHead(200, { 'transfer-encoding': 'chunked' });
+      response.write('ab');
+      setImmediate(() => response.end('cde'));
+    }
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  context.after(() => {
+    server.closeAllConnections();
+    server.close();
+  });
+  const base = new URL(`http://127.0.0.1:${(server.address() as AddressInfo).port}`);
+  const chunks: number[] = [];
+  const bytes = await fetchBytes(new URL('/ok', base), {
+    maxBytes: 5,
+    timeoutMs: 500,
+    onBytes: (count) => {
+      chunks.push(count);
+    },
+  });
+  assert.equal(Buffer.from(bytes).toString(), 'abcde');
+  assert.equal(
+    chunks.reduce((sum, count) => sum + count, 0),
+    5,
+  );
+  const controller = new AbortController();
+  const pending = fetchBytes(new URL('/cancel', base), {
+    maxBytes: 100,
+    timeoutMs: 5000,
+    signal: controller.signal,
+  });
+  await started;
+  controller.abort();
+  await assert.rejects(
+    pending,
+    (error: unknown) =>
+      error instanceof ServiceError && error.code === 'UPSTREAM_UNAVAILABLE' && error.retryable,
+  );
+  await closed;
+  assert.equal(abortedReads, 1);
+  const primary = new ServiceError('UPSTREAM_TOO_LARGE', 'Limite agregado', false);
+  await assert.rejects(
+    fetchBytes(new URL('/callback', base), {
+      maxBytes: 100,
+      timeoutMs: 5000,
+      onBytes: () => {
+        throw primary;
+      },
+    }),
+    (error: unknown) => error === primary,
+  );
+  const preAborted = new AbortController();
+  preAborted.abort();
+  await assert.rejects(
+    fetchBytes(new URL('/ok', base), { maxBytes: 100, timeoutMs: 500, signal: preAborted.signal }),
+    (error: unknown) =>
+      error instanceof ServiceError && error.code === 'UPSTREAM_UNAVAILABLE' && error.retryable,
+  );
+  assert.equal(
+    Buffer.from(await fetchBytes(new URL('/ok', base), { maxBytes: 5, timeoutMs: 500 })).toString(),
+    'abcde',
+  );
+});
+
 void test('knowledge I1: índice e inputs validam limites, tipos e paths antes da carga', () => {
   const parse = (index: unknown) => parseKnowledgeIndex(Buffer.from(JSON.stringify(index)));
   const valid = { contentVersion: digest(''), documents: [knowledgeMetadata()] };

@@ -27,3 +27,17 @@ Gate Full: npm test + typecheck green; 4 unit + 18 integration = 22, zero skippe
 | T2 input bounds, KNW-30 | tests/core.integration.test.ts:728/:733/:738 `assert.deepEqual(...parse(...), {...})`; :743/:756/:758/:762/:768 `assert.equal(...safeParse(...).success, false)` | Exact defaults, no coercion/unknown fields, bounds | Yes |
 
 Reverse map: every I1 assertion above maps to KNW-03/04, T2 schemas or KNW-22 preparation. Existing regressions unchanged. A/B/C/D pass: meaningful values/error code, no speculative tests, only two test files, native node:test per AGENTS/tasks. Protocol no-access proof belongs to T8; repository prefetch proof to T4. Status: Implemented, not Verified.
+
+## T3
+
+Assumptions: additive fetch options, existing classifications preserved. Files: catalog/fetch.ts, core.integration.test.ts and records. Success: abort closes open body, byte callback sees all payload before retention, original ServiceError survives callback, old callers remain green.
+
+Gate Full: npm test + typecheck green; 4 + 19 = 23 tests, zero skip. Existing transport scenarios retained.
+
+| Criterion / AC | Evidence and assertion | Expected | Covered |
+| --- | --- | --- | --- |
+| KNW-35 external abort | tests/core.integration.test.ts:728 `assert.rejects(...code === 'UPSTREAM_UNAVAILABLE' && error.retryable)`; :734 `assert.equal(abortedReads, 1)` | Retryable external cancellation and closed connection | Yes |
+| KNW-06 synchronous bytes/callback cause | tests/core.integration.test.ts:715 `assert.equal(..., 'abcde')`; :716 `assert.equal(chunks.reduce(...), 5)`; :736 `assert.rejects(...error === primary)` | Full payload counted, exact shared-budget error | Yes |
+| KNW-05 regressions/preaborted | tests/core.integration.test.ts:748 `assert.rejects(...)`; :753 `assert.equal(..., 'abcde')`; existing transport aggregation :261 | Old redirect/status/timeout/size contracts unchanged | Yes |
+
+Reverse map: every new I2 assertion maps to T3 byte/cancel or old-consumer requirements; no framework tests. A/B/C/D pass: value/error identity and real socket close, no weakening/skips, native tests/two files. Status: Implemented, not Verified; repository primary-cause/total-deadline proof in T4.
