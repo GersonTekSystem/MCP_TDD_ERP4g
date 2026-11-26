@@ -13,6 +13,12 @@ import { type Config, loadConfig } from '../src/config.js';
 import { ServiceError } from '../src/errors.js';
 import { createHttpApplication } from '../src/http/app.js';
 import { SkillsService } from '../src/skills/service.js';
+import {
+  parseKnowledgeIndex,
+  searchKnowledgeInputSchema,
+  getKnowledgeDocumentInputSchema,
+  getKnowledgeContextInputSchema,
+} from '../src/knowledge/schema.js';
 
 const digest = (value: string | Uint8Array): string =>
   createHash('sha256').update(value).digest('hex');
@@ -649,6 +655,117 @@ const invalidHost = (hostname: string) => ({
   jsonrpc: '2.0',
   error: { code: -32000, message: `Invalid Host: ${hostname}` },
   id: null,
+});
+
+function knowledgeMetadata(path = 'estrutura/runner.md') {
+  return {
+    path,
+    title: 'IRunner',
+    description: '',
+    state: '',
+    navigation: { grupo: 'estrutura', extra: { url: 'opaque' } },
+    hidden: false,
+    headings: [] as string[],
+  };
+}
+
+void test('knowledge I1: índice e inputs validam limites, tipos e paths antes da carga', () => {
+  const parse = (index: unknown) => parseKnowledgeIndex(Buffer.from(JSON.stringify(index)));
+  const valid = { contentVersion: digest(''), documents: [knowledgeMetadata()] };
+  assert.deepEqual(parse(valid), valid);
+  assert.deepEqual(parse({ ...valid, documents: [] }).documents, []);
+  const invalid = (value: unknown) =>
+    assert.throws(
+      () => parse(value),
+      (error: unknown) =>
+        error instanceof ServiceError &&
+        error.code === 'KNOWLEDGE_INDEX_INVALID' &&
+        error.retryable === false,
+    );
+  for (const path of [
+    '',
+    '/a.md',
+    'a//b.md',
+    './a.md',
+    '../a.md',
+    'a/../b.md',
+    'a\\b.md',
+    '%61.md',
+    'https://other/a.md',
+    '//other/a.md',
+    'a.md?q',
+    'a.md#x',
+    'a.MD',
+    'a.txt',
+    'á.md',
+    'a'.repeat(238) + '.md',
+  ])
+    invalid({ ...valid, documents: [{ ...knowledgeMetadata(), path }] });
+  invalid({ ...valid, documents: [knowledgeMetadata(), knowledgeMetadata()] });
+  invalid({
+    ...valid,
+    documents: Array.from({ length: 1001 }, (_, i) => knowledgeMetadata(`${i}.md`)),
+  });
+  invalid({ ...valid, contentVersion: 'A'.repeat(64) });
+  for (const key of Object.keys(knowledgeMetadata())) {
+    const metadata: Record<string, unknown> = knowledgeMetadata();
+    delete metadata[key];
+    invalid({ ...valid, documents: [metadata] });
+  }
+  for (const patch of [
+    { title: '' },
+    { title: 'x'.repeat(501) },
+    { description: 'x'.repeat(4001) },
+    { state: 'x'.repeat(81) },
+    { navigation: { grupo: '' } },
+    { navigation: { grupo: 'x'.repeat(101) } },
+    { hidden: 'false' },
+    { headings: Array(201).fill('x') },
+    { headings: ['x'.repeat(501)] },
+  ])
+    invalid({ ...valid, documents: [{ ...knowledgeMetadata(), ...patch }] });
+  assert.throws(() => parseKnowledgeIndex(Buffer.from('{')));
+  assert.deepEqual(searchKnowledgeInputSchema.parse({ query: '  execução  ' }), {
+    query: 'execução',
+    limit: 10,
+    offset: 0,
+  });
+  assert.deepEqual(getKnowledgeDocumentInputSchema.parse({ path: 'a.md' }), {
+    path: 'a.md',
+    offset: 0,
+    maxBytes: 16384,
+  });
+  assert.deepEqual(getKnowledgeContextInputSchema.parse({ paths: ['a.md'] }), {
+    paths: ['a.md'],
+    maxBytes: 24576,
+  });
+  for (const query of ['', '   ', '😀', 'x'.repeat(201)])
+    assert.equal(searchKnowledgeInputSchema.safeParse({ query }).success, false);
+  for (const patch of [
+    { limit: '1' },
+    { limit: 0 },
+    { limit: 51 },
+    { offset: -1 },
+    { offset: 1.5 },
+    { offset: Number.MAX_SAFE_INTEGER + 1 },
+    { extra: true },
+    { group: '' },
+    { state: null },
+    { expectedContentVersion: 'bad' },
+  ])
+    assert.equal(searchKnowledgeInputSchema.safeParse({ query: 'x', ...patch }).success, false);
+  for (const maxBytes of [1023, 65537, '1024', null]) {
+    assert.equal(
+      getKnowledgeDocumentInputSchema.safeParse({ path: 'a.md', maxBytes }).success,
+      false,
+    );
+    assert.equal(
+      getKnowledgeContextInputSchema.safeParse({ paths: ['a.md'], maxBytes }).success,
+      false,
+    );
+  }
+  for (const paths of [[], Array(11).fill('a.md'), ['../a.md']])
+    assert.equal(getKnowledgeContextInputSchema.safeParse({ paths }).success, false);
 });
 
 void test('host: sem ALLOWED_HOSTS só o loopback é aceito', async (context) => {

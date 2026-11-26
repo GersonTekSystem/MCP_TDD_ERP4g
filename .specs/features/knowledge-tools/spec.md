@@ -152,7 +152,7 @@ O MCP fornece skills e AGENTS.md, mas o harness depende de outra ferramenta HTTP
 | KNW-01 | Protocolo | T8 | In Tasks |
 | KNW-02 | Compatibilidade | T8, T10 | In Tasks |
 | KNW-03 | Índice | T2, T4 | In Tasks |
-| KNW-04 | Paths | T2 | In Tasks |
+| KNW-04 | Paths | T2 | Implemented |
 | KNW-05 | HTTP | T3, T4 | In Tasks |
 | KNW-06 | Limites | T3, T4 | In Tasks |
 | KNW-07 | Integridade | T4 | In Tasks |

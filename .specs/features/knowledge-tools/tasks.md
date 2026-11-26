@@ -92,9 +92,9 @@ São 12 tarefas em três fases coesas. Se o futuro pedido usar o prompt de imple
 
 **Done when**:
 
-- [ ] Índice válido/zero documentos passam; duplicação, tipos inválidos e todos os paths inseguros falham antes de qualquer fetch documental.
-- [ ] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
-- [ ] Status/rastreabilidade atualizados antes do commit atômico.
+- [x] Índice válido/zero documentos passam; duplicação, tipos inválidos e todos os paths inseguros falham antes de qualquer fetch documental.
+- [x] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
+- [x] Status/rastreabilidade atualizados antes do commit atômico.
 
 **Tests**: integration — I1 no arquivo core.integration.test.ts.
 
