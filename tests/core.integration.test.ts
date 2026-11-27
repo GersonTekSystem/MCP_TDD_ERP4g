@@ -26,6 +26,8 @@ const digest = (value: string | Uint8Array): string =>
 
 interface SmokeModule {
   validateToolSet(tools: Array<{ name?: string }>): void;
+  validatePromptSet(prompts: Array<{ name?: string }>): void;
+  validateVersions(skills: unknown[], knowledge: unknown[]): void;
   validateEnvelope(tool: string, response: unknown): Record<string, unknown>;
   runSmoke(options: { url: string; mode: 'fixture' | 'live' }): Promise<{
     ok: boolean;
@@ -33,6 +35,9 @@ interface SmokeModule {
     skill: string;
     file: string;
     catalogVersion: string;
+    contentVersion: string;
+    prompts: string[];
+    document: string;
   }>;
 }
 
@@ -512,6 +517,80 @@ void test('smoke: rejeita erro e representações divergentes da Tool', async ()
   );
 });
 
+void test('smoke I7: prompts exatos e versoes de familias independentes', async () => {
+  const smoke = await loadSmokeModule();
+  const names = [
+    'get_knowledge_context',
+    'get_knowledge_document',
+    'get_project_context',
+    'get_skill',
+    'get_skill_file',
+    'list_skills',
+    'search_knowledge',
+  ];
+  assert.throws(
+    () => smoke.validatePromptSet(names.slice(1).map((name) => ({ name }))),
+    /exatamente os sete prompts/,
+  );
+  assert.throws(
+    () => smoke.validatePromptSet([...names, 'extra'].map((name) => ({ name }))),
+    /exatamente os sete prompts/,
+  );
+  smoke.validatePromptSet(names.map((name) => ({ name })));
+  const skills = [{ catalogVersion: 'a'.repeat(64) }, { catalogVersion: 'a'.repeat(64) }];
+  const knowledge = [{ contentVersion: 'b'.repeat(64) }, { contentVersion: 'b'.repeat(64) }];
+  assert.doesNotThrow(() => smoke.validateVersions(skills, knowledge));
+  assert.throws(
+    () => smoke.validateVersions([...skills, { catalogVersion: 'c'.repeat(64) }], knowledge),
+    /snapshot do cat/,
+  );
+  assert.throws(
+    () => smoke.validateVersions(skills, [...knowledge, { contentVersion: 'c'.repeat(64) }]),
+    /snapshot knowledge/,
+  );
+  const envelope = {
+    ok: true,
+    sourceUrl: 'https://docs.example/knowledge/index.json',
+    contentVersion: 'b'.repeat(64),
+    knowledgeFetchedAt: '2026-11-25T12:00:00.000Z',
+    integrity: 'corpus-sha256',
+    data: {},
+  };
+  const response = (value: object, text = JSON.stringify(value)) => ({
+    structuredContent: value,
+    content: [{ type: 'text', text }],
+  });
+  assert.deepEqual(smoke.validateEnvelope('search_knowledge', response(envelope)), envelope);
+  assert.throws(
+    () => smoke.validateEnvelope('search_knowledge', response(envelope, '{}')),
+    /representa/,
+  );
+  assert.throws(
+    () =>
+      smoke.validateEnvelope(
+        'get_knowledge_document',
+        response({ ...envelope, catalogVersion: 'a'.repeat(64) }),
+      ),
+    /misturou fam/,
+  );
+  assert.throws(
+    () =>
+      smoke.validateEnvelope(
+        'get_knowledge_context',
+        response({ ...envelope, integrity: 'wrong' }),
+      ),
+    /corpus-sha256/,
+  );
+  assert.throws(
+    () =>
+      smoke.validateEnvelope(
+        'search_knowledge',
+        response({ ...envelope, contentVersion: 'invalid' }),
+      ),
+    /vers/,
+  );
+});
+
 void test('core: HTTP expõe health, protege Origin e atende cliente MCP stateless', async (context) => {
   const fixture = catalogFixture();
   const agents = '# Agents\n';
@@ -720,6 +799,10 @@ void test('core: HTTP expõe health, protege Origin e atende cliente MCP statele
   assert.equal(smokeResult.file, 'SKILL.md');
   assert.equal(smokeResult.tools.length, 7);
   assert.match(smokeResult.catalogVersion, /^[a-f0-9]{64}$/);
+  assert.equal(smokeResult.contentVersion, contentVersion);
+  assert.notEqual(smokeResult.catalogVersion, smokeResult.contentVersion);
+  assert.deepEqual(smokeResult.prompts, smokeResult.tools);
+  assert.equal(smokeResult.document, 'estrutura/runner.md');
 
   delaySkill = true;
   const inFlight = client.callTool({ name: 'get_skill', arguments: { name: 'alfa' } });

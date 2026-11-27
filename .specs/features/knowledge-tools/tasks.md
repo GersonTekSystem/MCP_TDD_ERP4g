@@ -304,9 +304,9 @@ São 12 tarefas em três fases coesas. Se o futuro pedido usar o prompt de imple
 
 **Done when**:
 
-- [ ] Conjuntos faltantes/extras e envelopes divergentes falham; consulta encontrada é lida e agregada com versão esperada; resultado final inclui versões das duas famílias.
-- [ ] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
-- [ ] Status/rastreabilidade atualizados antes do commit atômico.
+- [x] Conjuntos faltantes/extras e envelopes divergentes falham; consulta encontrada é lida e agregada com versão esperada; resultado final inclui versões das duas famílias.
+- [x] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
+- [x] Status/rastreabilidade atualizados antes do commit atômico.
 
 **Tests**: integration — I7 no arquivo core.integration.test.ts; HTTP fixture com ambas as famílias.
 

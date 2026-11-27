@@ -24,19 +24,54 @@ export function validateToolSet(tools) {
   );
 }
 
+export function validatePromptSet(prompts) {
+  assert.ok(Array.isArray(prompts), 'prompts/list não retornou uma lista');
+  assert.deepEqual(
+    prompts.map((prompt) => prompt?.name).sort(),
+    expectedTools,
+    'prompts/list deve expor exatamente os sete prompts',
+  );
+}
+
 export function validateEnvelope(tool, response) {
   assert.equal(response?.isError ?? false, false, `${tool} retornou isError`);
   const envelope = response?.structuredContent;
   assert.equal(typeof envelope, 'object', `${tool} não retornou structuredContent`);
   assert.equal(envelope?.ok, true, `${tool} não retornou um envelope de sucesso`);
-  assert.match(envelope.catalogVersion, /^[a-f0-9]{64}$/, `${tool} retornou versão inválida`);
-  assert.ok(!Number.isNaN(Date.parse(envelope.catalogFetchedAt)), `${tool} retornou data inválida`);
+  const knowledge = [
+    'search_knowledge',
+    'get_knowledge_document',
+    'get_knowledge_context',
+  ].includes(tool);
+  const version = knowledge ? 'contentVersion' : 'catalogVersion';
+  const fetchedAt = knowledge ? 'knowledgeFetchedAt' : 'catalogFetchedAt';
+  assert.match(envelope[version], /^[a-f0-9]{64}$/, `${tool} retornou versão inválida`);
+  assert.ok(!Number.isNaN(Date.parse(envelope[fetchedAt])), `${tool} retornou data inválida`);
+  assert.equal(
+    knowledge ? 'catalogVersion' in envelope : 'contentVersion' in envelope,
+    false,
+    `${tool} misturou famílias de versão`,
+  );
+  if (knowledge) assert.equal(envelope.integrity, 'corpus-sha256');
   assert.doesNotThrow(() => new URL(envelope.sourceUrl), `${tool} retornou sourceUrl inválida`);
 
   const text = response.content?.find((block) => block.type === 'text')?.text;
   assert.equal(typeof text, 'string', `${tool} não retornou conteúdo textual`);
   assert.deepEqual(JSON.parse(text), envelope, `${tool} retornou representações divergentes`);
   return envelope;
+}
+
+export function validateVersions(skills, knowledge) {
+  assert.equal(
+    new Set(skills.map((item) => item.catalogVersion)).size,
+    1,
+    'as Tools não observaram o mesmo snapshot do catálogo',
+  );
+  assert.equal(
+    new Set(knowledge.map((item) => item.contentVersion)).size,
+    1,
+    'as Tools não observaram o mesmo snapshot knowledge',
+  );
 }
 
 async function call(client, name, args) {
@@ -56,6 +91,7 @@ export async function runSmoke({ url, mode = 'live' }) {
 
     const listedTools = await client.listTools();
     validateToolSet(listedTools.tools);
+    validatePromptSet((await client.listPrompts()).prompts);
 
     const listed = await call(client, 'list_skills', {});
     assert.ok(Array.isArray(listed.data?.skills), 'list_skills retornou dados inválidos');
@@ -83,23 +119,60 @@ export async function runSmoke({ url, mode = 'live' }) {
       'get_project_context retornou conteúdo inválido',
     );
 
-    const versions = new Set([
-      listed.catalogVersion,
-      skill.catalogVersion,
-      file.catalogVersion,
-      projectContext.catalogVersion,
-    ]);
-    assert.equal(versions.size, 1, 'as Tools não observaram o mesmo snapshot do catálogo');
+    const searched = await call(client, 'search_knowledge', { query: 'IRunner', limit: 1 });
+    assert.ok(
+      Array.isArray(searched.data?.results) && searched.data.results.length > 0,
+      'search_knowledge não encontrou IRunner',
+    );
+    const path = searched.data.results[0].path;
+    assert.equal(typeof path, 'string');
+    const expectedContentVersion = searched.contentVersion;
+    const documentArgs = { path, expectedContentVersion };
+    const contextArgs = { paths: [path], expectedContentVersion };
+    const document = await call(client, 'get_knowledge_document', documentArgs);
+    assert.equal(document.data?.path, path);
+    assert.equal(typeof document.data?.content, 'string');
+    const context = await call(client, 'get_knowledge_context', contextArgs);
+    assert.deepEqual(
+      context.data?.documents?.map((item) => item.path),
+      [path],
+    );
+    assert.equal(typeof context.data.documents[0].content, 'string');
+    validateVersions([listed, skill, file, projectContext], [searched, document, context]);
+
+    const promptArguments = {
+      list_skills: {},
+      get_skill: { name: selected.name },
+      get_skill_file: { name: selected.name, path: selectedFile.path },
+      get_project_context: {},
+      search_knowledge: { query: 'IRunner', limit: '1', expectedContentVersion },
+      get_knowledge_document: documentArgs,
+      get_knowledge_context: { ...contextArgs, paths: JSON.stringify(contextArgs.paths) },
+    };
+    for (const name of expectedTools) {
+      const prompt = await client.getPrompt({ name, arguments: promptArguments[name] });
+      assert.equal(prompt.messages.length, 1, `${name} deve preparar uma mensagem`);
+      assert.equal(prompt.messages[0].role, 'user');
+      assert.equal(prompt.messages[0].content.type, 'text');
+      assert.ok(
+        prompt.messages[0].content.text.includes(`tool exata ${name} com os argumentos JSON:`),
+        `${name} não identifica a tool exata`,
+      );
+    }
 
     return {
       ok: true,
       mode,
       endpoint: endpoint.href,
       tools: expectedTools,
+      prompts: expectedTools,
       skill: selected.name,
       file: selectedFile.path,
       sourceUrl: listed.sourceUrl,
       catalogVersion: listed.catalogVersion,
+      contentVersion: searched.contentVersion,
+      knowledgeSourceUrl: searched.sourceUrl,
+      document: path,
     };
   } finally {
     if (connected) await client.close();

@@ -179,7 +179,7 @@ O MCP fornece skills e AGENTS.md, mas o harness depende de outra ferramenta HTTP
 | KNW-28 | Logs | T8 | Implemented |
 | KNW-29 | Isolamento | T8 | Implemented |
 | KNW-30 | Suíte | T2, T3, T4, T5, T6, T7, T8, T9, T10 | Implementing |
-| KNW-31 | Smoke | T10 | In Tasks |
+| KNW-31 | Smoke | T10 | Implemented |
 | KNW-32 | Docker | T12 | In Tasks |
 | KNW-33 | Harnesses | T12 | In Tasks |
 | KNW-34 | Governança | T1 | Implemented |

@@ -157,3 +157,18 @@ Build gate: lint, format:check, typecheck, npm test and build passed. 14 unit + 
 | I6 real HTTP prompt | tests/core.integration.test.ts:609-626 exact names, user/text and typed query/limit/offset, `assert.equal(catalogReads, 0)` and knowledgeReads=0 | Stateless transport has pure prompts | Yes |
 
 Reverse map: all new U5 assertions map to KNW-23/24/25/36 and listed command edge cases; I6 to HTTP pure discovery. A/B/C/D pass: exact typed payloads, full schema equality, named instruction values, protocol errors and no reads. Two native test files retained. Status: Implemented, not Verified.
+
+## T10
+
+Assumptions: fixture/live retain existing CLI forms; IRunner is a known published query, no fixed live hash. Files: scripts/smoke.mjs, core.integration.test.ts and records. Success: exact seven tools/prompts, all seven real calls, prompt preparations, independent version-family checks and expectedContentVersion chaining.
+
+Full gate passed: npm test (14 unit + 24 integration = 38 passed, zero skip) and typecheck. HTTP fixture runs the actual smoke utility and all seven tools plus seven prompts/get; version families deliberately differ.
+
+| Criterion / AC | Evidence + assertion | Expected | Covered |
+| --- | --- | --- | --- |
+| KNW-31 exact discovery | tests/core.integration.test.ts:481 `assert.throws(...validateToolSet...)`; :532/:536 `assert.throws(...validatePromptSet...)` | Both missing and extra sets reject | Yes |
+| KNW-31 envelopes | tests/core.integration.test.ts:499-515 original divergent tool case; :561-587 knowledge deep equality and throws on text divergence/integrity/family/invalid version | Explicit knowledge and skills envelopes, no mixed families | Yes |
+| KNW-31 snapshots separate | tests/core.integration.test.ts:542 `assert.doesNotThrow(...validateVersions(skills, knowledge))`; :544/:548 `assert.throws(...)` | Different family versions pass; inconsistency within either fails | Yes |
+| KNW-31 HTTP seven calls/prompts | tests/core.integration.test.ts:798-805 `assert.equal(smokeResult.tools.length, 7)` / contentVersion exact / catalogVersion != contentVersion / prompts=tools / document runner path | Real fixture result has both versions, selected document and exact discovery | Yes |
+
+Reverse map: added I7 assertions map only to KNW-31/KNW-02 and the listed smoke error cases. A/B/C/D pass; existing exact cardinalities and skill checks preserved. Status: Implemented, not Verified.
