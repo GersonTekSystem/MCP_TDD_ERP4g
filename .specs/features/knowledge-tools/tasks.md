@@ -330,9 +330,9 @@ São 12 tarefas em três fases coesas. Se o futuro pedido usar o prompt de imple
 
 **Done when**:
 
-- [ ] Quatro adaptadores + portable contêm os mesmos sete mapeamentos; repetir gera bytes idênticos; check não escreve; configuração pessoal permanece intocada.
-- [ ] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
-- [ ] Status/rastreabilidade atualizados antes do commit atômico.
+- [x] Quatro adaptadores + portable contêm os mesmos sete mapeamentos; repetir gera bytes idênticos; check não escreve; configuração pessoal permanece intocada.
+- [x] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
+- [x] Status/rastreabilidade atualizados antes do commit atômico.
 
 **Tests**: integration — I8 no arquivo core.integration.test.ts; expectativas literais e diretório temporário.
 

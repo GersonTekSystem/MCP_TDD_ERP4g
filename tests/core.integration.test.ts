@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { spawn } from 'node:child_process';
+import { mkdtemp, readFile, writeFile, stat, unlink } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createServer, request as httpRequest, type RequestListener } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { test, type TestContext } from 'node:test';
@@ -1385,4 +1390,168 @@ void test('host: sem HOST o servidor escuta só em 127.0.0.1', async (context) =
   const { application } = await startFromEnvironment(context, {});
 
   assert.equal((application.server.address() as AddressInfo).address, '127.0.0.1');
+});
+
+void test('commands I8: adaptadores literais, hashes, idempotencia e check sem escrita', async () => {
+  const output = await mkdtemp(path.join(tmpdir(), 'tdd-commands-'));
+  const sentinel = path.join(output, '..', path.basename(output) + '-outside.txt');
+  await writeFile(sentinel, 'untouched');
+  const script = fileURLToPath(new URL('../../scripts/export-commands.mjs', import.meta.url));
+  async function run(check = false) {
+    return await new Promise<{ code: number | null; output: string }>((resolve, reject) => {
+      const child = spawn(process.execPath, [
+        script,
+        '--output',
+        output,
+        ...(check ? ['--check'] : []),
+      ]);
+      let text = '';
+      child.stdout.on('data', (chunk: Buffer) => {
+        text += chunk.toString();
+      });
+      child.stderr.on('data', (chunk: Buffer) => {
+        text += chunk.toString();
+      });
+      child.on('error', reject);
+      child.on('close', (code) => resolve({ code, output: text }));
+    });
+  }
+  assert.equal((await run()).code, 0);
+  const manifestPath = path.join(output, 'manifest.json');
+  const manifestBytes = await readFile(manifestPath, 'utf8');
+  const manifest = JSON.parse(manifestBytes) as {
+    formatVersion: number;
+    commandCatalogSha256: string;
+    commands: Array<{
+      id: string;
+      toolName: string;
+      promptName: string;
+      alias: string;
+      arguments: Array<{ name: string }>;
+      inputSchema: { properties: Record<string, unknown>; additionalProperties: boolean };
+    }>;
+    artifacts: Array<{
+      path: string;
+      harness: string;
+      command: string;
+      type: string;
+      sha256: string;
+    }>;
+  };
+  const tools = [
+    'list_skills',
+    'get_skill',
+    'get_skill_file',
+    'get_project_context',
+    'search_knowledge',
+    'get_knowledge_document',
+    'get_knowledge_context',
+  ];
+  const argumentsList = [
+    ['query', 'limit', 'offset'],
+    ['name'],
+    ['name', 'path'],
+    [],
+    ['query', 'group', 'state', 'limit', 'offset', 'expectedContentVersion'],
+    ['path', 'offset', 'maxBytes', 'expectedContentVersion'],
+    ['paths', 'maxBytes', 'expectedContentVersion'],
+  ];
+  assert.equal(manifest.formatVersion, 1);
+  assert.deepEqual(
+    manifest.commands.map((item) => item.toolName),
+    tools,
+  );
+  assert.equal(manifest.commandCatalogSha256, digest(JSON.stringify(manifest.commands)));
+  assert.equal(manifest.artifacts.length, 43);
+  assert.deepEqual(
+    manifest.artifacts.map((item) => item.path),
+    manifest.artifacts.map((item) => item.path).sort(),
+  );
+  const snapshots = new Map<string, string>();
+  for (const artifact of manifest.artifacts) {
+    const content = await readFile(path.join(output, artifact.path), 'utf8');
+    snapshots.set(artifact.path, content);
+    assert.equal(digest(content), artifact.sha256);
+    assert.equal(content.includes('\r'), false);
+    assert.ok(content.includes('Gerado por commands:export'));
+    assert.doesNotMatch(
+      content,
+      /!`|!\$|child_process|powershell|cmd\.exe|C:\\Users|catalogFetchedAt/,
+    );
+  }
+  for (let index = 0; index < tools.length; index++) {
+    const tool = tools[index]!;
+    const alias = 'tdd-erp-' + tool.replaceAll('_', '-');
+    const command = manifest.commands[index]!;
+    assert.deepEqual(
+      [command.id, command.promptName, command.alias],
+      ['tdd-erp:' + tool, tool, alias],
+    );
+    assert.deepEqual(
+      command.arguments.map((item) => item.name),
+      argumentsList[index],
+    );
+    assert.deepEqual(Object.keys(command.inputSchema.properties), argumentsList[index]);
+    assert.equal(command.inputSchema.additionalProperties, false);
+    for (const harness of ['claude-code', 'codex', 'antigravity', 'portable']) {
+      const content = snapshots.get(`${harness}/skills/${alias}/SKILL.md`)!;
+      assert.ok(content.startsWith(`---\nname: ${alias}\ndescription:`));
+      for (const required of [
+        'MCP TDD conectado',
+        `ID: tdd-erp:${tool}`,
+        `tool exata ${tool}`,
+        'objeto JSON',
+        'sourceUrl',
+        'contentVersion',
+        'catalogVersion',
+        'nextOffset',
+        'omittedPaths',
+        'truncated',
+        'sem pedir',
+        'schema',
+      ])
+        assert.ok(content.includes(required), required);
+    }
+    assert.ok(snapshots.get(`codex/prompts/${alias}.md`)!.includes(`/prompts:${alias}`));
+    assert.ok(snapshots.get(`codex/prompts/${alias}.md`)!.includes('depreciada'));
+    assert.ok(snapshots.get(`portable/prompts/${alias}.md`)!.includes(`ID: tdd-erp:${tool}`));
+  }
+  const opencode = JSON.parse(snapshots.get('opencode/commands.json')!) as {
+    commands: Record<string, { template: string }>;
+  };
+  assert.deepEqual(Object.keys(opencode), ['commands']);
+  assert.deepEqual(
+    Object.keys(opencode.commands),
+    tools.map((tool) => 'tdd-erp:' + tool),
+  );
+  for (const tool of tools) {
+    assert.ok(opencode.commands['tdd-erp:' + tool]!.template.includes(`tool exata ${tool}`));
+    assert.ok(opencode.commands['tdd-erp:' + tool]!.template.includes('$ARGUMENTS'));
+  }
+  assert.equal((await run()).code, 0);
+  assert.equal(await readFile(manifestPath, 'utf8'), manifestBytes);
+  for (const [relative, content] of snapshots)
+    assert.equal(await readFile(path.join(output, relative), 'utf8'), content);
+  const beforeCheck = (await stat(manifestPath)).mtimeMs;
+  assert.equal((await run(true)).code, 0);
+  assert.equal((await stat(manifestPath)).mtimeMs, beforeCheck);
+  const changed = path.join(output, 'portable/prompts/tdd-erp-list-skills.md');
+  const missing = path.join(output, 'codex/prompts/tdd-erp-get-skill.md');
+  await writeFile(changed, 'drift');
+  await unlink(missing);
+  const unexpected = path.join(output, 'portable/unexpected.txt');
+  await writeFile(unexpected, 'foreign');
+  const failed = await run(true);
+  assert.equal(failed.code, 1);
+  for (const expected of [
+    'portable/prompts/tdd-erp-list-skills.md',
+    'codex/prompts/tdd-erp-get-skill.md',
+    'portable/unexpected.txt',
+  ])
+    assert.ok(failed.output.includes(expected));
+  assert.equal(await readFile(changed, 'utf8'), 'drift');
+  await assert.rejects(readFile(missing), { code: 'ENOENT' });
+  assert.equal(await readFile(unexpected, 'utf8'), 'foreign');
+  assert.equal(await readFile(manifestPath, 'utf8'), manifestBytes);
+  assert.equal(await readFile(sentinel, 'utf8'), 'untouched');
 });

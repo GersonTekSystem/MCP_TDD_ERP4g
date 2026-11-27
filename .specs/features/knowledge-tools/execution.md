@@ -172,3 +172,22 @@ Full gate passed: npm test (14 unit + 24 integration = 38 passed, zero skip) and
 | KNW-31 HTTP seven calls/prompts | tests/core.integration.test.ts:798-805 `assert.equal(smokeResult.tools.length, 7)` / contentVersion exact / catalogVersion != contentVersion / prompts=tools / document runner path | Real fixture result has both versions, selected document and exact discovery | Yes |
 
 Reverse map: added I7 assertions map only to KNW-31/KNW-02 and the listed smoke error cases. A/B/C/D pass; existing exact cardinalities and skill checks preserved. Status: Implemented, not Verified.
+
+## T11
+
+Assumptions: source catalog owns wrappers, original TDD skills remain remote. Files: scripts/export-commands.mjs, package.json, .prettierignore, integrations outputs, core.integration.test.ts and records. Success: deterministic 44 files (43 artifacts plus manifest), seven literal mappings for each harness, read-only drift check and no personal configuration write.
+
+Skill-creator applied: minimal frontmatter name/description, self-contained MCP wrappers, no extra resources/metadata/install. All 28 SKILL.md packages passed quick_validate.py. Context7 confirms OpenCode current plural commands + template/$ARGUMENTS versus V1 singular command, Claude .claude/skills and /skill-name, Antigravity .agents/skills and /skill-name. Official OpenAI build-skills/custom-prompts pages fetched: Agent Skills primary; /prompts: compatibility deprecated and opt-in. Structural evidence does not claim installed-client runtime.
+
+Build + commands:check passed: lint, format:check, typecheck, npm test, build; 14 unit + 25 integration = 39 passed, zero skip. integrations excluded from Prettier because generator UTF-8/LF bytes and commands:check are authoritative; generated JSON is still readable two-space JSON. Exporter rejects output symlinks, preserves unexpected files and only writes its known outputs.
+
+| Criterion / AC | Evidence + assertion | Expected | Covered |
+| --- | --- | --- | --- |
+| KNW-36/37 seven mappings and schemas | tests/core.integration.test.ts:1459-1494 `assert.equal(manifest.formatVersion, 1)` / literal tool list / alias/id/prompt tuples / ordered args and schema properties | Exact seven names and original schemas, no renderer-derived expectations | Yes |
+| KNW-37 all adapters | tests/core.integration.test.ts:1495-1529 startsWith name/description; each essential instruction fragment; codex /prompts namespace+deprecated; OpenCode only commands, seven IDs+$ARGUMENTS | Four harnesses + portable, exact tool target/args/response constraints | Yes |
+| Manifest integrity/order | tests/core.integration.test.ts:1464 `assert.equal(manifest.commandCatalogSha256, digest(JSON.stringify(manifest.commands)))`; :1465 count43; :1466 sorted; :1476 artifact sha equals digest | Data-only stable digest and path order, 43 referenced files | Yes |
+| No shell/personal data | tests/core.integration.test.ts:1478-1482 doesNotMatch shell patterns/personal path; :1556 outside sentinel=untouched | Wrappers contain no executable substitutions or secrets/host paths | Yes |
+| Idempotence/check read-only | tests/core.integration.test.ts:1530-1537 repeat export byte equality, check mtime unchanged | Identical all bytes; successful check writes nothing | Yes |
+| KNW-38 missing/changed/extra | tests/core.integration.test.ts:1545 `assert.equal(failed.code, 1)`; :1551 path list; :1552-1556 drift/ENOENT/foreign/manifest/sentinel unchanged | Exit1 with each divergent path and no writes/deletions | Yes |
+
+Reverse map: I8 assertions map to KNW-27/36/37/38 and commands.md listed contract; no third test file. A/B/C/D pass: literals independent of renderer, precise target tool/schema/namespace, checks on bytes and changed state. Status: Implemented; OpenCode/Codex operational ACs continue T12. Not Verified.

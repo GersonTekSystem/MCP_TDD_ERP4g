@@ -1,0 +1,650 @@
+{
+  "formatVersion": 1,
+  "commandCatalogSha256": "cca7502b7d1de3d46ff8ec7801b3712d64d3ec8d91ac7934941133f9f2e01cab",
+  "commands": [
+    {
+      "id": "tdd-erp:list_skills",
+      "toolName": "list_skills",
+      "promptName": "list_skills",
+      "alias": "tdd-erp-list-skills",
+      "description": "Lista as skills publicadas no catálogo TDD ERP.",
+      "arguments": [
+        {
+          "name": "query",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "name": "offset",
+          "type": "integer",
+          "required": false
+        }
+      ],
+      "example": {},
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "tdd-erp:get_skill",
+      "toolName": "get_skill",
+      "promptName": "get_skill",
+      "alias": "tdd-erp-get-skill",
+      "description": "Obtém o SKILL.md e o manifesto de arquivos de uma skill.",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "example": {
+        "name": "consultar-docs-tdd"
+      },
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "tdd-erp:get_skill_file",
+      "toolName": "get_skill_file",
+      "promptName": "get_skill_file",
+      "alias": "tdd-erp-get-skill-file",
+      "description": "Obtém um arquivo de apoio declarado por uma skill.",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "example": {
+        "name": "consultar-docs-tdd",
+        "path": "SKILL.md"
+      },
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "required": [
+          "name",
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "tdd-erp:get_project_context",
+      "toolName": "get_project_context",
+      "promptName": "get_project_context",
+      "alias": "tdd-erp-get-project-context",
+      "description": "Obtém o AGENTS.md publicado para o projeto TDD ERP.",
+      "arguments": [],
+      "example": {},
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "tdd-erp:search_knowledge",
+      "toolName": "search_knowledge",
+      "promptName": "search_knowledge",
+      "alias": "tdd-erp-search-knowledge",
+      "description": "Pesquisa arquitetura, units, guias e casos TDD ERP no corpus validado. Retorna sourceUrl/contentVersion para citar a origem e encadear leituras.",
+      "arguments": [
+        {
+          "name": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "name": "offset",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "name": "expectedContentVersion",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "example": {
+        "query": "IRunner",
+        "limit": 5
+      },
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "group": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "state": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "limit": {
+            "default": 10,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "expectedContentVersion": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "tdd-erp:get_knowledge_document",
+      "toolName": "get_knowledge_document",
+      "promptName": "get_knowledge_document",
+      "alias": "tdd-erp-get-knowledge-document",
+      "description": "Lê um Markdown TDD ERP por path do índice, com offset em pontos de código e limite UTF-8. Use nextOffset e expectedContentVersion para continuar.",
+      "arguments": [
+        {
+          "name": "path",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "offset",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "name": "maxBytes",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "name": "expectedContentVersion",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "example": {
+        "path": "estrutura/runner.md",
+        "maxBytes": 16384
+      },
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "maxBytes": {
+            "default": 16384,
+            "type": "integer",
+            "minimum": 1024,
+            "maximum": 65536
+          },
+          "expectedContentVersion": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "tdd-erp:get_knowledge_context",
+      "toolName": "get_knowledge_context",
+      "promptName": "get_knowledge_context",
+      "alias": "tdd-erp-get-knowledge-context",
+      "description": "Reúne documentos TDD ERP na ordem solicitada dentro de maxBytes UTF-8. Informa prefixos, omittedPaths e versão para continuar leituras.",
+      "arguments": [
+        {
+          "name": "paths",
+          "type": "paths",
+          "required": true
+        },
+        {
+          "name": "maxBytes",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "name": "expectedContentVersion",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "example": {
+        "paths": [
+          "estrutura/runner.md"
+        ]
+      },
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "paths": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "maxBytes": {
+            "default": 24576,
+            "type": "integer",
+            "minimum": 1024,
+            "maximum": 65536
+          },
+          "expectedContentVersion": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "paths"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "antigravity/skills/tdd-erp-get-knowledge-context/SKILL.md",
+      "harness": "antigravity",
+      "command": "tdd-erp:get_knowledge_context",
+      "type": "agent-skill",
+      "sha256": "9e9a6ae01e140c960b87ac8da28c3347ad5c3766db657e77128aae84916bb8e5"
+    },
+    {
+      "path": "antigravity/skills/tdd-erp-get-knowledge-document/SKILL.md",
+      "harness": "antigravity",
+      "command": "tdd-erp:get_knowledge_document",
+      "type": "agent-skill",
+      "sha256": "306c13275ce398d4d6791acf3fc32cf95c3fb6c15c3c39c690991d53f4e1074e"
+    },
+    {
+      "path": "antigravity/skills/tdd-erp-get-project-context/SKILL.md",
+      "harness": "antigravity",
+      "command": "tdd-erp:get_project_context",
+      "type": "agent-skill",
+      "sha256": "51b7edd68bbc10aa64862bb222b40557cc447e86101b1490a7c30ab1f3934b1f"
+    },
+    {
+      "path": "antigravity/skills/tdd-erp-get-skill-file/SKILL.md",
+      "harness": "antigravity",
+      "command": "tdd-erp:get_skill_file",
+      "type": "agent-skill",
+      "sha256": "6d78c556b260c0928d5a39cea0e15ded540a0c51e3280720a6a1915cf4fe4d16"
+    },
+    {
+      "path": "antigravity/skills/tdd-erp-get-skill/SKILL.md",
+      "harness": "antigravity",
+      "command": "tdd-erp:get_skill",
+      "type": "agent-skill",
+      "sha256": "28002b2cafb6267fdf57c39c9518f8d68cb8f8b744dbd0dd2a8281a7ff11cf81"
+    },
+    {
+      "path": "antigravity/skills/tdd-erp-list-skills/SKILL.md",
+      "harness": "antigravity",
+      "command": "tdd-erp:list_skills",
+      "type": "agent-skill",
+      "sha256": "3ded381eeecfd7f12be82b0e2e8c50ef8eaa272d4af7d964dda573b7845e27ac"
+    },
+    {
+      "path": "antigravity/skills/tdd-erp-search-knowledge/SKILL.md",
+      "harness": "antigravity",
+      "command": "tdd-erp:search_knowledge",
+      "type": "agent-skill",
+      "sha256": "78dead1f98f583b11865a0b4cf3c15c18ac14aba43c9390fd01a4df132509ffd"
+    },
+    {
+      "path": "claude-code/skills/tdd-erp-get-knowledge-context/SKILL.md",
+      "harness": "claude-code",
+      "command": "tdd-erp:get_knowledge_context",
+      "type": "agent-skill",
+      "sha256": "9e9a6ae01e140c960b87ac8da28c3347ad5c3766db657e77128aae84916bb8e5"
+    },
+    {
+      "path": "claude-code/skills/tdd-erp-get-knowledge-document/SKILL.md",
+      "harness": "claude-code",
+      "command": "tdd-erp:get_knowledge_document",
+      "type": "agent-skill",
+      "sha256": "306c13275ce398d4d6791acf3fc32cf95c3fb6c15c3c39c690991d53f4e1074e"
+    },
+    {
+      "path": "claude-code/skills/tdd-erp-get-project-context/SKILL.md",
+      "harness": "claude-code",
+      "command": "tdd-erp:get_project_context",
+      "type": "agent-skill",
+      "sha256": "51b7edd68bbc10aa64862bb222b40557cc447e86101b1490a7c30ab1f3934b1f"
+    },
+    {
+      "path": "claude-code/skills/tdd-erp-get-skill-file/SKILL.md",
+      "harness": "claude-code",
+      "command": "tdd-erp:get_skill_file",
+      "type": "agent-skill",
+      "sha256": "6d78c556b260c0928d5a39cea0e15ded540a0c51e3280720a6a1915cf4fe4d16"
+    },
+    {
+      "path": "claude-code/skills/tdd-erp-get-skill/SKILL.md",
+      "harness": "claude-code",
+      "command": "tdd-erp:get_skill",
+      "type": "agent-skill",
+      "sha256": "28002b2cafb6267fdf57c39c9518f8d68cb8f8b744dbd0dd2a8281a7ff11cf81"
+    },
+    {
+      "path": "claude-code/skills/tdd-erp-list-skills/SKILL.md",
+      "harness": "claude-code",
+      "command": "tdd-erp:list_skills",
+      "type": "agent-skill",
+      "sha256": "3ded381eeecfd7f12be82b0e2e8c50ef8eaa272d4af7d964dda573b7845e27ac"
+    },
+    {
+      "path": "claude-code/skills/tdd-erp-search-knowledge/SKILL.md",
+      "harness": "claude-code",
+      "command": "tdd-erp:search_knowledge",
+      "type": "agent-skill",
+      "sha256": "78dead1f98f583b11865a0b4cf3c15c18ac14aba43c9390fd01a4df132509ffd"
+    },
+    {
+      "path": "codex/prompts/tdd-erp-get-knowledge-context.md",
+      "harness": "codex",
+      "command": "tdd-erp:get_knowledge_context",
+      "type": "custom-prompt",
+      "sha256": "b67bb05f13328da38f703fa91a9ba011f4d475007a4f03962d92942c6821dec9"
+    },
+    {
+      "path": "codex/prompts/tdd-erp-get-knowledge-document.md",
+      "harness": "codex",
+      "command": "tdd-erp:get_knowledge_document",
+      "type": "custom-prompt",
+      "sha256": "7ea25d4670b127accd2cd76b61a952071cbf8e3a71813f461410d56330ad658f"
+    },
+    {
+      "path": "codex/prompts/tdd-erp-get-project-context.md",
+      "harness": "codex",
+      "command": "tdd-erp:get_project_context",
+      "type": "custom-prompt",
+      "sha256": "45a04380e38046c54396f0c7672ce4680fd71fbacd4b7549db61cef6483df8ab"
+    },
+    {
+      "path": "codex/prompts/tdd-erp-get-skill-file.md",
+      "harness": "codex",
+      "command": "tdd-erp:get_skill_file",
+      "type": "custom-prompt",
+      "sha256": "baf51d4029ebcc9464a3e700e85cf07dc9f697a4d398a4127a4604d912dfb2cd"
+    },
+    {
+      "path": "codex/prompts/tdd-erp-get-skill.md",
+      "harness": "codex",
+      "command": "tdd-erp:get_skill",
+      "type": "custom-prompt",
+      "sha256": "1aa717de4afe01f0d65c02754689a001775a110a32039ead56655ee15cae9072"
+    },
+    {
+      "path": "codex/prompts/tdd-erp-list-skills.md",
+      "harness": "codex",
+      "command": "tdd-erp:list_skills",
+      "type": "custom-prompt",
+      "sha256": "6703fff7d183acf145d55197c25224715e0f0de78ddb4ea3700e8df824faf60c"
+    },
+    {
+      "path": "codex/prompts/tdd-erp-search-knowledge.md",
+      "harness": "codex",
+      "command": "tdd-erp:search_knowledge",
+      "type": "custom-prompt",
+      "sha256": "85237ec9970af425ea1f29a2fcd9ac97ba2c169daa6e3de6ec5c83ec1887283f"
+    },
+    {
+      "path": "codex/skills/tdd-erp-get-knowledge-context/SKILL.md",
+      "harness": "codex",
+      "command": "tdd-erp:get_knowledge_context",
+      "type": "agent-skill",
+      "sha256": "9e9a6ae01e140c960b87ac8da28c3347ad5c3766db657e77128aae84916bb8e5"
+    },
+    {
+      "path": "codex/skills/tdd-erp-get-knowledge-document/SKILL.md",
+      "harness": "codex",
+      "command": "tdd-erp:get_knowledge_document",
+      "type": "agent-skill",
+      "sha256": "306c13275ce398d4d6791acf3fc32cf95c3fb6c15c3c39c690991d53f4e1074e"
+    },
+    {
+      "path": "codex/skills/tdd-erp-get-project-context/SKILL.md",
+      "harness": "codex",
+      "command": "tdd-erp:get_project_context",
+      "type": "agent-skill",
+      "sha256": "51b7edd68bbc10aa64862bb222b40557cc447e86101b1490a7c30ab1f3934b1f"
+    },
+    {
+      "path": "codex/skills/tdd-erp-get-skill-file/SKILL.md",
+      "harness": "codex",
+      "command": "tdd-erp:get_skill_file",
+      "type": "agent-skill",
+      "sha256": "6d78c556b260c0928d5a39cea0e15ded540a0c51e3280720a6a1915cf4fe4d16"
+    },
+    {
+      "path": "codex/skills/tdd-erp-get-skill/SKILL.md",
+      "harness": "codex",
+      "command": "tdd-erp:get_skill",
+      "type": "agent-skill",
+      "sha256": "28002b2cafb6267fdf57c39c9518f8d68cb8f8b744dbd0dd2a8281a7ff11cf81"
+    },
+    {
+      "path": "codex/skills/tdd-erp-list-skills/SKILL.md",
+      "harness": "codex",
+      "command": "tdd-erp:list_skills",
+      "type": "agent-skill",
+      "sha256": "3ded381eeecfd7f12be82b0e2e8c50ef8eaa272d4af7d964dda573b7845e27ac"
+    },
+    {
+      "path": "codex/skills/tdd-erp-search-knowledge/SKILL.md",
+      "harness": "codex",
+      "command": "tdd-erp:search_knowledge",
+      "type": "agent-skill",
+      "sha256": "78dead1f98f583b11865a0b4cf3c15c18ac14aba43c9390fd01a4df132509ffd"
+    },
+    {
+      "path": "opencode/commands.json",
+      "harness": "opencode",
+      "command": "tdd-erp:*",
+      "type": "commands-fragment",
+      "sha256": "742db233be6e9ffb1895c630359321d8a39d3698ef150e02fbb118d8173fef1b"
+    },
+    {
+      "path": "portable/prompts/tdd-erp-get-knowledge-context.md",
+      "harness": "portable",
+      "command": "tdd-erp:get_knowledge_context",
+      "type": "template",
+      "sha256": "147b42a1b972f743eba241ba5710b3bcf3c3a582b8f206b09cd609395a3678fe"
+    },
+    {
+      "path": "portable/prompts/tdd-erp-get-knowledge-document.md",
+      "harness": "portable",
+      "command": "tdd-erp:get_knowledge_document",
+      "type": "template",
+      "sha256": "56365def689c27708a63d409c664a60c5f07635f72ba825b540b6b992a766486"
+    },
+    {
+      "path": "portable/prompts/tdd-erp-get-project-context.md",
+      "harness": "portable",
+      "command": "tdd-erp:get_project_context",
+      "type": "template",
+      "sha256": "5650843db8b6672fffebee98e4f1579b29d66fc45eb06b5027cfd6c5b31e070e"
+    },
+    {
+      "path": "portable/prompts/tdd-erp-get-skill-file.md",
+      "harness": "portable",
+      "command": "tdd-erp:get_skill_file",
+      "type": "template",
+      "sha256": "fbf48d2c3ec82f9d04a8384847c1db3fd1859d928d6884af4fe8945b16a8a132"
+    },
+    {
+      "path": "portable/prompts/tdd-erp-get-skill.md",
+      "harness": "portable",
+      "command": "tdd-erp:get_skill",
+      "type": "template",
+      "sha256": "3aade09307de3d590bf8cf12486fbe7c9c724fdaa6c79064a2b6babdcca564b8"
+    },
+    {
+      "path": "portable/prompts/tdd-erp-list-skills.md",
+      "harness": "portable",
+      "command": "tdd-erp:list_skills",
+      "type": "template",
+      "sha256": "952172af8cd88f3a0344919c97ce2bd6d7cf8ab214692cd6f9eed88430961c81"
+    },
+    {
+      "path": "portable/prompts/tdd-erp-search-knowledge.md",
+      "harness": "portable",
+      "command": "tdd-erp:search_knowledge",
+      "type": "template",
+      "sha256": "1ccc9d11d20a16c8ffe71d7f09aad06e639e34dcd5915f8b8949850742b74b9d"
+    },
+    {
+      "path": "portable/skills/tdd-erp-get-knowledge-context/SKILL.md",
+      "harness": "portable",
+      "command": "tdd-erp:get_knowledge_context",
+      "type": "agent-skill",
+      "sha256": "9e9a6ae01e140c960b87ac8da28c3347ad5c3766db657e77128aae84916bb8e5"
+    },
+    {
+      "path": "portable/skills/tdd-erp-get-knowledge-document/SKILL.md",
+      "harness": "portable",
+      "command": "tdd-erp:get_knowledge_document",
+      "type": "agent-skill",
+      "sha256": "306c13275ce398d4d6791acf3fc32cf95c3fb6c15c3c39c690991d53f4e1074e"
+    },
+    {
+      "path": "portable/skills/tdd-erp-get-project-context/SKILL.md",
+      "harness": "portable",
+      "command": "tdd-erp:get_project_context",
+      "type": "agent-skill",
+      "sha256": "51b7edd68bbc10aa64862bb222b40557cc447e86101b1490a7c30ab1f3934b1f"
+    },
+    {
+      "path": "portable/skills/tdd-erp-get-skill-file/SKILL.md",
+      "harness": "portable",
+      "command": "tdd-erp:get_skill_file",
+      "type": "agent-skill",
+      "sha256": "6d78c556b260c0928d5a39cea0e15ded540a0c51e3280720a6a1915cf4fe4d16"
+    },
+    {
+      "path": "portable/skills/tdd-erp-get-skill/SKILL.md",
+      "harness": "portable",
+      "command": "tdd-erp:get_skill",
+      "type": "agent-skill",
+      "sha256": "28002b2cafb6267fdf57c39c9518f8d68cb8f8b744dbd0dd2a8281a7ff11cf81"
+    },
+    {
+      "path": "portable/skills/tdd-erp-list-skills/SKILL.md",
+      "harness": "portable",
+      "command": "tdd-erp:list_skills",
+      "type": "agent-skill",
+      "sha256": "3ded381eeecfd7f12be82b0e2e8c50ef8eaa272d4af7d964dda573b7845e27ac"
+    },
+    {
+      "path": "portable/skills/tdd-erp-search-knowledge/SKILL.md",
+      "harness": "portable",
+      "command": "tdd-erp:search_knowledge",
+      "type": "agent-skill",
+      "sha256": "78dead1f98f583b11865a0b4cf3c15c18ac14aba43c9390fd01a4df132509ffd"
+    }
+  ]
+}

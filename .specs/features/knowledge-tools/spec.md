@@ -174,8 +174,8 @@ O MCP fornece skills e AGENTS.md, mas o harness depende de outra ferramenta HTTP
 | KNW-23 | Prompts | T9 | Implemented |
 | KNW-24 | Argumentos | T9 | Implemented |
 | KNW-25 | Prompts puros | T9 | Implemented |
-| KNW-26 | OpenCode | T11, T12 | In Tasks |
-| KNW-27 | Codex | T11, T12 | In Tasks |
+| KNW-26 | OpenCode | T11, T12 | Implementing |
+| KNW-27 | Codex | T11, T12 | Implementing |
 | KNW-28 | Logs | T8 | Implemented |
 | KNW-29 | Isolamento | T8 | Implemented |
 | KNW-30 | Suíte | T2, T3, T4, T5, T6, T7, T8, T9, T10 | Implementing |
@@ -185,8 +185,8 @@ O MCP fornece skills e AGENTS.md, mas o harness depende de outra ferramenta HTTP
 | KNW-34 | Governança | T1 | Implemented |
 | KNW-35 | Cancelamento | T3, T4 | Implemented |
 | KNW-36 | Catálogo de comandos | T9 | Implemented |
-| KNW-37 | Adaptadores | T11 | In Tasks |
-| KNW-38 | Drift | T11 | In Tasks |
+| KNW-37 | Adaptadores | T11 | Implemented |
+| KNW-38 | Drift | T11 | Implemented |
 
 Coverage: 38 requisitos, 38 mapeados; status individual na tabela. Nenhum requisito Verified nesta etapa.
 

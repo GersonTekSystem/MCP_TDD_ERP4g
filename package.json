@@ -20,7 +20,9 @@
     "test": "npm run test:unit && npm run test:integration",
     "test:integration": "npm run build --silent && node --test dist/tests/core.integration.test.js",
     "test:unit": "npm run build --silent && node --test dist/tests/mcp-tools.test.js",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "commands:export": "npm run build:runtime --silent && node scripts/export-commands.mjs",
+    "commands:check": "npm run build:runtime --silent && node scripts/export-commands.mjs --check"
   },
   "dependencies": {
     "@modelcontextprotocol/express": "2.0.2",
