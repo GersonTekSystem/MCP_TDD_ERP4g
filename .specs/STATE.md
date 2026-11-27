@@ -33,13 +33,13 @@
 ## Handoff
 
 - **Feature**: .specs/features/knowledge-tools
-- **Phase / Task**: T1..T12 implemented locally. Independent verifier pending.
-- **Completed**: Seven tools, seven pure prompts, canonical catalog, deterministic 44-file adapters, read-only drift check, README. Build gate: 14 unit + 25 integration = 39 pass. Docker rebuild/live smoke passed; container healthy/node/loopback3100. OpenCode2.3.0 command engine and Codex0.172.0 explicit skills performed all four required calls. Sanitized receipts in feature/uat-receipts.json.
-- **In-progress**: No implementation task. No validation.md created by author.
-- **Next step**: Independent verifier performs spec-anchored review and sensor on temporary copies, writes validation.md; then validate_state.py.
-- **Blockers**: None for mandatory core. Claude absent; Antigravity UI optional capture stalled, no isolated runtime proof. Visual slash/IDE menus not observed; actual OpenCode command engine and Codex CLI invocations proved.
-- **Uncommitted files**: T12 documentation/status/receipts being committed atomically; expect clean after commit.
-- **Branch**: main, same checkout. No push/deploy/worktree. AD-002/Jenkins/ALLOWED_HOSTS preserved.
+- **Phase / Task**: Complete and Verified. Independent PASS on 2026-11-27.
+- **Completed**: T1..T12; all 38 criteria independently evidenced; 39 tests passed; sensor 5/5 killed. Seven tools/prompts and deterministic 44-file adapter export. Docker healthy/node/loopback3100. Mandatory OpenCode2.3.0 command-engine and Codex0.172.0 skill calls proved. validation.md and sanitized receipts are committed with final states.
+- **In-progress**: None.
+- **Next step**: User review of local commits. No push/deploy authorized or performed.
+- **Blockers**: None for delivered core. Claude Code/Antigravity runtime unverified. OpenCode visual slash menu/Codex IDE selector not observed. Isolated TEMP sensor residue documented in validation.md; it is not consumed by the project.
+- **Uncommitted files**: Closing report/status commit; expect clean after commit.
+- **Branch**: main, same checkout. AD-002/Jenkins/ALLOWED_HOSTS preserved.
 
 ## Histórico de handoff de deploy
 

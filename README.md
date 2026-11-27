@@ -220,7 +220,7 @@ Em 2026-11-27, `docker:rebuild` e smoke live passaram no container local, como u
 | Claude Code | Gerados / aprovados | Não executado nesse cliente; CLI/app não encontrados. | Não verificado. |
 | Antigravity | Gerados / aprovados | UI instalada/em execução, sem consumidor MCP isolado testado; inspeção opcional da UI travou e foi interrompida. | Não verificado. |
 
-Os [recibos sanitizados](.specs/features/knowledge-tools/uat-receipts.json) registram versões, comandos, argumentos, chamadas, fontes, resultados e hashes dos logs brutos locais. Não contêm credenciais nem conteúdo documental copiado. Não houve instalação global de wrappers, alteração de configuração pessoal, push ou deploy interno. A verificação independente da feature é uma etapa posterior a essas provas operacionais.
+Os [recibos sanitizados](.specs/features/knowledge-tools/uat-receipts.json) registram versões, comandos, argumentos, chamadas, fontes, resultados e hashes dos logs brutos locais. Não contêm credenciais nem conteúdo documental copiado. Não houve instalação global de wrappers, alteração de configuração pessoal, push ou deploy interno. A [verificação independente](.specs/features/knowledge-tools/validation.md) passou em 2026-11-27: 38/38 critérios, 39 testes e cinco mutações comportamentais detectadas, preservando os limites de runtime/UI da matriz.
 
 Para executar sem Docker:
 

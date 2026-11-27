@@ -1,7 +1,7 @@
 # Constituição do MCP TDD ERP4g
 
 Versão documental: 1.2.0. Data: 2026-11-26. Escopo: este repositório.
-Status: MVP implementado e verificado independentemente. Deploy interno preservado pela emenda 1.1.0 (AD-002). Evolução knowledge em implementação, ainda sem verificação independente (AD-003).
+Status: MVP e evolução knowledge implementados e verificados independentemente. Knowledge: PASS em 2026-11-27, com limitações de runtime dos clientes opcionais registradas em validation.md (AD-003). Deploy interno preservado pela emenda 1.1.0 (AD-002); nenhum deploy foi realizado nesta evolução.
 
 ## Missão
 

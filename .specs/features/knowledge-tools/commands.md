@@ -1,6 +1,6 @@
 # Comandos portáveis e adaptadores
 
-Status: contrato implementado localmente em T9/T11. Adaptadores gerados; nenhuma instalação global. UAT e limitações em execution.md/uat-receipts.json. Verificação independente pendente.
+Status: contrato implementado em T9/T11 e verificado independentemente com PASS em validation.md. Adaptadores gerados; nenhuma instalação global. UAT e limites de runtime/UI em execution.md/uat-receipts.json e validation.md.
 
 ## Princípio
 

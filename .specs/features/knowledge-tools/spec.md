@@ -1,6 +1,6 @@
 # Knowledge tools e atalhos MCP Specification
 
-Status: Implemented localmente; T1..T12 e UAT obrigatórios executados. Verificação independente pendente.
+Status: Verified. Verificação independente PASS em 2026-11-27: 38/38 critérios e sensor 5/5. Runtime de Claude Code/Antigravity permanece não verificado; OpenCode comprovado pela engine de comandos, sem observação visual da UI. Relatório: [validation.md](validation.md).
 Complexidade TLC: Large, por envolver recuperação HTTP, snapshot, busca, protocolo e adaptadores para quatro harnesses.
 Contrato detalhado: [design.md](design.md). Execução: [tasks.md](tasks.md).
 
@@ -149,50 +149,50 @@ O MCP fornece skills e AGENTS.md, mas o harness depende de outra ferramenta HTTP
 
 | Requirement ID | Story | Tasks | Status |
 | --- | --- | --- | --- |
-| KNW-01 | Protocolo | T8 | Implemented |
-| KNW-02 | Compatibilidade | T8, T10 | Implemented |
-| KNW-03 | Índice | T2, T4 | Implemented |
-| KNW-04 | Paths | T2 | Implemented |
-| KNW-05 | HTTP | T3, T4 | Implemented |
-| KNW-06 | Limites | T3, T4 | Implemented |
-| KNW-07 | Integridade | T4 | Implemented |
-| KNW-08 | Concorrência | T4 | Implemented |
-| KNW-09 | TTL | T4 | Implemented |
-| KNW-10 | Falha | T4 | Implemented |
-| KNW-11 | Versão | T5, T6, T7 | Implemented |
-| KNW-12 | Proveniência | T5, T6, T7, T8 | Implemented |
-| KNW-13 | Busca | T5 | Implemented |
-| KNW-14 | Filtros | T5 | Implemented |
-| KNW-15 | Ordenação | T5 | Implemented |
-| KNW-16 | Excerpt | T5 | Implemented |
-| KNW-17 | Documento | T6 | Implemented |
-| KNW-18 | Ausência | T6 | Implemented |
-| KNW-19 | Ordem | T7 | Implemented |
-| KNW-20 | Orçamento | T7 | Implemented |
-| KNW-21 | Atomicidade | T7 | Implemented |
-| KNW-22 | Input | T8 | Implemented |
-| KNW-23 | Prompts | T9 | Implemented |
-| KNW-24 | Argumentos | T9 | Implemented |
-| KNW-25 | Prompts puros | T9 | Implemented |
-| KNW-26 | OpenCode | T11, T12 | Implemented |
-| KNW-27 | Codex | T11, T12 | Implemented |
-| KNW-28 | Logs | T8 | Implemented |
-| KNW-29 | Isolamento | T8 | Implemented |
-| KNW-30 | Suíte | T2, T3, T4, T5, T6, T7, T8, T9, T10 | Implemented |
-| KNW-31 | Smoke | T10 | Implemented |
-| KNW-32 | Docker | T12 | Implemented |
-| KNW-33 | Harnesses | T12 | Implemented |
-| KNW-34 | Governança | T1 | Implemented |
-| KNW-35 | Cancelamento | T3, T4 | Implemented |
-| KNW-36 | Catálogo de comandos | T9 | Implemented |
-| KNW-37 | Adaptadores | T11 | Implemented |
-| KNW-38 | Drift | T11 | Implemented |
+| KNW-01 | Protocolo | T8 | Verified |
+| KNW-02 | Compatibilidade | T8, T10 | Verified |
+| KNW-03 | Índice | T2, T4 | Verified |
+| KNW-04 | Paths | T2 | Verified |
+| KNW-05 | HTTP | T3, T4 | Verified |
+| KNW-06 | Limites | T3, T4 | Verified |
+| KNW-07 | Integridade | T4 | Verified |
+| KNW-08 | Concorrência | T4 | Verified |
+| KNW-09 | TTL | T4 | Verified |
+| KNW-10 | Falha | T4 | Verified |
+| KNW-11 | Versão | T5, T6, T7 | Verified |
+| KNW-12 | Proveniência | T5, T6, T7, T8 | Verified |
+| KNW-13 | Busca | T5 | Verified |
+| KNW-14 | Filtros | T5 | Verified |
+| KNW-15 | Ordenação | T5 | Verified |
+| KNW-16 | Excerpt | T5 | Verified |
+| KNW-17 | Documento | T6 | Verified |
+| KNW-18 | Ausência | T6 | Verified |
+| KNW-19 | Ordem | T7 | Verified |
+| KNW-20 | Orçamento | T7 | Verified |
+| KNW-21 | Atomicidade | T7 | Verified |
+| KNW-22 | Input | T8 | Verified |
+| KNW-23 | Prompts | T9 | Verified |
+| KNW-24 | Argumentos | T9 | Verified |
+| KNW-25 | Prompts puros | T9 | Verified |
+| KNW-26 | OpenCode | T11, T12 | Verified |
+| KNW-27 | Codex | T11, T12 | Verified |
+| KNW-28 | Logs | T8 | Verified |
+| KNW-29 | Isolamento | T8 | Verified |
+| KNW-30 | Suíte | T2, T3, T4, T5, T6, T7, T8, T9, T10 | Verified |
+| KNW-31 | Smoke | T10 | Verified |
+| KNW-32 | Docker | T12 | Verified |
+| KNW-33 | Harnesses | T12 | Verified |
+| KNW-34 | Governança | T1 | Verified |
+| KNW-35 | Cancelamento | T3, T4 | Verified |
+| KNW-36 | Catálogo de comandos | T9 | Verified |
+| KNW-37 | Adaptadores | T11 | Verified |
+| KNW-38 | Drift | T11 | Verified |
 
-Coverage: 38 requisitos, 38 mapeados; status individual na tabela. Nenhum requisito Verified nesta etapa.
+Coverage: 38 requisitos, 38 mapeados e Verified por evidência independente em validation.md, com os limites de runtime/UI ali registrados.
 
 ## Success Criteria
 
-- [ ] Todos os 38 requisitos atendidos e rastreados por evidência; runtime dos clientes ausentes identificado conforme commands.md.
+- [x] Todos os 38 requisitos atendidos e rastreados por evidência; runtime dos clientes ausentes identificado conforme commands.md.
 - [x] Dois arquivos de testes; gates do projeto passam, sem exclusões para esconder regressões.
 - [x] Smoke no Docker e UAT dos harnesses comprovam tool calls reais.
-- [ ] Verificador independente registra resultado e sensor de discriminação após implementação.
+- [x] Verificador independente registra resultado e sensor de discriminação após implementação.

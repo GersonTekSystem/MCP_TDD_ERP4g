@@ -218,3 +218,9 @@ Optional clients: Claude Code CLI/app absent from inventory. Antigravity UI inst
 Reverse map: operational receipts map exactly to KNW-26/27/32/33 and required UAT; README changes to those and already implemented tool contracts. A/B/C/D pass: actual model calls plus success payloads, not SDK-only substitution; optional UI limitation explicit. Exactly two test files; no test added/removed/skipped in T12. No behavior SPEC_DEVIATION. Core complete locally; independent verification remains pending.
 
 Final T12 Build gate passed: lint, format:check, typecheck, npm test (14 unit + 25 integration = 39 passed, zero failed/skipped), build and commands:check (44 files). Docker/mandatory UAT were not repeated after their successful receipts.
+
+## Independent verification and closure
+
+Independent agent knowledge_verifier returned PASS on 2026-11-27 over 9614c34..df60610. validation.md records evidence for all 38 criteria, 39 passing tests and five behavior mutations killed (5/5), with original sources unchanged. Raw Codex/OpenCode receipt hashes were independently confirmed. Requirements and feature status are now Verified; this closing commit includes the independent report and status updates together.
+
+No implementation, tests, Docker rebuild or UAT were repeated for this documentation-only closure. Checks: validate_spec.py, validate_tasks.py, validate_state.py and git diff --check. Claude Code/Antigravity runtime remains unverified; OpenCode command engine and Codex CLI calls are proved without visual UI claims. Sensor scratch residue remains isolated under TEMP as described by the verifier, outside the delivered implementation. No push/deploy.

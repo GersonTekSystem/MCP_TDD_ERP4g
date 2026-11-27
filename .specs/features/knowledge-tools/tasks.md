@@ -1,6 +1,6 @@
 # Knowledge tools: tarefas
 
-Status: T1..T12 implementadas e verificadas por gates locais. Verificador independente pendente; nenhum requisito marcado Verified.
+Status: T1..T12 concluídas e verificadas independentemente. PASS em validation.md: 38/38 critérios, 39 testes e sensor 5/5. Clientes opcionais e UI visual mantêm os limites explícitos do relatório.
 
 ## Execution Protocol (MANDATORY -- do not skip)
 
