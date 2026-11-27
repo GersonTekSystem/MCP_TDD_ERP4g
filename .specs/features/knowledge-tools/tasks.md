@@ -4,7 +4,7 @@
 
 Usar a skill **tlc-spec-driven**, ativada pelo catálogo do harness, e seguir Execute/Critical Rules. Localizar seu SKILL.md pela localização fornecida pelo ambiente. Se a skill estiver indisponível, informar o impedimento. Ler implement.md integralmente antes de implementar.
 
-**Status**: Implementing; execução local autorizada. T1 implementada; próximas tarefas pendentes. **Design**: [design.md](design.md), [commands.md](commands.md). Executar apenas após nova instrução de implementação. Permanecer neste checkout e branch, sem worktree de implementação. Verificação pode usar cópias temporárias para o sensor.
+**Status**: Implementing; T1..T8 implemented locally, T9..T12 pending. **Design**: [design.md](design.md), [commands.md](commands.md). Executar apenas após nova instrução de implementação. Permanecer neste checkout e branch, sem worktree de implementação. Verificação pode usar cópias temporárias para o sensor.
 
 Um commit atômico por tarefa após gate aprovado, incluindo atualização de tarefas/rastreabilidade. Não fazer push por herdar a autorização antiga de publicação do MVP. Testes acompanham o comportamento na própria tarefa. Não apagar nem enfraquecer regressões; cardinalidade 4 -> 7 é alteração de contrato autorizada por KNW-01, não relaxamento da checagem.
 
@@ -250,9 +250,9 @@ São 12 tarefas em três fases coesas. Se o futuro pedido usar o prompt de imple
 
 **Done when**:
 
-- [ ] Sete tools com outputs validados; inputs inválidos não acessam repositório; knowledge indisponível não quebra skills/health; instância de cache compartilhada.
-- [ ] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
-- [ ] Status/rastreabilidade atualizados antes do commit atômico.
+- [x] Sete tools com outputs validados; inputs inválidos não acessam repositório; knowledge indisponível não quebra skills/health; instância de cache compartilhada.
+- [x] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
+- [x] Status/rastreabilidade atualizados antes do commit atômico.
 
 **Tests**: unit + integration — U4/I6 e calls pelo InMemoryTransport para U1/U2/U3.
 

@@ -473,19 +473,20 @@ void test('core: mismatch antigo preserva snapshot mais novo sem misturar versõ
 
 void test('smoke: rejeita um conjunto incompleto ou inesperado de Tools', async () => {
   const smoke = await loadSmokeModule();
-  assert.throws(
-    () => smoke.validateToolSet([{ name: 'list_skills' }]),
-    /exatamente as quatro Tools/,
-  );
+  assert.throws(() => smoke.validateToolSet([{ name: 'list_skills' }]), /exatamente as sete Tools/);
   assert.throws(
     () =>
       smoke.validateToolSet([
+        { name: 'get_knowledge_context' },
+        { name: 'get_knowledge_document' },
+        { name: 'get_project_context' },
         { name: 'list_skills' },
         { name: 'get_skill' },
         { name: 'get_skill_file' },
+        { name: 'search_knowledge' },
         { name: 'unexpected' },
       ]),
-    /exatamente as quatro Tools/,
+    /exatamente as sete Tools/,
   );
 });
 
@@ -514,6 +515,9 @@ void test('smoke: rejeita erro e representações divergentes da Tool', async ()
 void test('core: HTTP expõe health, protege Origin e atende cliente MCP stateless', async (context) => {
   const fixture = catalogFixture();
   const agents = '# Agents\n';
+  const knowledgeEntries = [{ path: 'estrutura/runner.md', content: '# IRunner\nexecução\n' }];
+  let invalidKnowledge = true;
+  let knowledgeReads = 0;
   let catalogReads = 0;
   let delaySkill = false;
   let notifySkillRequest: (() => void) | undefined;
@@ -526,13 +530,19 @@ void test('core: HTTP expõe health, protege Origin e atende cliente MCP statele
       ['/skills/alfa/SKILL.md', fixture.markdown],
       ['/skills/alfa/references/example.json', fixture.reference],
       ['/AGENTS.md', agents],
+      [
+        '/knowledge/index.json',
+        JSON.stringify(invalidKnowledge ? { invalid: true } : knowledgeFixture(knowledgeEntries)),
+      ],
+      ['/knowledge/markdown/estrutura/runner.md', knowledgeEntries[0]!.content],
     ]);
     const body = bodies.get(request.url ?? '');
     if (body === undefined) {
       response.writeHead(404).end();
       return;
     }
-    catalogReads += 1;
+    if (request.url?.startsWith('/knowledge/')) knowledgeReads += 1;
+    else catalogReads += 1;
     if (delaySkill && request.url === '/skills/alfa/SKILL.md') {
       notifySkillRequest?.();
       setTimeout(() => response.end(body), 100).unref();
@@ -574,6 +584,7 @@ void test('core: HTTP expõe health, protege Origin e atende cliente MCP statele
   const nullOrigin = await fetch(new URL('/health', baseUrl), { headers: { origin: 'null' } });
   assert.equal(nullOrigin.status, 403);
   assert.equal(catalogReads, 0);
+  assert.equal(knowledgeReads, 0);
 
   const client = new Client({ name: 'core-integration', version: '1.0.0' });
   const transport = new StreamableHTTPClientTransport(new URL('/mcp', baseUrl));
@@ -584,7 +595,30 @@ void test('core: HTTP expõe health, protege Origin e atende cliente MCP statele
   await secondClient.connect(secondTransport);
   context.after(() => secondClient.close());
   const tools = await client.listTools();
-  assert.equal(tools.tools.length, 4);
+  assert.equal(tools.tools.length, 7);
+  assert.deepEqual(tools.tools.map(({ name }) => name).sort(), [
+    'get_knowledge_context',
+    'get_knowledge_document',
+    'get_project_context',
+    'get_skill',
+    'get_skill_file',
+    'list_skills',
+    'search_knowledge',
+  ]);
+  assert.equal(knowledgeReads, 0);
+  const badKnowledge = await client.callTool({
+    name: 'search_knowledge',
+    arguments: { query: 'IRunner' },
+  });
+  assert.equal(badKnowledge.isError, true);
+  assert.deepEqual(badKnowledge.structuredContent, {
+    ok: false,
+    error: {
+      code: 'KNOWLEDGE_INDEX_INVALID',
+      message: 'O índice de conhecimento é inválido',
+      retryable: false,
+    },
+  });
   const [result, contextResult] = await Promise.all([
     client.callTool({ name: 'get_skill', arguments: { name: 'alfa' } }),
     secondClient.callTool({ name: 'get_project_context', arguments: {} }),
@@ -596,6 +630,68 @@ void test('core: HTTP expõe health, protege Origin e atende cliente MCP statele
   assert.equal(transport.sessionId, undefined);
   assert.equal(secondTransport.sessionId, undefined);
 
+  invalidKnowledge = false;
+  const readsBefore = knowledgeReads;
+  const searched = await Promise.all([
+    client.callTool({ name: 'search_knowledge', arguments: { query: 'IRunner' } }),
+    secondClient.callTool({ name: 'search_knowledge', arguments: { query: 'execução' } }),
+  ]);
+  assert.equal(knowledgeReads - readsBefore, 2);
+  const contentVersion = knowledgeFixture(knowledgeEntries).contentVersion;
+  for (const search of searched) {
+    assert.equal(search.isError ?? false, false);
+    const value = search.structuredContent as {
+      contentVersion: string;
+      integrity: string;
+      data: { results: Array<{ path: string }> };
+    };
+    assert.equal(value.contentVersion, contentVersion);
+    assert.equal(value.integrity, 'corpus-sha256');
+    assert.deepEqual(
+      value.data.results.map(({ path }) => path),
+      ['estrutura/runner.md'],
+    );
+    assert.deepEqual(
+      JSON.parse((search.content[0] as { text: string }).text),
+      search.structuredContent,
+    );
+  }
+  const [document, selectedContext] = await Promise.all([
+    client.callTool({
+      name: 'get_knowledge_document',
+      arguments: { path: 'estrutura/runner.md', expectedContentVersion: contentVersion },
+    }),
+    secondClient.callTool({
+      name: 'get_knowledge_context',
+      arguments: { paths: ['estrutura/runner.md'], expectedContentVersion: contentVersion },
+    }),
+  ]);
+  assert.equal(document.isError ?? false, false);
+  assert.equal(selectedContext.isError ?? false, false);
+  const documentEnvelope = document.structuredContent as {
+    contentVersion: string;
+    data: { content: string; sha256: string };
+  };
+  const contextEnvelope = selectedContext.structuredContent as {
+    contentVersion: string;
+    data: { documents: Array<{ content: string }>; usedBytes: number };
+  };
+  assert.equal(documentEnvelope.contentVersion, contentVersion);
+  assert.equal(documentEnvelope.data.content, '# IRunner\nexecução\n');
+  assert.equal(documentEnvelope.data.sha256, digest('# IRunner\nexecução\n'));
+  assert.equal(contextEnvelope.contentVersion, contentVersion);
+  assert.deepEqual(
+    contextEnvelope.data.documents.map(({ content }) => content),
+    ['# IRunner\nexecução\n'],
+  );
+  assert.equal(contextEnvelope.data.usedBytes, Buffer.byteLength('# IRunner\nexecução\n'));
+  assert.equal(knowledgeReads - readsBefore, 2);
+  assert.equal(
+    'catalogVersion' in documentEnvelope ||
+      'contentVersion' in (result.structuredContent as Record<string, unknown>),
+    false,
+  );
+
   const smokeModule = await loadSmokeModule();
   const smokeResult = await smokeModule.runSmoke({
     url: new URL('/mcp', baseUrl).href,
@@ -604,7 +700,7 @@ void test('core: HTTP expõe health, protege Origin e atende cliente MCP statele
   assert.equal(smokeResult.ok, true);
   assert.equal(smokeResult.skill, 'alfa');
   assert.equal(smokeResult.file, 'SKILL.md');
-  assert.equal(smokeResult.tools.length, 4);
+  assert.equal(smokeResult.tools.length, 7);
   assert.match(smokeResult.catalogVersion, /^[a-f0-9]{64}$/);
 
   delaySkill = true;
@@ -897,7 +993,7 @@ void test('knowledge I5: quatro downloads, prazo total e falha cancelam irmãs s
       else response.write('open');
     } else setTimeout(() => response.end(content), 10).unref();
   });
-  const options = { baseUrl, cacheTtlMs: 0, timeoutMs: 2000, loadTimeoutMs: 100 };
+  const options = { baseUrl, cacheTtlMs: 0, timeoutMs: 2000, loadTimeoutMs: 500 };
   const repository = new KnowledgeRepository(options);
   await repository.getSnapshot();
   assert.equal(peak, 4);

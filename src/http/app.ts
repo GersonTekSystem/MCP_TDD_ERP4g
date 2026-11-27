@@ -5,6 +5,8 @@ import { createMcpExpressApp } from '@modelcontextprotocol/express';
 import { NodeStreamableHTTPServerTransport } from '@modelcontextprotocol/node';
 
 import type { Config } from '../config.js';
+import { KnowledgeRepository } from '../knowledge/repository.js';
+import { KnowledgeService } from '../knowledge/service.js';
 import { createMcpServer, type ToolLogger } from '../mcp/server.js';
 import type { SkillsService } from '../skills/service.js';
 import { SERVICE_VERSION } from '../version.js';
@@ -19,6 +21,13 @@ export function createHttpApplication(
   config: Config,
   service: SkillsService,
   logger?: ToolLogger,
+  knowledge = new KnowledgeService(
+    new KnowledgeRepository({
+      baseUrl: config.catalogBaseUrl,
+      cacheTtlMs: config.catalogCacheTtlMs,
+      timeoutMs: config.upstreamTimeoutMs,
+    }),
+  ),
 ): HttpApplication {
   const app = createMcpExpressApp({
     host: config.host,
@@ -41,7 +50,7 @@ export function createHttpApplication(
   });
 
   app.post('/mcp', async (request, response) => {
-    const mcp = createMcpServer(service, logger);
+    const mcp = createMcpServer(service, knowledge, logger);
     const transport = new NodeStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,

@@ -295,9 +295,10 @@ void test('knowledge U1: busca lexical tem scores literais, filtros, paginação
 async function withClient<T>(
   callback: (client: Client) => Promise<T>,
   logger: ToolLogger = () => undefined,
+  knowledge: KnowledgeService = knowledgeServiceFixture().service,
 ): Promise<T> {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
-  const server = createMcpServer(service, logger);
+  const server = createMcpServer(service, knowledge, logger);
   const client = new Client({ name: 'mcp-tools-test', version: '1.0.0' });
   await server.connect(serverTransport);
   await client.connect(clientTransport);
@@ -543,10 +544,13 @@ void test('tool list_skills: filtra, ordena e pagina', async () => {
   await withClient(async (client) => {
     const listed = await client.listTools();
     assert.deepEqual(listed.tools.map((tool) => tool.name).sort(), [
+      'get_knowledge_context',
+      'get_knowledge_document',
       'get_project_context',
       'get_skill',
       'get_skill_file',
       'list_skills',
+      'search_knowledge',
     ]);
     assert.ok(listed.tools.every((tool) => tool.inputSchema.type === 'object'));
     assert.ok(listed.tools.every((tool) => tool.outputSchema?.type !== undefined));
@@ -599,6 +603,323 @@ void test('tool list_skills: filtra, ordena e pagina', async () => {
     }
     assert.equal(snapshotReads, beforeInvalid);
   });
+});
+
+function assertKnowledgeEnvelope(
+  envelope: Record<string, unknown>,
+  version: string,
+  sourceUrl: string,
+) {
+  assert.equal(envelope.ok, true);
+  assert.equal(envelope.sourceUrl, sourceUrl);
+  assert.equal(envelope.contentVersion, version);
+  assert.equal(envelope.knowledgeFetchedAt, '2026-11-26T12:00:00.000Z');
+  assert.equal(envelope.integrity, 'corpus-sha256');
+  assert.equal('catalogVersion' in envelope || 'catalogFetchedAt' in envelope, false);
+  assert.deepEqual(Object.keys(envelope).sort(), [
+    'contentVersion',
+    'data',
+    'integrity',
+    'knowledgeFetchedAt',
+    'ok',
+    'sourceUrl',
+  ]);
+}
+
+void test('tool search_knowledge: SDK expõe busca, versão e erro sem conteúdo parcial', async () => {
+  const fixture = knowledgeServiceFixture();
+  await withClient(
+    async (client) => {
+      const found = await callTool(client, 'search_knowledge', { query: 'EXECUÇÃO', limit: 1 });
+      assertKnowledgeEnvelope(
+        found,
+        fixture.snapshot.contentVersion,
+        'https://docs.example/knowledge/index.json',
+      );
+      assert.deepEqual(found.data, {
+        results: [
+          {
+            path: 'estrutura/runner.md',
+            title: 'IRunner arquitetura',
+            description: 'Fluxo de execução',
+            group: 'estrutura',
+            state: 'em-uso',
+            headings: ['Lote', 'Capturas'],
+            sourceUrl: 'https://docs.example/knowledge/markdown/estrutura/runner.md',
+            score: 3,
+            excerpt: 'O lote usa capturas e execução.',
+          },
+        ],
+        total: 2,
+        limit: 1,
+        offset: 0,
+        nextOffset: 1,
+      });
+      const page = await callTool(client, 'search_knowledge', {
+        query: 'capturas execução',
+        offset: 1,
+        group: 'units',
+        expectedContentVersion: fixture.snapshot.contentVersion,
+      });
+      assert.deepEqual(page.data, {
+        results: [],
+        total: 1,
+        limit: 10,
+        offset: 1,
+        nextOffset: null,
+      });
+      const failure = await callTool(
+        client,
+        'search_knowledge',
+        { query: 'secret', expectedContentVersion: sha256('old') },
+        true,
+      );
+      assert.deepEqual(failure, {
+        ok: false,
+        error: {
+          code: 'KNOWLEDGE_VERSION_MISMATCH',
+          message: 'A versão do conhecimento mudou',
+          retryable: true,
+        },
+      });
+    },
+    () => undefined,
+    fixture.service,
+  );
+});
+
+void test('tool get_knowledge_document: SDK mantém página Unicode e erros hidden/ausente', async () => {
+  const content = 'a'.repeat(1023) + '😀fim';
+  const fixture = knowledgeServiceFixture([
+    documentFixture('a.md', content),
+    documentFixture('hidden.md', 'secret', { hidden: true }),
+  ]);
+  await withClient(
+    async (client) => {
+      const first = await callTool(client, 'get_knowledge_document', {
+        path: 'a.md',
+        maxBytes: 1024,
+      });
+      assertKnowledgeEnvelope(
+        first,
+        fixture.snapshot.contentVersion,
+        'https://docs.example/knowledge/markdown/a.md',
+      );
+      assert.deepEqual(first.data, {
+        path: 'a.md',
+        title: 'a.md',
+        sourceUrl: 'https://docs.example/knowledge/markdown/a.md',
+        content: 'a'.repeat(1023),
+        sha256: sha256(content),
+        totalBytes: 1030,
+        returnedBytes: 1023,
+        offset: 0,
+        nextOffset: 1023,
+        truncated: true,
+      });
+      const next = await callTool(client, 'get_knowledge_document', {
+        path: 'a.md',
+        offset: 1023,
+        expectedContentVersion: fixture.snapshot.contentVersion,
+      });
+      assert.deepEqual(next.data, {
+        path: 'a.md',
+        title: 'a.md',
+        sourceUrl: 'https://docs.example/knowledge/markdown/a.md',
+        content: '😀fim',
+        sha256: sha256(content),
+        totalBytes: 1030,
+        returnedBytes: 7,
+        offset: 1023,
+        nextOffset: null,
+        truncated: false,
+      });
+      for (const path of ['missing.md', 'hidden.md']) {
+        const failure = await callTool(client, 'get_knowledge_document', { path }, true);
+        assert.deepEqual(failure, {
+          ok: false,
+          error: {
+            code: 'DOCUMENT_NOT_FOUND',
+            message: 'Documento não encontrado',
+            retryable: false,
+          },
+        });
+      }
+    },
+    () => undefined,
+    fixture.service,
+  );
+});
+
+void test('tool get_knowledge_context: SDK prova orçamento/dedup/atomicidade com envelope igual', async () => {
+  const content = 'a'.repeat(1023) + '😀fim';
+  const fixture = knowledgeServiceFixture([
+    documentFixture('a.md', content),
+    documentFixture('b.md', 'é'),
+  ]);
+  await withClient(
+    async (client) => {
+      const found = await callTool(client, 'get_knowledge_context', {
+        paths: ['a.md', 'a.md', 'b.md'],
+        maxBytes: 1024,
+      });
+      assertKnowledgeEnvelope(
+        found,
+        fixture.snapshot.contentVersion,
+        'https://docs.example/knowledge/index.json',
+      );
+      assert.deepEqual(found.data, {
+        documents: [
+          {
+            path: 'a.md',
+            title: 'a.md',
+            sourceUrl: 'https://docs.example/knowledge/markdown/a.md',
+            content: 'a'.repeat(1023),
+            sha256: sha256(content),
+            totalBytes: 1030,
+            returnedBytes: 1023,
+            nextOffset: 1023,
+            truncated: true,
+          },
+        ],
+        omittedPaths: ['b.md'],
+        maxBytes: 1024,
+        usedBytes: 1023,
+        truncated: true,
+      });
+      const failure = await callTool(
+        client,
+        'get_knowledge_context',
+        { paths: ['a.md', 'missing.md'] },
+        true,
+      );
+      assert.deepEqual(failure, {
+        ok: false,
+        error: {
+          code: 'DOCUMENT_NOT_FOUND',
+          message: 'Documento não encontrado',
+          retryable: false,
+        },
+      });
+    },
+    () => undefined,
+    fixture.service,
+  );
+});
+
+void test('knowledge U4: schemas exatos, SDK recusa inputs antes do repositório e logs omitem dados', async () => {
+  const fixture = knowledgeServiceFixture();
+  const logs: ToolLog[] = [];
+  await withClient(
+    async (client) => {
+      const listed = (await client.listTools()).tools;
+      assert.equal(fixture.reads(), 0);
+      const expected = [
+        [
+          'search_knowledge',
+          ['expectedContentVersion', 'group', 'limit', 'offset', 'query', 'state'],
+          ['query'],
+        ],
+        [
+          'get_knowledge_document',
+          ['expectedContentVersion', 'maxBytes', 'offset', 'path'],
+          ['path'],
+        ],
+        ['get_knowledge_context', ['expectedContentVersion', 'maxBytes', 'paths'], ['paths']],
+      ] as const;
+      for (const [name, keys, required] of expected) {
+        const tool = listed.find((item) => item.name === name)!;
+        assert.deepEqual(Object.keys(tool.inputSchema.properties ?? {}).sort(), keys);
+        assert.deepEqual(tool.inputSchema.required, required);
+        assert.equal(tool.inputSchema.additionalProperties, false);
+        assert.deepEqual(tool.annotations, {
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: true,
+        });
+        assert.ok(tool.outputSchema);
+      }
+      const invalid: Array<[string, Record<string, unknown>]> = [
+        ['search_knowledge', {}],
+        ['search_knowledge', { query: '😀' }],
+        ['search_knowledge', { query: 'x', limit: '1' }],
+        ['search_knowledge', { query: 'x', unknown: true }],
+        ['search_knowledge', { query: 'x', limit: 51 }],
+        ['search_knowledge', { query: 'x', state: null }],
+        ['search_knowledge', { query: 'x', offset: Number.MAX_SAFE_INTEGER + 1 }],
+        ['get_knowledge_document', { path: '../a.md' }],
+        ['get_knowledge_document', { path: 'a.md', maxBytes: 1023 }],
+        ['get_knowledge_document', { path: 'a.md', offset: -1 }],
+        ['get_knowledge_document', { path: 'a.md', expectedContentVersion: null }],
+        ['get_knowledge_document', { path: 'a.md', extra: true }],
+        ['get_knowledge_context', { paths: [] }],
+        ['get_knowledge_context', { paths: Array(11).fill('a.md') }],
+        ['get_knowledge_context', { paths: ['%61.md'] }],
+        ['get_knowledge_context', { paths: ['a.md'], maxBytes: 65537 }],
+        ['get_knowledge_context', { paths: ['a.md'], extra: true }],
+      ];
+      for (const [name, args] of invalid)
+        assert.equal((await client.callTool({ name, arguments: args })).isError, true);
+      assert.equal(fixture.reads(), 0);
+      await callTool(client, 'search_knowledge', { query: 'resultados' });
+      await callTool(client, 'get_knowledge_document', { path: 'estrutura/runner.md' });
+      await callTool(client, 'get_knowledge_context', { paths: ['missing.md'] }, true);
+    },
+    (entry) => logs.push(entry),
+    fixture.service,
+  );
+  assert.deepEqual(
+    logs.map(({ tool, outcome }) => ({ tool, outcome })),
+    [
+      { tool: 'search_knowledge', outcome: 'ok' },
+      { tool: 'get_knowledge_document', outcome: 'ok' },
+      { tool: 'get_knowledge_context', outcome: 'DOCUMENT_NOT_FOUND' },
+    ],
+  );
+  assert.ok(
+    logs.every(
+      ({ durationMs, timestamp }) => durationMs >= 0 && !Number.isNaN(Date.parse(timestamp)),
+    ),
+  );
+  assert.deepEqual(Object.keys(logs[0]!).sort(), [
+    'durationMs',
+    'level',
+    'outcome',
+    'timestamp',
+    'tool',
+  ]);
+  assert.doesNotMatch(
+    JSON.stringify(logs),
+    /resultados|estrutura\/runner|missing\.md|IRunner|execução/,
+  );
+});
+
+void test('knowledge U4: outputs incompletos são recusados pelo protocolo', async () => {
+  const fixture = knowledgeServiceFixture();
+  class InvalidOutputService extends KnowledgeService {
+    override async searchKnowledge() {
+      const result = await fixture.service.searchKnowledge({ query: 'execução' });
+      // Deliberate contract violation at the service boundary, to prove SDK output enforcement.
+      return { ...result, integrity: 'wrong' } as unknown as typeof result;
+    }
+  }
+  const invalid = new InvalidOutputService({
+    indexUrl: new URL('https://docs.example/knowledge/index.json'),
+    getSnapshot: () => Promise.resolve(fixture.snapshot),
+  });
+  await withClient(
+    async (client) => {
+      const response = await client.callTool({
+        name: 'search_knowledge',
+        arguments: { query: 'execução' },
+      });
+      assert.equal(response.isError, true);
+      assert.equal(response.structuredContent, undefined);
+    },
+    () => undefined,
+    invalid,
+  );
 });
 
 void test('tool get_skill: entrega instrução integral e manifesto de apoio', async () => {

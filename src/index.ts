@@ -1,6 +1,8 @@
 import { CatalogRepository } from './catalog/repository.js';
 import { loadConfig } from './config.js';
 import { createHttpApplication } from './http/app.js';
+import { KnowledgeRepository } from './knowledge/repository.js';
+import { KnowledgeService } from './knowledge/service.js';
 import { SkillsService } from './skills/service.js';
 import { SERVICE_NAME, SERVICE_VERSION } from './version.js';
 
@@ -11,7 +13,14 @@ const repository = new CatalogRepository({
   timeoutMs: config.upstreamTimeoutMs,
 });
 const service = new SkillsService(repository);
-const application = createHttpApplication(config, service);
+const knowledge = new KnowledgeService(
+  new KnowledgeRepository({
+    baseUrl: config.catalogBaseUrl,
+    cacheTtlMs: config.catalogCacheTtlMs,
+    timeoutMs: config.upstreamTimeoutMs,
+  }),
+);
+const application = createHttpApplication(config, service, undefined, knowledge);
 const address = await application.start();
 
 console.log(

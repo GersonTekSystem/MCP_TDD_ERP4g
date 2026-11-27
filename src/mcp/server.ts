@@ -3,6 +3,13 @@ import * as z from 'zod/v4';
 
 import { catalogFilePathSchema } from '../catalog/schema.js';
 import { ServiceError } from '../errors.js';
+import {
+  contentVersionSchema,
+  getKnowledgeContextInputSchema,
+  getKnowledgeDocumentInputSchema,
+  searchKnowledgeInputSchema,
+} from '../knowledge/schema.js';
+import type { KnowledgeService } from '../knowledge/service.js';
 import type { SkillsService } from '../skills/service.js';
 import { SERVICE_NAME, SERVICE_VERSION } from '../version.js';
 
@@ -36,6 +43,72 @@ const fileMetadataSchema = z.object({
   sha256: z.string(),
   size: z.number().int(),
 });
+
+const knowledgeProvenanceSchema = {
+  ok: z.literal(true),
+  sourceUrl: z.url(),
+  contentVersion: contentVersionSchema,
+  knowledgeFetchedAt: z.iso.datetime(),
+  integrity: z.literal('corpus-sha256'),
+};
+const documentPageSchema = {
+  path: z.string(),
+  title: z.string(),
+  sourceUrl: z.url(),
+  content: z.string(),
+  sha256: contentVersionSchema,
+  totalBytes: z.int().min(0),
+  returnedBytes: z.int().min(0),
+  nextOffset: z.int().min(0).nullable(),
+  truncated: z.boolean(),
+};
+const knowledgeOutputs = {
+  search: z.union([
+    z.strictObject({
+      ...knowledgeProvenanceSchema,
+      data: z.strictObject({
+        results: z.array(
+          z.strictObject({
+            path: z.string(),
+            title: z.string(),
+            description: z.string(),
+            group: z.string(),
+            state: z.string(),
+            headings: z.array(z.string()),
+            sourceUrl: z.url(),
+            score: z.int().min(1),
+            excerpt: z.string(),
+          }),
+        ),
+        total: z.int().min(0),
+        limit: z.int().min(1).max(50),
+        offset: z.int().min(0),
+        nextOffset: z.int().min(0).nullable(),
+      }),
+    }),
+    failureSchema,
+  ]),
+  document: z.union([
+    z.strictObject({
+      ...knowledgeProvenanceSchema,
+      data: z.strictObject({ ...documentPageSchema, offset: z.int().min(0) }),
+    }),
+    failureSchema,
+  ]),
+  context: z.union([
+    z.strictObject({
+      ...knowledgeProvenanceSchema,
+      data: z.strictObject({
+        documents: z.array(z.strictObject(documentPageSchema)),
+        omittedPaths: z.array(z.string()),
+        maxBytes: z.int().min(1024).max(65_536),
+        usedBytes: z.int().min(0),
+        truncated: z.boolean(),
+      }),
+    }),
+    failureSchema,
+  ]),
+};
 
 const outputs = {
   list: z.union([
@@ -161,6 +234,7 @@ function handler(tool: string, logger: ToolLogger, operation: () => Promise<obje
 
 export function createMcpServer(
   service: SkillsService,
+  knowledge: KnowledgeService,
   logger: ToolLogger = (entry) => console.log(JSON.stringify(entry)),
 ): McpServer {
   const server = new McpServer({ name: SERVICE_NAME, version: SERVICE_VERSION });
@@ -218,6 +292,40 @@ export function createMcpServer(
       outputSchema: outputs.context,
     },
     handler('get_project_context', logger, () => service.getProjectContext()),
+  );
+
+  server.registerTool(
+    'search_knowledge',
+    {
+      description:
+        'Pesquisa arquitetura, units, guias e casos TDD ERP no corpus validado. Retorna sourceUrl/contentVersion para citar a origem e encadear leituras.',
+      annotations,
+      inputSchema: searchKnowledgeInputSchema,
+      outputSchema: knowledgeOutputs.search,
+    },
+    (input) => handler('search_knowledge', logger, () => knowledge.searchKnowledge(input))(),
+  );
+  server.registerTool(
+    'get_knowledge_document',
+    {
+      description:
+        'Lê um Markdown TDD ERP por path do índice, com offset em pontos de código e limite UTF-8. Use nextOffset e expectedContentVersion para continuar.',
+      annotations,
+      inputSchema: getKnowledgeDocumentInputSchema,
+      outputSchema: knowledgeOutputs.document,
+    },
+    (input) => handler('get_knowledge_document', logger, () => knowledge.getDocument(input))(),
+  );
+  server.registerTool(
+    'get_knowledge_context',
+    {
+      description:
+        'Reúne documentos TDD ERP na ordem solicitada dentro de maxBytes UTF-8. Informa prefixos, omittedPaths e versão para continuar leituras.',
+      annotations,
+      inputSchema: getKnowledgeContextInputSchema,
+      outputSchema: knowledgeOutputs.context,
+    },
+    (input) => handler('get_knowledge_context', logger, () => knowledge.getContext(input))(),
   );
 
   return server;

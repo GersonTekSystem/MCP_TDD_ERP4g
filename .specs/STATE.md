@@ -23,23 +23,23 @@
 - **Status**: active
 
 ### AD-003
-- **Decision**: Consumir knowledge publicado no portal em reposit?rio independente de skills, verificando o corpus normalizado contra contentVersion; expor sete tools, sete prompts e adaptadores de comandos gerados. Constitui??o 1.2.0.
+- **Decision**: Consumir knowledge publicado no portal em repositório independente de skills, verificando o corpus normalizado contra contentVersion; expor sete tools, sete prompts e adaptadores de comandos gerados. Constituição 1.2.0.
 - **Reason**: Consultar arquitetura e contratos pelo MCP com versão coerente, sem transferir autoria do portal nem depender de HTTP externo no harness.
-- **Trade-off**: A primeira consulta carrega o corpus limitado; renova??o depende da origem e não usa stale fallback. catalogVersion e contentVersion não se comparam.
-- **Scope**: Feature knowledge-tools e wrappers próprios deste MCP, sem instala??o autom?tica, altera??o do portal, pipeline ou deploy. AD-002 permanece ativa.
+- **Trade-off**: A primeira consulta carrega o corpus limitado; renovação depende da origem e não usa stale fallback. catalogVersion e contentVersion não se comparam.
+- **Scope**: Feature knowledge-tools e wrappers próprios deste MCP, sem instalação automática, alteração do portal, pipeline ou deploy. AD-002 permanece ativa.
 - **Date**: 2026-11-26
 - **Status**: active
 
 ## Handoff
 
 - **Feature**: .specs/features/knowledge-tools
-- **Phase / Task**: Implementing; phase 1 T1..T4 committed locally.
-- **Completed**: Constitution 1.2.0/AD-003; contracts; cancelable transport; verified immutable corpus cache. Baseline 21, current 27 tests green. AD-002/Jenkins/ALLOWED_HOSTS preserved.
-- **In-progress**: Phase 2 T5..T8 next. No independent verification yet.
-- **Next step**: T5 lexical search, then bounded reading/context and MCP wiring. T9..T12 belong to next batch.
-- **Blockers**: None in core; future client UAT pending.
-- **Uncommitted files**: Task T4 changes included in its atomic commit.
-- **Branch**: main; no push/deploy.
+- **Phase / Task**: Implementing; batch 1 T1..T8 implemented and locally committed. Independent verification pending after T12.
+- **Completed**: Constitution 1.2.0/AD-003; schemas; cancelable transport; immutable bounded corpus cache; lexical search; Unicode pages/context; exactly seven MCP tools. Build gate green: lint/format/typecheck/35 tests/build. Two test files only. AD-002/Jenkins/ALLOWED_HOSTS preserved.
+- **In-progress**: None; batch 2 T9..T12 next. No validation.md created for this feature.
+- **Next step**: T9 canonical command catalog and prompts; T10 smoke all seven calls/prompts; T11 adapters; T12 docs/Docker/harness UAT. Then independent verifier.
+- **Blockers**: None in core. Future UAT depends on installed/authenticated harnesses; no runtime claims for absent clients.
+- **Uncommitted files**: T8 status/code included in its atomic commit; expected clean after commit.
+- **Branch**: main, same checkout; no push/deploy/worktree.
 
 ## Histórico de handoff de deploy
 

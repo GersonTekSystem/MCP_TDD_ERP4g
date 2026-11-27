@@ -1,16 +1,16 @@
-# Execu??o knowledge-tools
+# Execução knowledge-tools
 
-Implementing. Commits locais; sem push, deploy ou altera??o do portal. Valida??o independente reservada ao verificador ap?s T12.
+Implementing. Commits locais; sem push, deploy ou alteração do portal. Validação independente reservada ao verificador após T12.
 
-## Reconcilia??o e baseline
+## Reconciliação e baseline
 
-Planejamento e3fb671; merge local d2e0fca de origin/master 9614c34. STATE conciliou AD-002 e preservou handoff hist?rico. Constitui??o 1.1.0, Jenkinsfile e ALLOWED_HOSTS preservados. Baseline real: npm test, 4 unit?rios + 17 integra??o = 21, todos pass, zero skip.
+Planejamento e3fb671; merge local d2e0fca de origin/master 9614c34. STATE conciliou AD-002 e preservou handoff histórico. Constituição 1.1.0, Jenkinsfile e ALLOWED_HOSTS preservados. Baseline real: npm test, 4 unitários + 17 integração = 21, todos pass, zero skip.
 
 ## T1
 
 Assumptions: adotar defaults aprovados; pr?ximo ID AD-003 e versão 1.2.0 livres. Files: CONSTITUTION.md, STATE e status/rastreabilidade SDD. Success: revis?o dos seis pontos da emenda e validadores documentais.
 
-Emenda explicita miss?o, escopo hist?rico, sete tools/prompts, wrappers gerados, vers?es distintas e integridade agregada. AD-002 e princ?pio 7 preservados. Nenhuma altera??o funcional. Gate: validate_spec/validate_tasks, zero erros (aviso esperado T1 sem testes); git diff --check verde. Contagem baseline 21.
+Emenda explicita missão, escopo histórico, sete tools/prompts, wrappers gerados, versões distintas e integridade agregada. AD-002 e princípio 7 preservados. Nenhuma alteração funcional. Gate: validate_spec/validate_tasks, zero erros (aviso esperado T1 sem testes); git diff --check verde. Contagem baseline 21.
 
 Adequacy A/C: T1 não cria comportamento execut?vel e a matriz exige none; seis pontos do design conferidos em CONSTITUTION e AD-003. B: sem testes rasos; D: AGENTS/CONSTITUTION/tasks seguidos. Status: Implemented, não Verified.
 
@@ -109,3 +109,34 @@ Quick gate green: 7 unit tests plus typecheck; 23 integrations retained, 30 trac
 | KNW-11 version and one snapshot/request | tests/mcp-tools.test.ts:532 `assert.rejects(...KNOWLEDGE_VERSION_MISMATCH && retryable)`; :539 `assert.equal(fixture.reads(), 5)` | Version checked first, exactly one snapshot each | Yes |
 
 Reverse map: all U3 assertions map to rows above; A/B/C/D pass, every named payload field compared and no speculative assertions. Native two-file test layout preserved. Status: Implemented, not Verified.
+
+## T8
+
+Assumptions: SDK 2.4.0 is kept; official Context7 tools docs consulted for registerTool, strict input handling, structured output and validation. Existing HTTP/node adapters 2.0.2/2.1.2 reused without new API changes. Files: mcp/server.ts, index.ts, http/app.ts, smoke.mjs, both test files, STATE and feature records. Success: exact seven tools, per-operation SDK values/error envelopes, invalid inputs before repository, shared HTTP cache, skill/health isolation.
+
+Build gate green: npm run lint; npm run format:check; npm run typecheck; npm test; npm run build. Final 12 unit + 23 integration = 35 passed; zero failures/skips. Smoke fixture executes existing skill calls and accepts only the exact seven-tool set; full seven calls/prompts remain T10.
+
+Observed fixture flake: T4 success load hit its artificial 100ms deadline under host load. Only private injected test deadline increased to 500ms; production remains 30000ms. Existing timeout<1000ms, four starts/four closes/active=0 and successful retry assertions retained, and integration + full Build rerun green. No weakened/deleted/skipped assertion. A TypeScript `in` operand annotation fixed compilation; no semantic assertion change. Also repaired encoding damage from an earlier shell-to-Python documentation write in AD-003/this log. No functional scope change.
+
+| Criterion / AC | Evidence and assertion | Expected | Covered |
+| --- | --- | --- | --- |
+| KNW-01 exact seven and existing outputs | tests/mcp-tools.test.ts:549 `assert.deepEqual(listed.tools.map(...).sort(), [...seven names...])`; tests/core.integration.test.ts:598 `assert.equal(tools.tools.length, 7)` and exact names :599 | Exact set, no extras/missing; old four cases retained | Yes |
+| KNW-12 envelope equality and family separation | tests/mcp-tools.test.ts:613-619 common exact field/value assertions; :420 `assert.deepEqual(response.structuredContent, envelope)`; integration :690 no cross-family keys | Exact knowledge source/version/date/integrity, equal JSON text | Yes |
+| T8/U1 SDK search | tests/mcp-tools.test.ts:639 `assert.deepEqual(found.data, {...score:3...nextOffset:1})`; :664 page total1/empty; :677 exact version error | Fixed values through actual InMemoryTransport | Yes |
+| T8/U2 SDK reading | tests/mcp-tools.test.ts:708/:725 exact deep page fields; :739 exact missing/hidden error | 1023-byte prefix, emoji continuation, same hidden/absent error | Yes |
+| T8/U3 SDK context | tests/mcp-tools.test.ts:771 exact context; :796 exact missing error | Stable dedup, B omitted/used1023, no partial failure data | Yes |
+| KNW-22 inputs/schema/annotations | tests/mcp-tools.test.ts:832 `assert.deepEqual(Object.keys(tool.inputSchema.properties...).sort(), keys)`; :833 required; :834 strict; :835 annotations; :863 invalid isError; :864 `assert.equal(fixture.reads(), 0)` | Three exact input schemas, all invalid calls rejected before repository | Yes |
+| Output enforcement | tests/mcp-tools.test.ts:917 `assert.equal(response.isError, true)`; :918 `assert.equal(response.structuredContent, undefined)` | Broken service success never escapes as valid output | Yes |
+| KNW-28 logging | tests/mcp-tools.test.ts:872 exact tool/outcomes; :884 durations/date valid; :885 exact log keys; :892 `assert.doesNotMatch(JSON.stringify(logs), /.../)` | Names/duration/outcomes, no query/path/body/args | Yes |
+| KNW-29 isolation/health; process cache | tests/core.integration.test.ts:587/:608 zero knowledge reads before call; :613/:614 exact invalid-index error, followed by old skill calls; :639/:688 `assert.equal(knowledgeReads - readsBefore, 2)`; :648/:649 version/integrity; :679-687 content/hash/context bytes | Two stateless clients share one index+document and all tools retain independent version family | Yes |
+| T8 smoke exact set/regression | tests/core.integration.test.ts:476/:478 `assert.throws(.../exatamente as sete Tools/)` includes full set+extra; existing HTTP smoke success fields :700+ | Missing and extra sets rejected; current smoke continues functioning | Yes |
+
+Reverse map: new SDK tests map to T8/U1-U4; HTTP additions to I6/KNW-01/12/29; output rejection to U4; fixture deadline change to KNW-35 determinism. Existing skill/host/smoke assertions preserved, only explicit cardinality 4->7 updated under KNW-01. A/B/C/D pass: actual client/server transports, exact payload values, output failure, no shallow count-only proof for data. Exactly two test files. No SPEC_DEVIATION in behavior. Status: T1..T8 Implemented; feature Implementing, not Verified.
+
+## Handoff to batch 2
+
+Public signatures: `createMcpServer(service: SkillsService, knowledge: KnowledgeService, logger?: ToolLogger): McpServer`; `createHttpApplication(config: Config, service: SkillsService, logger?: ToolLogger, knowledge?: KnowledgeService): HttpApplication`. Its default knowledge service is created once per application outside request handlers. index.ts explicitly creates one shared instance.
+
+KnowledgeService consumes `KnowledgeReader { indexUrl: URL; getSnapshot(): Promise<KnowledgeSnapshot> }`. Methods: `searchKnowledge(SearchKnowledgeInput)`, `getDocument(GetKnowledgeDocumentInput)`, `getContext(GetKnowledgeContextInput)`. All inputs are validated using exported strict schemas in knowledge/schema.ts before snapshot access. All return KnowledgeSuccess<T>. Output schemas currently live in mcp/server.ts; T9 may extract descriptors/shared schemas as planned. No command catalog/prompts yet. No push/deploy, Docker/UAT, commands:export/check or independent validation performed by batch 1.
+
+Evidence line numbers above refer to the task's assertion locations when recorded; earlier task records can be located at their atomic commits if later additions shifted lines. Subsequent verifier must rederive current coverage independently.

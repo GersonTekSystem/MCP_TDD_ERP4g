@@ -5,14 +5,22 @@ import { pathToFileURL, URL } from 'node:url';
 
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 
-const expectedTools = ['get_project_context', 'get_skill', 'get_skill_file', 'list_skills'];
+const expectedTools = [
+  'get_knowledge_context',
+  'get_knowledge_document',
+  'get_project_context',
+  'get_skill',
+  'get_skill_file',
+  'list_skills',
+  'search_knowledge',
+];
 
 export function validateToolSet(tools) {
   assert.ok(Array.isArray(tools), 'tools/list não retornou uma lista');
   assert.deepEqual(
     tools.map((tool) => tool?.name).sort(),
     expectedTools,
-    'tools/list deve expor exatamente as quatro Tools do MVP',
+    'tools/list deve expor exatamente as sete Tools',
   );
 }
 
