@@ -1,17 +1,13 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
 
-import { catalogFilePathSchema } from '../catalog/schema.js';
 import { ServiceError } from '../errors.js';
-import {
-  contentVersionSchema,
-  getKnowledgeContextInputSchema,
-  getKnowledgeDocumentInputSchema,
-  searchKnowledgeInputSchema,
-} from '../knowledge/schema.js';
+import { contentVersionSchema } from '../knowledge/schema.js';
 import type { KnowledgeService } from '../knowledge/service.js';
 import type { SkillsService } from '../skills/service.js';
 import { SERVICE_NAME, SERVICE_VERSION } from '../version.js';
+import { commandCatalog, toolInputs } from './command-catalog.js';
+import { registerPrompts } from './prompts.js';
 
 const annotations = {
   readOnlyHint: true,
@@ -242,15 +238,9 @@ export function createMcpServer(
   server.registerTool(
     'list_skills',
     {
-      description: 'Lista as skills publicadas no catálogo TDD ERP.',
+      description: commandCatalog[0].description,
       annotations,
-      inputSchema: z
-        .object({
-          query: z.string().max(200).optional(),
-          limit: z.number().int().min(1).max(100).optional(),
-          offset: z.number().int().min(0).optional(),
-        })
-        .strict(),
+      inputSchema: toolInputs.list_skills,
       outputSchema: outputs.list,
     },
     (input) => handler('list_skills', logger, () => service.listSkills(input))(),
@@ -259,9 +249,9 @@ export function createMcpServer(
   server.registerTool(
     'get_skill',
     {
-      description: 'Obtém o SKILL.md e o manifesto de arquivos de uma skill.',
+      description: commandCatalog[1].description,
       annotations,
-      inputSchema: z.object({ name: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/) }).strict(),
+      inputSchema: toolInputs.get_skill,
       outputSchema: outputs.skill,
     },
     ({ name }) => handler('get_skill', logger, () => service.getSkill(name))(),
@@ -270,14 +260,9 @@ export function createMcpServer(
   server.registerTool(
     'get_skill_file',
     {
-      description: 'Obtém um arquivo de apoio declarado por uma skill.',
+      description: commandCatalog[2].description,
       annotations,
-      inputSchema: z
-        .object({
-          name: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-          path: catalogFilePathSchema,
-        })
-        .strict(),
+      inputSchema: toolInputs.get_skill_file,
       outputSchema: outputs.file,
     },
     ({ name, path }) => handler('get_skill_file', logger, () => service.getSkillFile(name, path))(),
@@ -286,9 +271,9 @@ export function createMcpServer(
   server.registerTool(
     'get_project_context',
     {
-      description: 'Obtém o AGENTS.md publicado para o projeto TDD ERP.',
+      description: commandCatalog[3].description,
       annotations,
-      inputSchema: z.object({}).strict(),
+      inputSchema: toolInputs.get_project_context,
       outputSchema: outputs.context,
     },
     handler('get_project_context', logger, () => service.getProjectContext()),
@@ -297,10 +282,9 @@ export function createMcpServer(
   server.registerTool(
     'search_knowledge',
     {
-      description:
-        'Pesquisa arquitetura, units, guias e casos TDD ERP no corpus validado. Retorna sourceUrl/contentVersion para citar a origem e encadear leituras.',
+      description: commandCatalog[4].description,
       annotations,
-      inputSchema: searchKnowledgeInputSchema,
+      inputSchema: toolInputs.search_knowledge,
       outputSchema: knowledgeOutputs.search,
     },
     (input) => handler('search_knowledge', logger, () => knowledge.searchKnowledge(input))(),
@@ -308,10 +292,9 @@ export function createMcpServer(
   server.registerTool(
     'get_knowledge_document',
     {
-      description:
-        'Lê um Markdown TDD ERP por path do índice, com offset em pontos de código e limite UTF-8. Use nextOffset e expectedContentVersion para continuar.',
+      description: commandCatalog[5].description,
       annotations,
-      inputSchema: getKnowledgeDocumentInputSchema,
+      inputSchema: toolInputs.get_knowledge_document,
       outputSchema: knowledgeOutputs.document,
     },
     (input) => handler('get_knowledge_document', logger, () => knowledge.getDocument(input))(),
@@ -319,14 +302,14 @@ export function createMcpServer(
   server.registerTool(
     'get_knowledge_context',
     {
-      description:
-        'Reúne documentos TDD ERP na ordem solicitada dentro de maxBytes UTF-8. Informa prefixos, omittedPaths e versão para continuar leituras.',
+      description: commandCatalog[6].description,
       annotations,
-      inputSchema: getKnowledgeContextInputSchema,
+      inputSchema: toolInputs.get_knowledge_context,
       outputSchema: knowledgeOutputs.context,
     },
     (input) => handler('get_knowledge_context', logger, () => knowledge.getContext(input))(),
   );
 
+  registerPrompts(server);
   return server;
 }

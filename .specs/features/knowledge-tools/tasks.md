@@ -278,9 +278,9 @@ São 12 tarefas em três fases coesas. Se o futuro pedido usar o prompt de imple
 
 **Done when**:
 
-- [ ] Sete prompts descobertos; argumentos tipados idênticos aos da tool; zero chamadas upstream; erro de parâmetros correto; nenhum nome de servidor de cliente fixado como tool ID.
-- [ ] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
-- [ ] Status/rastreabilidade atualizados antes do commit atômico.
+- [x] Sete prompts descobertos; argumentos tipados idênticos aos da tool; zero chamadas upstream; erro de parâmetros correto; nenhum nome de servidor de cliente fixado como tool ID.
+- [x] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
+- [x] Status/rastreabilidade atualizados antes do commit atômico.
 
 **Tests**: unit + integration — U5/I6 nos dois arquivos existentes.
 

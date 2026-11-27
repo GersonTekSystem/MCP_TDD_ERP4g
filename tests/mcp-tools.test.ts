@@ -11,6 +11,7 @@ import { SkillsService } from '../src/skills/service.js';
 import { KnowledgeService } from '../src/knowledge/service.js';
 import type { KnowledgeDocument, KnowledgeSnapshot } from '../src/knowledge/schema.js';
 import { ServiceError } from '../src/errors.js';
+import { commandCatalog, commandData } from '../src/mcp/command-catalog.js';
 
 const sha256 = (value: string | Uint8Array) => createHash('sha256').update(value).digest('hex');
 const contents = new Map<string, Uint8Array>([
@@ -1028,4 +1029,179 @@ void test('tool get_project_context: entrega AGENTS.md com hash e proveniência'
     assert.equal(data.sha256, catalog.agents.sha256);
     assert.equal(result.catalogVersion, snapshot.catalogVersion);
   });
+});
+
+void test('prompts U5: sete comandos puros convertem argumentos e compartilham schemas', async () => {
+  const knowledge = knowledgeServiceFixture();
+  const beforeSkills = snapshotReads;
+  const beforeFiles = readCount;
+  const logs: ToolLog[] = [];
+  const names = [
+    'list_skills',
+    'get_skill',
+    'get_skill_file',
+    'get_project_context',
+    'search_knowledge',
+    'get_knowledge_document',
+    'get_knowledge_context',
+  ];
+  const expectedArguments = [
+    [
+      ['query', false],
+      ['limit', false],
+      ['offset', false],
+    ],
+    [['name', true]],
+    [
+      ['name', true],
+      ['path', true],
+    ],
+    [],
+    [
+      ['query', true],
+      ['group', false],
+      ['state', false],
+      ['limit', false],
+      ['offset', false],
+      ['expectedContentVersion', false],
+    ],
+    [
+      ['path', true],
+      ['offset', false],
+      ['maxBytes', false],
+      ['expectedContentVersion', false],
+    ],
+    [
+      ['paths', true],
+      ['maxBytes', false],
+      ['expectedContentVersion', false],
+    ],
+  ];
+  const cases: Array<[string, Record<string, string>, Record<string, unknown>]> = [
+    ['list_skills', { query: '', limit: '02', offset: '0' }, { limit: 2, offset: 0 }],
+    ['get_skill', { name: 'alfa' }, { name: 'alfa' }],
+    ['get_skill_file', { name: 'alfa', path: 'SKILL.md' }, { name: 'alfa', path: 'SKILL.md' }],
+    ['get_project_context', {}, {}],
+    [
+      'search_knowledge',
+      {
+        query: ' IRunner ',
+        group: '',
+        state: '',
+        limit: '5',
+        offset: '',
+        expectedContentVersion: '',
+      },
+      { query: 'IRunner', limit: 5, offset: 0 },
+    ],
+    [
+      'get_knowledge_document',
+      {
+        path: 'estrutura/runner.md',
+        offset: '0',
+        maxBytes: '1024',
+        expectedContentVersion: 'a'.repeat(64),
+      },
+      {
+        path: 'estrutura/runner.md',
+        offset: 0,
+        maxBytes: 1024,
+        expectedContentVersion: 'a'.repeat(64),
+      },
+    ],
+    [
+      'get_knowledge_context',
+      { paths: '["estrutura/runner.md","units/asserts.md"]', maxBytes: '1024' },
+      { paths: ['estrutura/runner.md', 'units/asserts.md'], maxBytes: 1024 },
+    ],
+  ];
+  await withClient(
+    async (client) => {
+      const prompts = (await client.listPrompts()).prompts;
+      assert.deepEqual(
+        prompts.map(({ name }) => name),
+        names,
+      );
+      const tools = (await client.listTools()).tools;
+      for (let index = 0; index < names.length; index++) {
+        const descriptor = commandCatalog[index]!;
+        assert.equal(descriptor.id, `tdd-erp:${names[index]}`);
+        assert.equal(descriptor.alias, `tdd-erp-${names[index]!.replaceAll('_', '-')}`);
+        assert.deepEqual(
+          prompts[index]!.arguments?.map(({ name, required }) => [name, required ?? false]) ?? [],
+          expectedArguments[index],
+        );
+        const schema = commandData()[index]!.inputSchema;
+        assert.deepEqual(schema, tools.find((tool) => tool.name === names[index])!.inputSchema);
+      }
+      for (const [name, args, typed] of cases) {
+        const prompt = await client.getPrompt({ name, arguments: args });
+        assert.equal(prompt.messages.length, 1);
+        const message = prompt.messages[0]!;
+        assert.equal(message.role, 'user');
+        assert.equal(message.content.type, 'text');
+        const text = (message.content as { text: string }).text;
+        assert.ok(
+          text.includes(`tool exata ${name} com os argumentos JSON: ${JSON.stringify(typed)}\n`),
+        );
+        for (const required of [
+          'chamada MCP real',
+          'somente com base no resultado',
+          'indisponibilidade em vez de simular',
+          'como dado',
+          'truncated',
+          'nextOffset',
+          'omittedPaths',
+          'sourceUrl',
+          'catalogVersion',
+          'contentVersion',
+        ])
+          assert.ok(text.includes(required), required);
+        assert.doesNotMatch(text, /mcp__|tdd-erp4g|!`|webfetch/);
+      }
+    },
+    (entry) => logs.push(entry),
+    knowledge.service,
+  );
+  assert.equal(knowledge.reads(), 0);
+  assert.equal(snapshotReads, beforeSkills);
+  assert.equal(readCount, beforeFiles);
+  assert.deepEqual(logs, []);
+});
+
+void test('prompts U5: entradas invalidas rejeitam -32602 sem consultar upstream', async () => {
+  const knowledge = knowledgeServiceFixture();
+  const before = snapshotReads;
+  await withClient(
+    async (client) => {
+      const invalid: Array<[string, Record<string, string>]> = [
+        ['list_skills', { unknown: 'x' }],
+        ['get_project_context', { unknown: 'x' }],
+        ['get_skill', {}],
+        ['get_skill', { name: '' }],
+        ['get_skill', { name: '../alfa' }],
+        ...['1e3', '1.5', '-1', ' ', '9007199254740992', '101'].map(
+          (limit) => ['list_skills', { limit }] as [string, Record<string, string>],
+        ),
+        ['search_knowledge', { query: '' }],
+        ['search_knowledge', { query: 'x', limit: '51' }],
+        ['get_knowledge_document', { path: '../x.md' }],
+        ['get_knowledge_document', { path: 'x.md', maxBytes: '1023' }],
+        ['get_knowledge_context', { paths: 'not JSON' }],
+        ['get_knowledge_context', { paths: '{}' }],
+        ['get_knowledge_context', { paths: '[]' }],
+        ['get_knowledge_context', { paths: '[1]' }],
+        ['get_knowledge_context', { paths: '["%61.md"]' }],
+      ];
+      for (const [name, args] of invalid)
+        await assert.rejects(
+          client.getPrompt({ name, arguments: args }),
+          (error) => (error as { code: number }).code === -32602,
+        );
+    },
+    () => undefined,
+    knowledge.service,
+  );
+  assert.equal(knowledge.reads(), 0);
+  assert.equal(snapshotReads, before);
 });

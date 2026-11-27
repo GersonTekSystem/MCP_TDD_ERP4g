@@ -171,9 +171,9 @@ O MCP fornece skills e AGENTS.md, mas o harness depende de outra ferramenta HTTP
 | KNW-20 | Orçamento | T7 | Implemented |
 | KNW-21 | Atomicidade | T7 | Implemented |
 | KNW-22 | Input | T8 | Implemented |
-| KNW-23 | Prompts | T9 | In Tasks |
-| KNW-24 | Argumentos | T9 | In Tasks |
-| KNW-25 | Prompts puros | T9 | In Tasks |
+| KNW-23 | Prompts | T9 | Implemented |
+| KNW-24 | Argumentos | T9 | Implemented |
+| KNW-25 | Prompts puros | T9 | Implemented |
 | KNW-26 | OpenCode | T11, T12 | In Tasks |
 | KNW-27 | Codex | T11, T12 | In Tasks |
 | KNW-28 | Logs | T8 | Implemented |
@@ -184,7 +184,7 @@ O MCP fornece skills e AGENTS.md, mas o harness depende de outra ferramenta HTTP
 | KNW-33 | Harnesses | T12 | In Tasks |
 | KNW-34 | Governança | T1 | Implemented |
 | KNW-35 | Cancelamento | T3, T4 | Implemented |
-| KNW-36 | Catálogo de comandos | T9 | In Tasks |
+| KNW-36 | Catálogo de comandos | T9 | Implemented |
 | KNW-37 | Adaptadores | T11 | In Tasks |
 | KNW-38 | Drift | T11 | In Tasks |
 

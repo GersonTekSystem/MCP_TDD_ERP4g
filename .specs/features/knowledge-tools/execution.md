@@ -140,3 +140,20 @@ Public signatures: `createMcpServer(service: SkillsService, knowledge: Knowledge
 KnowledgeService consumes `KnowledgeReader { indexUrl: URL; getSnapshot(): Promise<KnowledgeSnapshot> }`. Methods: `searchKnowledge(SearchKnowledgeInput)`, `getDocument(GetKnowledgeDocumentInput)`, `getContext(GetKnowledgeContextInput)`. All inputs are validated using exported strict schemas in knowledge/schema.ts before snapshot access. All return KnowledgeSuccess<T>. Output schemas currently live in mcp/server.ts; T9 may extract descriptors/shared schemas as planned. No command catalog/prompts yet. No push/deploy, Docker/UAT, commands:export/check or independent validation performed by batch 1.
 
 Evidence line numbers above refer to the task's assertion locations when recorded; earlier task records can be located at their atomic commits if later additions shifted lines. Subsequent verifier must rederive current coverage independently.
+
+## T9
+
+Assumptions: seven pure prompt preparations, not tool executions. SDK 2.4.0 Context7 confirms registerPrompt and ProtocolError/ProtocolErrorCode; no v1 McpError. Files: mcp/command-catalog.ts, prompts.ts, server.ts, existing two tests, feature records. Success: ordered prompt arguments, shared strict schemas, typed/defaulted tool input, zero upstream, exact -32602.
+
+Build gate: lint, format:check, typecheck, npm test and build passed. 14 unit + 23 integration = 37 passed, zero skipped. Initial red tests exposed JSON Schema output-vs-input default semantics; commandData now explicitly exports io=input. Initial fixture expected values omitted Zod defaults, corrected to normative schema defaults before green. No pre-existing assertion weakened.
+
+| Criterion / AC | Evidence + assertion | Expected | Covered |
+| --- | --- | --- | --- |
+| KNW-23 ordered seven prompts | tests/mcp-tools.test.ts:1120 `assert.deepEqual(prompts.map(({ name }) => name), names)`; :1128 ordered name/required pairs | Seven literal names, exact ordered fields | Yes |
+| KNW-36 single input schemas | tests/mcp-tools.test.ts:1135 `assert.deepEqual(schema, tools.find(...).inputSchema)` | Exported catalog schema equals advertised tool schema | Yes |
+| KNW-24 typed instruction | tests/mcp-tools.test.ts:1139-1160 `assert.equal(prompt.messages.length, 1)` / role=user/type=text / `text.includes(...JSON.stringify(typed))` and essential instruction fragments | Exact tool and seven literal argument objects including defaults, no client server ID | Yes |
+| KNW-25 purity | tests/mcp-tools.test.ts:1166-1169 `assert.equal(knowledge.reads(), 0)` / snapshotReads / readCount / logs=[] | No reads or tool handlers | Yes |
+| U5 invalid args | tests/mcp-tools.test.ts:1196-1200 `assert.rejects(... error.code === -32602)` | Unknown fields, empty required, numeric grammar/ranges, malformed paths rejected | Yes |
+| I6 real HTTP prompt | tests/core.integration.test.ts:609-626 exact names, user/text and typed query/limit/offset, `assert.equal(catalogReads, 0)` and knowledgeReads=0 | Stateless transport has pure prompts | Yes |
+
+Reverse map: all new U5 assertions map to KNW-23/24/25/36 and listed command edge cases; I6 to HTTP pure discovery. A/B/C/D pass: exact typed payloads, full schema equality, named instruction values, protocol errors and no reads. Two native test files retained. Status: Implemented, not Verified.

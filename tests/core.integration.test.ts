@@ -605,6 +605,24 @@ void test('core: HTTP expõe health, protege Origin e atende cliente MCP statele
     'list_skills',
     'search_knowledge',
   ]);
+  const prompts = (await secondClient.listPrompts()).prompts;
+  assert.deepEqual(
+    prompts.map(({ name }) => name).sort(),
+    tools.tools.map(({ name }) => name).sort(),
+  );
+  const prepared = await client.getPrompt({
+    name: 'search_knowledge',
+    arguments: { query: 'IRunner', limit: '5' },
+  });
+  assert.deepEqual(
+    prepared.messages.map(({ role, content }) => [role, content.type]),
+    [['user', 'text']],
+  );
+  assert.match(
+    (prepared.messages[0]!.content as { text: string }).text,
+    /tool exata search_knowledge com os argumentos JSON: \{"query":"IRunner","limit":5,"offset":0\}/,
+  );
+  assert.equal(catalogReads, 0);
   assert.equal(knowledgeReads, 0);
   const badKnowledge = await client.callTool({
     name: 'search_knowledge',
