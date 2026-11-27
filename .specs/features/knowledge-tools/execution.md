@@ -92,3 +92,20 @@ Quick gate: 6 unit tests passed and typecheck green; 29 tracked total including 
 | KNW-11 expected before lookup | tests/mcp-tools.test.ts:393 `assert.rejects(...KNOWLEDGE_VERSION_MISMATCH && retryable)` | Version mismatch even for absent path | Yes |
 
 Reverse map: U2 assertions map exactly to rows above; A/B/C/D pass, every payload field compared, no weakened/removed tests. Status: Implemented, not Verified.
+
+## T7
+
+Assumptions: stable first-occurrence dedup; validate all selected documents before composing; budget applies only to content UTF-8. Files: knowledge/service.ts, mcp-tools.test.ts and records. Success: literal A,A,B budgets, residual byte reuse, empty documents and atomic error.
+
+Quick gate green: 7 unit tests plus typecheck; 23 integrations retained, 30 tracked total, zero skip.
+
+| Criterion / AC | Evidence and assertion | Expected | Covered |
+| --- | --- | --- | --- |
+| KNW-12/19/20 prefix, dedup, omitted | tests/mcp-tools.test.ts:437 `assert.deepEqual(omitted, {...})` | Exact envelope/item fields, A once, B omitted, used=1023/max1024, next1023 | Yes |
+| KNW-20 residual byte and empty after exhausted | tests/mcp-tools.test.ts:461 `assert.deepEqual(included.data, {...})` | B ASCII fits residual byte, empty included, used=1024, global truncated=true | Yes |
+| KNW-19 full order/default | tests/mcp-tools.test.ts:493/:497 paths/content deep equality; :501-505 exact used=1032/max24576/truncated=false/omitted=[]/next=null | Request order, no duplicates, exact full data | Yes |
+| KNW-20 zero balance omission | tests/mcp-tools.test.ts:519/:523 exact paths/omitted; :524 used1024; :525 truncated=true | Nonempty omitted, true empty included | Yes |
+| KNW-21 failure before partial output | tests/mcp-tools.test.ts:527 `assert.rejects(...DOCUMENT_NOT_FOUND && !retryable)` | Missing/hidden reject whole request | Yes |
+| KNW-11 version and one snapshot/request | tests/mcp-tools.test.ts:532 `assert.rejects(...KNOWLEDGE_VERSION_MISMATCH && retryable)`; :539 `assert.equal(fixture.reads(), 5)` | Version checked first, exactly one snapshot each | Yes |
+
+Reverse map: all U3 assertions map to rows above; A/B/C/D pass, every named payload field compared and no speculative assertions. Native two-file test layout preserved. Status: Implemented, not Verified.

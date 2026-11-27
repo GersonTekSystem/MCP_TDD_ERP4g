@@ -417,6 +417,128 @@ async function callTool(
   return envelope;
 }
 
+void test('knowledge U3: contexto deduplica em ordem, compõe prefixos/omitidos/vazios e falha atomicamente', async () => {
+  const content = 'a'.repeat(1023) + '😀fim';
+  const a = documentFixture('a.md', content);
+  const b = documentFixture('b.md', 'é');
+  const empty = documentFixture('empty.md', '');
+  const hidden = documentFixture('hidden.md', 'secret', { hidden: true });
+  const fixture = knowledgeServiceFixture([a, b, empty, hidden]);
+  const pageA = {
+    path: 'a.md',
+    title: 'a.md',
+    sourceUrl: 'https://docs.example/knowledge/markdown/a.md',
+    content: 'a'.repeat(1023),
+    sha256: sha256(content),
+    totalBytes: 1030,
+    returnedBytes: 1023,
+    nextOffset: 1023,
+    truncated: true,
+  };
+  const omitted = await fixture.service.getContext({
+    paths: ['a.md', 'a.md', 'b.md'],
+    maxBytes: 1024,
+  });
+  assert.deepEqual(omitted, {
+    ok: true,
+    sourceUrl: 'https://docs.example/knowledge/index.json',
+    contentVersion: fixture.snapshot.contentVersion,
+    knowledgeFetchedAt: '2026-11-26T12:00:00.000Z',
+    integrity: 'corpus-sha256',
+    data: {
+      documents: [pageA],
+      omittedPaths: ['b.md'],
+      maxBytes: 1024,
+      usedBytes: 1023,
+      truncated: true,
+    },
+  });
+  const ascii = knowledgeServiceFixture([a, documentFixture('b.md', 'b'), empty]);
+  const included = await ascii.service.getContext({
+    paths: ['a.md', 'b.md', 'empty.md', 'a.md'],
+    maxBytes: 1024,
+  });
+  assert.deepEqual(included.data, {
+    documents: [
+      pageA,
+      {
+        path: 'b.md',
+        title: 'b.md',
+        sourceUrl: 'https://docs.example/knowledge/markdown/b.md',
+        content: 'b',
+        sha256: sha256('b'),
+        totalBytes: 1,
+        returnedBytes: 1,
+        nextOffset: null,
+        truncated: false,
+      },
+      {
+        path: 'empty.md',
+        title: 'empty.md',
+        sourceUrl: 'https://docs.example/knowledge/markdown/empty.md',
+        content: '',
+        sha256: sha256(''),
+        totalBytes: 0,
+        returnedBytes: 0,
+        nextOffset: null,
+        truncated: false,
+      },
+    ],
+    omittedPaths: [],
+    maxBytes: 1024,
+    usedBytes: 1024,
+    truncated: true,
+  });
+  const full = await fixture.service.getContext({ paths: ['b.md', 'a.md', 'b.md', 'empty.md'] });
+  assert.deepEqual(
+    full.data.documents.map(({ path }) => path),
+    ['b.md', 'a.md', 'empty.md'],
+  );
+  assert.deepEqual(
+    full.data.documents.map(({ content }) => content),
+    ['é', content, ''],
+  );
+  assert.equal(full.data.usedBytes, 1032);
+  assert.equal(full.data.maxBytes, 24576);
+  assert.equal(full.data.truncated, false);
+  assert.deepEqual(full.data.omittedPaths, []);
+  assert.equal(
+    full.data.documents.every((document) => !document.truncated && document.nextOffset === null),
+    true,
+  );
+  const exhausted = knowledgeServiceFixture([
+    documentFixture('large.md', 'x'.repeat(1024)),
+    b,
+    documentFixture('c.md', 'c'),
+    empty,
+  ]);
+  const zero = await exhausted.service.getContext({
+    paths: ['large.md', 'b.md', 'c.md', 'empty.md'],
+    maxBytes: 1024,
+  });
+  assert.deepEqual(
+    zero.data.documents.map(({ path }) => path),
+    ['large.md', 'empty.md'],
+  );
+  assert.deepEqual(zero.data.omittedPaths, ['b.md', 'c.md']);
+  assert.equal(zero.data.usedBytes, 1024);
+  assert.equal(zero.data.truncated, true);
+  for (const path of ['missing.md', 'hidden.md'])
+    await assert.rejects(
+      fixture.service.getContext({ paths: ['a.md', path], maxBytes: 1024 }),
+      (error: unknown) =>
+        error instanceof ServiceError && error.code === 'DOCUMENT_NOT_FOUND' && !error.retryable,
+    );
+  await assert.rejects(
+    fixture.service.getContext({ paths: ['missing.md'], expectedContentVersion: sha256('old') }),
+    (error: unknown) =>
+      error instanceof ServiceError &&
+      error.code === 'KNOWLEDGE_VERSION_MISMATCH' &&
+      error.retryable,
+  );
+  assert.equal(fixture.reads(), 5);
+});
+
 void test('tool list_skills: filtra, ordena e pagina', async () => {
   await withClient(async (client) => {
     const listed = await client.listTools();

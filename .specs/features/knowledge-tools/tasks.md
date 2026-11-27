@@ -224,9 +224,9 @@ São 12 tarefas em três fases coesas. Se o futuro pedido usar o prompt de imple
 
 **Done when**:
 
-- [ ] A,A,B deduplica; usedBytes nunca excede limite; prefixos/omitidos/vazios obedecem contrato; um path inválido impede resposta parcial.
-- [ ] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
-- [ ] Status/rastreabilidade atualizados antes do commit atômico.
+- [x] A,A,B deduplica; usedBytes nunca excede limite; prefixos/omitidos/vazios obedecem contrato; um path inválido impede resposta parcial.
+- [x] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
+- [x] Status/rastreabilidade atualizados antes do commit atômico.
 
 **Tests**: unit — U3 no arquivo mcp-tools.test.ts.
 

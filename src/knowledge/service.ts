@@ -3,6 +3,8 @@ import {
   type KnowledgeDocument,
   type GetKnowledgeDocumentInput,
   getKnowledgeDocumentInputSchema,
+  type GetKnowledgeContextInput,
+  getKnowledgeContextInputSchema,
 } from './schema.js';
 import {
   type KnowledgeSnapshot,
@@ -57,6 +59,30 @@ function documentPage(document: KnowledgeDocument, offset: number, maxBytes: num
 
 export class KnowledgeService {
   constructor(private readonly repository: KnowledgeReader) {}
+
+  async getContext(input: GetKnowledgeContextInput) {
+    const args = getKnowledgeContextInputSchema.parse(input);
+    const snapshot = await this.currentSnapshot(args.expectedContentVersion);
+    const selected = [...new Set(args.paths)].map((path) => this.findDocument(snapshot, path));
+    const documents: ReturnType<typeof documentPage>[] = [];
+    const omittedPaths: string[] = [];
+    let usedBytes = 0;
+    for (const document of selected) {
+      const page = documentPage(document, 0, args.maxBytes - usedBytes);
+      if (page.returnedBytes === 0 && document.contentBytes > 0) omittedPaths.push(document.path);
+      else {
+        documents.push(page);
+        usedBytes += page.returnedBytes;
+      }
+    }
+    return this.success(snapshot, this.repository.indexUrl.href, {
+      documents,
+      omittedPaths,
+      maxBytes: args.maxBytes,
+      usedBytes,
+      truncated: omittedPaths.length > 0 || documents.some((document) => document.truncated),
+    });
+  }
 
   async getDocument(input: GetKnowledgeDocumentInput) {
     const args = getKnowledgeDocumentInputSchema.parse(input);
