@@ -1,0 +1,232 @@
+{
+  "date": "2026-11-27",
+  "endpoint": "http://127.0.0.1:3100/mcp",
+  "docker": {
+    "command": "npm run docker:rebuild",
+    "exitCode": 0,
+    "container": "02df0d2c177d5fe9f2137c1ed51c81c8fc848fdf24f481da1e4d7d2e962bf913",
+    "imageManifest": "sha256:a320f32624f979d8aa7d8bfbb1f22048c0bc632df38c4b281aab9572f54709d0",
+    "state": "running",
+    "health": "healthy",
+    "user": "node",
+    "bind": "127.0.0.1:3100:3000",
+    "smoke": {
+      "ok": true,
+      "tools": 7,
+      "prompts": 7,
+      "catalogVersion": "f94e57592e00b8db092874144cfd5c6427be3dabef0ec5c4c935626930d9bfb0",
+      "contentVersion": "2e4d7f19eecfe5ef8656f543b9293e0b56bb4766f4a387e0eebf58e60b9da9fd"
+    }
+  },
+  "codex": {
+    "version": "0.172.0",
+    "model": "gpt-6.1-sol",
+    "effort": "medium",
+    "mode": "exec --ephemeral --ignore-user-config; temporary consumer .agents/skills; CLI -c remote endpoint override; read-only sandbox",
+    "invocation": "$tdd-erp-list-skills {} then $tdd-erp-search-knowledge {\"query\":\"IRunner\",\"limit\":1}; document/context wrappers using first result and expectedContentVersion",
+    "exitCode": 0,
+    "rawReceipt": {
+      "file": "codex-events.jsonl",
+      "sha256": "33dbb64212edd2ac2e73be37d76fc4f14ab7badd0ee78f457aecd63063bf76d9"
+    },
+    "calls": [
+      {
+        "server": "tdd-erp4g",
+        "tool": "list_skills",
+        "arguments": {},
+        "status": "completed",
+        "result": {
+          "ok": true,
+          "sourceUrl": "https://tdd-erp.teksystem.com.br/skills/index.json",
+          "catalogVersion": "f94e57592e00b8db092874144cfd5c6427be3dabef0ec5c4c935626930d9bfb0",
+          "total": 6
+        }
+      },
+      {
+        "server": "tdd-erp4g",
+        "tool": "search_knowledge",
+        "arguments": {
+          "query": "IRunner",
+          "limit": 1
+        },
+        "status": "completed",
+        "result": {
+          "ok": true,
+          "sourceUrl": "https://tdd-erp.teksystem.com.br/knowledge/index.json",
+          "contentVersion": "2e4d7f19eecfe5ef8656f543b9293e0b56bb4766f4a387e0eebf58e60b9da9fd",
+          "integrity": "corpus-sha256",
+          "total": 37,
+          "firstPath": "units/p39-tdd-run-irunner.md"
+        }
+      },
+      {
+        "server": "tdd-erp4g",
+        "tool": "get_knowledge_document",
+        "arguments": {
+          "path": "units/p39-tdd-run-irunner.md",
+          "expectedContentVersion": "2e4d7f19eecfe5ef8656f543b9293e0b56bb4766f4a387e0eebf58e60b9da9fd"
+        },
+        "status": "completed",
+        "result": {
+          "ok": true,
+          "sourceUrl": "https://tdd-erp.teksystem.com.br/knowledge/markdown/units/p39-tdd-run-irunner.md",
+          "contentVersion": "2e4d7f19eecfe5ef8656f543b9293e0b56bb4766f4a387e0eebf58e60b9da9fd",
+          "integrity": "corpus-sha256",
+          "path": "units/p39-tdd-run-irunner.md",
+          "returnedBytes": 5457,
+          "totalBytes": 5457,
+          "truncated": false,
+          "nextOffset": null
+        }
+      },
+      {
+        "server": "tdd-erp4g",
+        "tool": "get_knowledge_context",
+        "arguments": {
+          "paths": [
+            "units/p39-tdd-run-irunner.md"
+          ],
+          "expectedContentVersion": "2e4d7f19eecfe5ef8656f543b9293e0b56bb4766f4a387e0eebf58e60b9da9fd"
+        },
+        "status": "completed",
+        "result": {
+          "ok": true,
+          "sourceUrl": "https://tdd-erp.teksystem.com.br/knowledge/index.json",
+          "contentVersion": "2e4d7f19eecfe5ef8656f543b9293e0b56bb4766f4a387e0eebf58e60b9da9fd",
+          "integrity": "corpus-sha256",
+          "documents": [
+            {
+              "path": "units/p39-tdd-run-irunner.md",
+              "sourceUrl": "https://tdd-erp.teksystem.com.br/knowledge/markdown/units/p39-tdd-run-irunner.md",
+              "returnedBytes": 5457,
+              "totalBytes": 5457,
+              "truncated": false,
+              "nextOffset": null
+            }
+          ],
+          "usedBytes": 5457,
+          "omittedPaths": [],
+          "truncated": false
+        }
+      }
+    ],
+    "uiObserved": false,
+    "notes": "Existing unrelated personal skill github-cli-graphql failed YAML discovery; required calls completed. No personal config changed."
+  },
+  "opencode": {
+    "version": "2.3.0",
+    "model": "openai/gpt-6.1-sol",
+    "mode": "private server; OPENCODE_CONFIG points to temporary consumer opencode.json; existing provider authentication reused",
+    "session": "ses_de355cde4ffeEb7fNk2H5DAka0",
+    "commands": [
+      {
+        "name": "tdd-erp4g:list_skills",
+        "text": ""
+      },
+      {
+        "name": "tdd-erp4g:search_knowledge",
+        "text": "IRunner"
+      },
+      {
+        "name": "tdd-erp:get_knowledge_document",
+        "text": "{\"path\":\"units/p39-tdd-run-irunner.md\",\"expectedContentVersion\":\"2e4d7f19eecfe5ef8656f543b9293e0b56bb4766f4a387e0eebf58e60b9da9fd\"}"
+      },
+      {
+        "name": "tdd-erp:get_knowledge_context",
+        "text": "{\"paths\":[\"units/p39-tdd-run-irunner.md\"],\"expectedContentVersion\":\"2e4d7f19eecfe5ef8656f543b9293e0b56bb4766f4a387e0eebf58e60b9da9fd\"}"
+      }
+    ],
+    "discovery": {
+      "mcpPrompts": 7,
+      "localAliases": 7
+    },
+    "rawReceipt": {
+      "file": "opencode-get_knowledge_context.json",
+      "sha256": "f2b0e90973d7bfa4390daa00835036ccedc3529ce9818a57cbfb2cc62764534e"
+    },
+    "calls": [
+      {
+        "tool": "tdd-erp4g.list_skills",
+        "arguments": {},
+        "status": "completed",
+        "result": {
+          "ok": true,
+          "sourceUrl": "https://tdd-erp.teksystem.com.br/skills/index.json",
+          "catalogVersion": "f94e57592e00b8db092874144cfd5c6427be3dabef0ec5c4c935626930d9bfb0",
+          "total": 6
+        }
+      },
+      {
+        "tool": "tdd-erp4g.search_knowledge",
+        "arguments": {
+          "query": "IRunner",
+          "limit": 10,
+          "offset": 0
+        },
+        "status": "completed",
+        "result": {
+          "ok": true,
+          "sourceUrl": "https://tdd-erp.teksystem.com.br/knowledge/index.json",
+          "contentVersion": "2e4d7f19eecfe5ef8656f543b9293e0b56bb4766f4a387e0eebf58e60b9da9fd",
+          "integrity": "corpus-sha256",
+          "total": 37,
+          "firstPath": "units/p39-tdd-run-irunner.md"
+        }
+      },
+      {
+        "tool": "tdd-erp4g.get_knowledge_document",
+        "arguments": {
+          "path": "units/p39-tdd-run-irunner.md",
+          "expectedContentVersion": "2e4d7f19eecfe5ef8656f543b9293e0b56bb4766f4a387e0eebf58e60b9da9fd"
+        },
+        "status": "completed",
+        "result": {
+          "ok": true,
+          "sourceUrl": "https://tdd-erp.teksystem.com.br/knowledge/markdown/units/p39-tdd-run-irunner.md",
+          "contentVersion": "2e4d7f19eecfe5ef8656f543b9293e0b56bb4766f4a387e0eebf58e60b9da9fd",
+          "integrity": "corpus-sha256",
+          "path": "units/p39-tdd-run-irunner.md",
+          "returnedBytes": 5457,
+          "totalBytes": 5457,
+          "truncated": false,
+          "nextOffset": null
+        }
+      },
+      {
+        "tool": "tdd-erp4g.get_knowledge_context",
+        "arguments": {
+          "paths": [
+            "units/p39-tdd-run-irunner.md"
+          ],
+          "expectedContentVersion": "2e4d7f19eecfe5ef8656f543b9293e0b56bb4766f4a387e0eebf58e60b9da9fd"
+        },
+        "status": "completed",
+        "result": {
+          "ok": true,
+          "sourceUrl": "https://tdd-erp.teksystem.com.br/knowledge/index.json",
+          "contentVersion": "2e4d7f19eecfe5ef8656f543b9293e0b56bb4766f4a387e0eebf58e60b9da9fd",
+          "integrity": "corpus-sha256",
+          "documents": [
+            {
+              "path": "units/p39-tdd-run-irunner.md",
+              "sourceUrl": "https://tdd-erp.teksystem.com.br/knowledge/markdown/units/p39-tdd-run-irunner.md",
+              "returnedBytes": 5457,
+              "totalBytes": 5457,
+              "truncated": false,
+              "nextOffset": null
+            }
+          ],
+          "usedBytes": 5457,
+          "omittedPaths": [],
+          "truncated": false
+        }
+      }
+    ],
+    "uiObserved": false,
+    "notes": "Actual session.command route used by harness command engine, followed by model tool calls; no visual slash-menu claim."
+  },
+  "optionalClients": {
+    "claudeCode": "Not executed: no CLI or running app found.",
+    "antigravity": "Installed/running UI found. No isolated authenticated MCP consumer tested. Optional UI state capture stalled and was stopped; no runtime compatibility claim."
+  }
+}

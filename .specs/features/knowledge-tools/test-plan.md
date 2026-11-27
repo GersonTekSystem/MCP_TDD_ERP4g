@@ -1,6 +1,6 @@
 # Plano de testes: knowledge e comandos
 
-Status: planejado. Nenhum teste desta feature foi executado.
+Status: plano original executado em T2..T12; 14 testes unitários e 25 de integração aprovados, além de Docker/UAT. Evidências em execution.md/uat-receipts.json; verificação independente pendente.
 
 ## Organização
 

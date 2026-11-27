@@ -1,6 +1,6 @@
 # MCP TDD ERP4g
 
-Servidor MCP remoto, somente leitura, que publica as skills do catálogo do [DOCS TDD ERP](https://tdd-erp.teksystem.com.br/). O serviço usa TypeScript, Streamable HTTP e o SDK oficial MCP. A documentação permanece responsável pelo conteúdo; o MCP consulta o catálogo, verifica tamanho e SHA-256 e entrega os arquivos sob demanda.
+Servidor MCP remoto, somente leitura, para skills e conhecimento do [DOCS TDD ERP](https://tdd-erp.teksystem.com.br/). Usa TypeScript, Streamable HTTP e o SDK oficial MCP. A autoria permanece no portal. O MCP verifica hashes e limites antes de entregar conteúdo; sete prompts e adaptadores locais orientam o agente a chamar as sete tools.
 
 ## Tools
 
@@ -10,8 +10,25 @@ Servidor MCP remoto, somente leitura, que publica as skills do catálogo do [DOC
 | `get_skill` | Retorna o `SKILL.md`, o manifesto de arquivos e o download publicado. |
 | `get_skill_file` | Retorna um arquivo declarado pela skill após verificar sua integridade. |
 | `get_project_context` | Retorna o `AGENTS.md` publicado para o projeto. |
+| `search_knowledge` | Busca lexical em path, título, descrição, headings e corpo; filtros `group`/`state`, paginação e excerpt. |
+| `get_knowledge_document` | Lê um Markdown por `path`, com `offset` em pontos de código e `maxBytes` em UTF-8. |
+| `get_knowledge_context` | Reúne até dez paths, deduplicados em ordem, dentro de um orçamento agregado. |
 
-Todas as respostas de sucesso incluem `sourceUrl`, `catalogVersion` e `catalogFetchedAt`. O endpoint MCP é `/mcp`; `/health` comprova apenas que o processo está ativo.
+Skills incluem `sourceUrl`, `catalogVersion` e `catalogFetchedAt`. Knowledge inclui `sourceUrl`, `contentVersion`, `knowledgeFetchedAt` e `integrity: "corpus-sha256"`. As versões pertencem a famílias independentes e não são comparáveis. O endpoint MCP é `/mcp`; `/health` comprova apenas que o processo está ativo.
+
+Exemplo de sequência de chamadas MCP (objetos de argumentos):
+
+```json
+{"tool":"search_knowledge","arguments":{"query":"IRunner","limit":5}}
+{"tool":"get_knowledge_document","arguments":{"path":"estrutura/runner.md","maxBytes":16384,"expectedContentVersion":"<contentVersion da busca>"}}
+{"tool":"get_knowledge_context","arguments":{"paths":["estrutura/runner.md","guias/novo-teste-tdd.md"],"maxBytes":24576,"expectedContentVersion":"<contentVersion da busca>"}}
+```
+
+Use paths efetivamente retornados pela busca. `expectedContentVersion` é opcional, mas permite encadear leituras coerentes. Se houver `KNOWLEDGE_VERSION_MISMATCH`, repita a busca e use sua versão nova. Para continuar uma página, envie `nextOffset` como `offset` mantendo a versão. `truncated` e `omittedPaths` indicam conteúdo parcial; não o apresente como completo. `DOCUMENT_NOT_FOUND` cobre paths ausentes e ocultos.
+
+A busca exige todos os tokens normalizados, sem acentos/case, e ordena por score decrescente e path ASCII; filtros são exatos. Defaults: busca `limit=10`, `offset=0` (máximo 50); documento `offset=0`, `maxBytes=16384`; contexto `maxBytes=24576`. Os dois limites de conteúdo aceitam 1024..65536 bytes. Excerpts têm até 200 pontos de código. Cite a `sourceUrl` do documento e sua `contentVersion` ao responder.
+
+Na primeira consulta knowledge, o processo baixa o índice e todos os documentos, inclusive ocultos, para validar o SHA-256 agregado com CRLF normalizado para LF. Os ocultos nunca aparecem nas respostas. São até quatro downloads simultâneos, índice/documento até 2 MiB, corpus até 16 MiB e prazo total de 30 s, além do timeout individual configurado. Startup, health e descoberta de tools/prompts não carregam o corpus. O cache em memória usa TTL e uma carga compartilhada por processo; expiração seguida de falha não serve snapshot antigo. Skills continuam operando se knowledge falhar.
 
 ## Executar com Docker
 
@@ -48,7 +65,7 @@ npm ci
 npm run smoke -- http://127.0.0.1:3100/mcp live
 ```
 
-O smoke lista as quatro Tools, escolhe uma skill publicada e chama `list_skills`, `get_skill`, `get_skill_file` e `get_project_context`. Ele termina com código diferente de zero se faltar uma Tool, houver envelope inválido, erro MCP, divergência de snapshot ou conteúdo sem integridade confirmada.
+O smoke exige exatamente sete tools e sete prompts, chama as quatro tools de skills e busca/lê/agrega um documento encontrado por `IRunner`. Obtém os sete prompts com argumentos válidos. Confere envelopes, integridade e coerência de versão dentro de cada família. A saída identifica `catalogVersion` e `contentVersion` separadamente. Mantém as formas `<url> [fixture|live]` e `--url <url> --mode <fixture|live>`.
 
 ## Conectar ao OpenCode 2.x
 
@@ -90,7 +107,39 @@ codex mcp get tdd-erp4g
 codex mcp list
 ```
 
-A configuração é global e compartilhada pela CLI e pela extensão. Abra uma nova sessão do Codex depois de adicionar o servidor. A validação desta entrega chamou `list_skills` pelo OpenCode e pelo Codex e recebeu o mesmo catálogo.
+A configuração é global e compartilhada pela CLI e pela extensão. Abra uma nova sessão do Codex depois de adicionar o servidor. Para uma execução isolada sem editar a configuração pessoal, `codex exec --ephemeral --ignore-user-config -c mcp_servers.tdd-erp4g.url=http://127.0.0.1:3100/mcp` mantém o endpoint apenas nessa invocação; inclua `-C <consumidor>` e seu prompt. A autenticação existente continua sendo usada.
+
+## Prompts e comandos portáveis
+
+O servidor anuncia sete prompts com os mesmos nomes das tools. `prompts/get` prepara exatamente uma mensagem user, sem consultar o portal nem executar tools. O modelo do cliente precisa fazer a chamada posterior. Todos os argumentos de prompt são strings; opcionais ausentes ou vazios são omitidos. Inteiros aceitam somente dígitos ASCII e limites da tool. `paths` recebe um array JSON como string. Campos desconhecidos ou valores inválidos retornam erro de parâmetros `-32602`.
+
+```text
+/tdd-erp4g:list_skills
+/tdd-erp4g:search_knowledge IRunner
+```
+
+Esses exemplos são do OpenCode. O prefixo vem da chave do servidor: com chave `tdd-erp`, o primeiro é `/tdd-erp:list_skills`. A ordem posicional é a de [commands.md](.specs/features/knowledge-tools/commands.md); para opções avançadas, use formulário de argumentos ou o adaptador JSON.
+
+Gere ou confira as declarações a partir do catálogo único:
+
+```powershell
+npm run commands:export
+npm run commands:check
+```
+
+O gerador escreve somente em `integrations/`. Check compara bytes, arquivos faltantes e entradas inesperadas, termina com exit 1 em drift e não escreve. Não apaga arquivos estranhos. `manifest.json` registra os sete IDs, schemas, SHA-256 do catálogo e dos artefatos, sem versão do corpus ou timestamps. Não edite as cópias geradas. Os wrappers pertencem a este MCP e não copiam as skills TDD do portal. Nenhum arquivo é instalado automaticamente no computador.
+
+| Cliente | Instalação explícita no consumidor | Invocação |
+| --- | --- | --- |
+| OpenCode V2 | Mescle apenas `commands` de `integrations/opencode/commands.json` no arquivo efetivamente carregado; preserve `mcp`, provedores e autenticação. | `/tdd-erp:search_knowledge {"query":"IRunner","limit":5}`; prompts MCP usam a chave do servidor. |
+| Codex CLI/IDE | Copie as sete pastas de `integrations/codex/skills` para `<consumidor>/.agents/skills`; inicie nova sessão. | `$tdd-erp-list-skills {}` e `$tdd-erp-search-knowledge {"query":"IRunner"}`, ou seletor `/skills`. |
+| Claude Code | Copie as sete pastas de `integrations/claude-code/skills` para `<consumidor>/.claude/skills`; recarregue/inicie nova sessão. | `/tdd-erp-list-skills {}`; MCP Prompts: `/mcp__tdd-erp4g__list_skills`. |
+| Antigravity atual | Copie as sete pastas de `integrations/antigravity/skills` para `<consumidor>/.agents/skills`; recarregue skills/inicie nova sessão. | `/tdd-erp-list-skills {}`. |
+| Outro cliente | `integrations/portable/skills` contém Agent Skills; `portable/prompts` contém Markdown neutro para mapear no mecanismo local. | Sintaxe escolhida pelo cliente; se só houver tools, peça a chamada exata com JSON. |
+
+As declarações locais aceitam um objeto JSON após a invocação; o modelo interpreta os argumentos e a tool valida o schema. Sem campo obrigatório, o wrapper pede somente esse dado. Com leitura válida, não pede confirmação. OpenCode V1 usa `command`, singular; confira a versão antes de mesclar. No OpenCode 2.3.0, respeite `opencode/opencode.json` e `OPENCODE_CONFIG` quando usados, em vez de pressupor configuração global.
+
+Codex também recebe sete templates em `integrations/codex/prompts`. São compatibilidade opt-in **depreciada**, copiados explicitamente para o diretório `prompts` de `CODEX_HOME`, com namespace `/prompts:tdd-erp-list-skills`. Prefira Agent Skills; arquivos em integrations não são carregados automaticamente. Consulte a documentação oficial de [skills](https://learn.chatgpt.com/docs/build-skills) e [custom prompts](https://learn.chatgpt.com/docs/custom-prompts).
 
 Para parar e remover o container:
 
@@ -158,7 +207,20 @@ npm test
 npm run build
 ```
 
-Há exatamente dois arquivos de teste. `tests/mcp-tools.test.ts` valida individualmente as quatro Tools usando o cliente oficial e transporte em memória. `tests/core.integration.test.ts` valida configuração, manifesto, HTTP limitado, cache, integridade, Streamable HTTP e o componente do smoke com servidores controlados. A suíte padrão não depende do portal público; apenas o smoke no modo `live` consulta a origem real.
+Há exatamente dois arquivos de teste. `tests/mcp-tools.test.ts` valida as sete tools e sete prompts com cliente oficial e transporte em memória. `tests/core.integration.test.ts` valida configuração, HTTP limitado, snapshots, integridade, Streamable HTTP, smoke e geração/check dos adaptadores em diretório temporário. A suíte padrão não depende do portal público; apenas o smoke `live` e o UAT consultam a origem real. Execute também `npm run commands:check` para detectar drift dos artefatos gerados.
+
+## Evidência local da evolução knowledge
+
+Em 2026-11-27, `docker:rebuild` e smoke live passaram no container local, como usuário `node`, saudável e publicado somente em `127.0.0.1:3100`. OpenCode 2.3.0 e Codex CLI 0.172.0 executaram `list_skills`, `search_knowledge`, `get_knowledge_document` e `get_knowledge_context` com chamadas reais ao MCP. As leituras encadearam a versão da busca; o documento selecionado retornou 5457 bytes completos.
+
+| Cliente | Adaptadores / testes estruturais | Descoberta e acionamento comprovados | Runtime |
+| --- | --- | --- | --- |
+| OpenCode 2.3.0 | Gerados / aprovados | Sete MCP prompts e sete aliases; `session.command` acionou os comandos de listagem/busca e os aliases JSON de documento/contexto. O modelo chamou as quatro tools. | Aprovado na engine de comandos; UI visual não observada. |
+| Codex CLI 0.172.0 | Gerados / aprovados | Skills `$tdd-erp-*` em consumidor temporário; sessão `exec --ephemeral` fez as quatro chamadas. | Aprovado na CLI; UI do seletor não observada. |
+| Claude Code | Gerados / aprovados | Não executado nesse cliente; CLI/app não encontrados. | Não verificado. |
+| Antigravity | Gerados / aprovados | UI instalada/em execução, sem consumidor MCP isolado testado; inspeção opcional da UI travou e foi interrompida. | Não verificado. |
+
+Os [recibos sanitizados](.specs/features/knowledge-tools/uat-receipts.json) registram versões, comandos, argumentos, chamadas, fontes, resultados e hashes dos logs brutos locais. Não contêm credenciais nem conteúdo documental copiado. Não houve instalação global de wrappers, alteração de configuração pessoal, push ou deploy interno. A verificação independente da feature é uma etapa posterior a essas provas operacionais.
 
 Para executar sem Docker:
 
@@ -195,6 +257,7 @@ docker logs mcp-tdd-erp4g
 - Se `/health` falhar, confira porta, bind e logs de inicialização.
 - Se `/health` passar e o smoke falhar, confira a origem do catálogo, seus hashes e o acesso HTTPS do container.
 - `UPSTREAM_TIMEOUT`, `UPSTREAM_TOO_LARGE`, `UPSTREAM_REDIRECT` e `INTEGRITY_MISMATCH` indicam falhas controladas na leitura do catálogo.
+- Knowledge também pode retornar `KNOWLEDGE_INDEX_INVALID`, `CONTENT_ENCODING_INVALID`, `KNOWLEDGE_INTEGRITY_MISMATCH`, `UPSTREAM_TOO_LARGE` ou `KNOWLEDGE_VERSION_MISMATCH`. Confira origem, tamanho, publicação atômica do corpus e versão esperada. Não use conteúdo parcial de uma carga com falha.
 - Uma requisição de navegador com `Origin` precisa constar exatamente em `ALLOWED_ORIGINS`; clientes nativos podem omitir o cabeçalho.
 
 ## Limites do MVP
@@ -209,3 +272,4 @@ O servidor fornece conteúdo para o agente e não executa scripts, baixa ZIPs, g
 - [Desenho](.specs/features/skills-mcp-mvp/design.md)
 - [Tarefas](.specs/features/skills-mcp-mvp/tasks.md)
 - [Plano de testes](.specs/features/skills-mcp-mvp/test-plan.md)
+- [Evolução knowledge: requisitos](.specs/features/knowledge-tools/spec.md), [comandos](.specs/features/knowledge-tools/commands.md) e [execução](.specs/features/knowledge-tools/execution.md)

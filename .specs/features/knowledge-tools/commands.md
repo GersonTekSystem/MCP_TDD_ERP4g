@@ -1,6 +1,6 @@
 # Comandos portáveis e adaptadores
 
-Status: contrato planejado; nenhum comando foi instalado nesta rodada.
+Status: contrato implementado localmente em T9/T11. Adaptadores gerados; nenhuma instalação global. UAT e limitações em execution.md/uat-receipts.json. Verificação independente pendente.
 
 ## Princípio
 
@@ -10,7 +10,7 @@ O identificador lógico é `tdd-erp:<tool_name>`. O alias portável de arquivo/s
 
 ## Catálogo canônico
 
-Local futuro: `src/mcp/command-catalog.ts`. Exatamente sete entradas, sem conteúdo de skills/documentação copiado:
+Fonte implementada: `src/mcp/command-catalog.ts`. Exatamente sete entradas, sem conteúdo de skills/documentação copiado:
 
 | Tool e prompt MCP | Alias portável | Argumentos do prompt, na ordem |
 | --- | --- | --- |
@@ -68,9 +68,9 @@ Claude Code e Antigravity: empacotar wrappers mínimos de Agent Skills, sem bibl
 
 ## Exportação determinística
 
-Adicionar na implementação `npm run commands:export` e `npm run commands:check`. Ambos compilam runtime e executam `scripts/export-commands.mjs`; check compara sem escrever. Sem nova dependência npm.
+`npm run commands:export` e `npm run commands:check` compilam runtime e executam `scripts/export-commands.mjs`; check compara sem escrever. Sem nova dependência npm.
 
-Saída versionada proposta:
+Saída versionada gerada:
 
 ```text
 integrations/

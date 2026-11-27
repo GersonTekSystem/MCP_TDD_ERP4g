@@ -33,13 +33,13 @@
 ## Handoff
 
 - **Feature**: .specs/features/knowledge-tools
-- **Phase / Task**: Implementing; batch 1 T1..T8 implemented and locally committed. Independent verification pending after T12.
-- **Completed**: Constitution 1.2.0/AD-003; schemas; cancelable transport; immutable bounded corpus cache; lexical search; Unicode pages/context; exactly seven MCP tools. Build gate green: lint/format/typecheck/35 tests/build. Two test files only. AD-002/Jenkins/ALLOWED_HOSTS preserved.
-- **In-progress**: None; batch 2 T9..T12 next. No validation.md created for this feature.
-- **Next step**: T9 canonical command catalog and prompts; T10 smoke all seven calls/prompts; T11 adapters; T12 docs/Docker/harness UAT. Then independent verifier.
-- **Blockers**: None in core. Future UAT depends on installed/authenticated harnesses; no runtime claims for absent clients.
-- **Uncommitted files**: T8 status/code included in its atomic commit; expected clean after commit.
-- **Branch**: main, same checkout; no push/deploy/worktree.
+- **Phase / Task**: T1..T12 implemented locally. Independent verifier pending.
+- **Completed**: Seven tools, seven pure prompts, canonical catalog, deterministic 44-file adapters, read-only drift check, README. Build gate: 14 unit + 25 integration = 39 pass. Docker rebuild/live smoke passed; container healthy/node/loopback3100. OpenCode2.3.0 command engine and Codex0.172.0 explicit skills performed all four required calls. Sanitized receipts in feature/uat-receipts.json.
+- **In-progress**: No implementation task. No validation.md created by author.
+- **Next step**: Independent verifier performs spec-anchored review and sensor on temporary copies, writes validation.md; then validate_state.py.
+- **Blockers**: None for mandatory core. Claude absent; Antigravity UI optional capture stalled, no isolated runtime proof. Visual slash/IDE menus not observed; actual OpenCode command engine and Codex CLI invocations proved.
+- **Uncommitted files**: T12 documentation/status/receipts being committed atomically; expect clean after commit.
+- **Branch**: main, same checkout. No push/deploy/worktree. AD-002/Jenkins/ALLOWED_HOSTS preserved.
 
 ## Histórico de handoff de deploy
 

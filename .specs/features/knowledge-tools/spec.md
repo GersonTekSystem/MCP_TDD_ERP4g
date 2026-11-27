@@ -1,8 +1,8 @@
 # Knowledge tools e atalhos MCP Specification
 
-Status: Implementing; implementação local autorizada em 2026-11-26, verificação independente pendente.
+Status: Implemented localmente; T1..T12 e UAT obrigatórios executados. Verificação independente pendente.
 Complexidade TLC: Large, por envolver recuperação HTTP, snapshot, busca, protocolo e adaptadores para quatro harnesses.
-Contrato detalhado: [design.md](design.md). Execução futura: [tasks.md](tasks.md).
+Contrato detalhado: [design.md](design.md). Execução: [tasks.md](tasks.md).
 
 ## Problem Statement
 
@@ -10,17 +10,17 @@ O MCP fornece skills e AGENTS.md, mas o harness depende de outra ferramenta HTTP
 
 ## Goals
 
-- [ ] Consultar arquitetura, units, guias e casos somente com as tools deste MCP.
-- [ ] Retornar documentos de um corpus validado contra o contentVersion publicado.
-- [ ] Limitar carga HTTP, memória de conteúdo e tamanho de resposta.
-- [ ] Disponibilizar sete prompts associados às sete tools e documentar os atalhos reais de cada harness.
-- [ ] Preservar as quatro tools existentes e os dois arquivos de testes.
+- [x] Consultar arquitetura, units, guias e casos somente com as tools deste MCP.
+- [x] Retornar documentos de um corpus validado contra o contentVersion publicado.
+- [x] Limitar carga HTTP, memória de conteúdo e tamanho de resposta.
+- [x] Disponibilizar sete prompts associados às sete tools e documentar os atalhos reais de cada harness.
+- [x] Preservar as quatro tools existentes e os dois arquivos de testes.
 
 ## Out of Scope
 
 | Feature | Reason |
 | --- | --- |
-| Implementar nesta entrega | Pedido explícito de somente planejamento |
+| Push e publicação externa nesta entrega | Implementação autorizada localmente; sem autorização de push/deploy |
 | Banco vetorial, embeddings, LangChain ou LLM no servidor | Busca lexical atende ao corpus atual |
 | Tool para devolver llms.txt inteiro | Documentos e contexto com limites evitam resposta agregada indiscriminada |
 | Alterar o portal ou seu gerador | O contrato já permite recompor o hash do corpus |
@@ -33,7 +33,7 @@ O MCP fornece skills e AGENTS.md, mas o harness depende de outra ferramenta HTTP
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
-| Escopo desta rodada | Somente SDD, mesma branch/local | Instrução do usuário | Sim |
+| Escopo desta rodada | Implementação local T1..T12, mesma branch/local; SDD original preservada como histórico em context.md/research.md | Autorização posterior ao planejamento | Sim |
 | Novas tools | search_knowledge, get_knowledge_document, get_knowledge_context | Proposta anterior adotada pelo pedido | Sim |
 | Atalhos | Catálogo único, sete prompts MCP e adaptadores OpenCode/Codex/Claude Code/Antigravity | Usuário pediu portabilidade ou declarações redundantes | Escopo sim; mecanismo proposto |
 | Pesquisa textual | Tokens em título, headings, descrição, caminho e Markdown | Cobrir conteúdo além dos metadados | Premissa técnica |
@@ -43,7 +43,7 @@ O MCP fornece skills e AGENTS.md, mas o harness depende de outra ferramenta HTTP
 | Ocultos | Excluir respostas e incluir na validação do hash | Compatível com gerador; não é autorização | Premissa técnica |
 | Limite de contexto | Bytes UTF-8, não tokens | Independente do tokenizer/modelo do harness | Premissa técnica |
 | Precisão da LLM | Capacidade e formato dos pesos, incluindo FP8/INT4 | Esclarecimento explícito do usuário | Sim |
-| Aprovação/push | Aprovação futura de implementação permite commits locais; push precisa de instrução nova | Push anterior pertenceu ao MVP já entregue | Premissa de escopo |
+| Aprovação/push | Aprovação de implementação permite commits locais; push precisa de instrução nova | Push anterior pertenceu ao MVP já entregue | Premissa de escopo |
 
 **Open questions:** none — escolhas não discutidas estão registradas como premissas, sem simular aprovação individual.
 
@@ -174,14 +174,14 @@ O MCP fornece skills e AGENTS.md, mas o harness depende de outra ferramenta HTTP
 | KNW-23 | Prompts | T9 | Implemented |
 | KNW-24 | Argumentos | T9 | Implemented |
 | KNW-25 | Prompts puros | T9 | Implemented |
-| KNW-26 | OpenCode | T11, T12 | Implementing |
-| KNW-27 | Codex | T11, T12 | Implementing |
+| KNW-26 | OpenCode | T11, T12 | Implemented |
+| KNW-27 | Codex | T11, T12 | Implemented |
 | KNW-28 | Logs | T8 | Implemented |
 | KNW-29 | Isolamento | T8 | Implemented |
-| KNW-30 | Suíte | T2, T3, T4, T5, T6, T7, T8, T9, T10 | Implementing |
+| KNW-30 | Suíte | T2, T3, T4, T5, T6, T7, T8, T9, T10 | Implemented |
 | KNW-31 | Smoke | T10 | Implemented |
-| KNW-32 | Docker | T12 | In Tasks |
-| KNW-33 | Harnesses | T12 | In Tasks |
+| KNW-32 | Docker | T12 | Implemented |
+| KNW-33 | Harnesses | T12 | Implemented |
 | KNW-34 | Governança | T1 | Implemented |
 | KNW-35 | Cancelamento | T3, T4 | Implemented |
 | KNW-36 | Catálogo de comandos | T9 | Implemented |
@@ -193,6 +193,6 @@ Coverage: 38 requisitos, 38 mapeados; status individual na tabela. Nenhum requis
 ## Success Criteria
 
 - [ ] Todos os 38 requisitos atendidos e rastreados por evidência; runtime dos clientes ausentes identificado conforme commands.md.
-- [ ] Dois arquivos de testes; gates do projeto passam, sem exclusões para esconder regressões.
-- [ ] Smoke no Docker e UAT dos harnesses comprovam tool calls reais.
+- [x] Dois arquivos de testes; gates do projeto passam, sem exclusões para esconder regressões.
+- [x] Smoke no Docker e UAT dos harnesses comprovam tool calls reais.
 - [ ] Verificador independente registra resultado e sensor de discriminação após implementação.

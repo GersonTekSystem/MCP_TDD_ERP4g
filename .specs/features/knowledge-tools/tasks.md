@@ -1,5 +1,7 @@
 # Knowledge tools: tarefas
 
+Status: T1..T12 implementadas e verificadas por gates locais. Verificador independente pendente; nenhum requisito marcado Verified.
+
 ## Execution Protocol (MANDATORY -- do not skip)
 
 Usar a skill **tlc-spec-driven**, ativada pelo catálogo do harness, e seguir Execute/Critical Rules. Localizar seu SKILL.md pela localização fornecida pelo ambiente. Se a skill estiver indisponível, informar o impedimento. Ler implement.md integralmente antes de implementar.
@@ -356,9 +358,9 @@ São 12 tarefas em três fases coesas. Se o futuro pedido usar o prompt de imple
 
 **Done when**:
 
-- [ ] Smoke ao container passa; OpenCode/Codex fazem chamadas reais; matriz dos quatro clientes informa comprovado/pendente honestamente; entrega pronta para verificador.
-- [ ] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
-- [ ] Status/rastreabilidade atualizados antes do commit atômico.
+- [x] Smoke ao container passa; OpenCode/Codex fazem chamadas reais; matriz dos quatro clientes informa comprovado/pendente honestamente; entrega pronta para verificador.
+- [x] Gate abaixo aprovado; resultados/contagens reais registrados nesta tarefa.
+- [x] Status/rastreabilidade atualizados antes do commit atômico.
 
 **Tests**: operational — Docker e UAT conforme test-plan.md; sem novo arquivo automatizado.
 

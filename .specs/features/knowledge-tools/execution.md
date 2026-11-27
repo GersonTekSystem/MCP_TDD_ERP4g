@@ -191,3 +191,30 @@ Build + commands:check passed: lint, format:check, typecheck, npm test, build; 1
 | KNW-38 missing/changed/extra | tests/core.integration.test.ts:1545 `assert.equal(failed.code, 1)`; :1551 path list; :1552-1556 drift/ENOENT/foreign/manifest/sentinel unchanged | Exit1 with each divergent path and no writes/deletions | Yes |
 
 Reverse map: I8 assertions map to KNW-27/36/37/38 and commands.md listed contract; no third test file. A/B/C/D pass: literals independent of renderer, precise target tool/schema/namespace, checks on bytes and changed state. Status: Implemented; OpenCode/Codex operational ACs continue T12. Not Verified.
+
+## T12
+
+Assumptions: mandatory UAT uses installed clients, an isolated temporary consumer, and local Docker only. No push/deploy, profile changes, or remote TDD skill copies. Files: README.md, uat-receipts.json, STATE and feature status/traceability records. Success: documented seven tools/limits/versions/install paths, actual command-driven model calls on OpenCode/Codex, live container smoke, honest optional-client matrix.
+
+Operations passed on 2026-11-27: npm run docker:rebuild built image manifest sha256:a320f32624f979d8aa7d8bfbb1f22048c0bc632df38c4b281aab9572f54709d0 and container 02df0d2c177d5fe9f2137c1ed51c81c8fc848fdf24f481da1e4d7d2e962bf913. Docker inspect: running|healthy|node, bind 127.0.0.1:3100:3000. Integrated smoke live passed seven calls and seven prompt preparations; catalogVersion f94e57592e00b8db092874144cfd5c6427be3dabef0ec5c4c935626930d9bfb0, contentVersion 2e4d7f19eecfe5ef8656f543b9293e0b56bb4766f4a387e0eebf58e60b9da9fd. No server-internal operations.
+
+Codex CLI 0.172.0, gpt-6.1-sol/medium: exec --ephemeral --ignore-user-config, read-only, inline -c remote MCP URL, temporary .agents/skills wrappers. Explicit $tdd-erp-list-skills and $tdd-erp-search-knowledge invocations followed by document/context wrappers generated four completed mcp_tool_call events and ok=true envelopes. Exit0; no shell/web fetch fallback for answers. One unrelated personal skill reported invalid YAML discovery; required behavior succeeded and no personal file was modified.
+
+OpenCode 2.3.0, openai/gpt-6.1-sol: private server port41237 with OPENCODE_CONFIG pointing to temporary opencode.json, existing provider authentication reused. Effective discovery included seven tdd-erp4g MCP prompts and seven tdd-erp local aliases. session.command (the harness command engine) invoked tdd-erp4g:list_skills, tdd-erp4g:search_knowledge IRunner, then tdd-erp:get_knowledge_document/get_knowledge_context with JSON. Each command produced model execute metadata toolCalls with the exact TDD tool, completed status and ok=true result. Document/context used expectedContentVersion and returned units/p39-tdd-run-irunner.md, 5457 bytes complete, no omitted paths. Engine invocation is proved; visual slash-menu UI is not claimed. Codex CLI explicit skills are proved; IDE selector UI is not claimed.
+
+Sanitized receipts in uat-receipts.json were derived directly from raw client event/message logs. They retain arguments, status, result/source/version metadata and raw SHA-256, without credentials or copied Markdown bodies. Raw logs remain only in the temporary consumer. No home/global wrapper installation. Test/SDD source folders in the portal were read-only.
+
+Optional clients: Claude Code CLI/app absent from inventory. Antigravity UI installed/running; no isolated authenticated MCP consumer was tested. Optional Computer Use state capture stalled and was interrupted; no action entered the personal workspace and no runtime compatibility claim is made. Generated exports and structural coverage for both remain green. Required clients had already completed before that optional inspection.
+
+| Criterion / AC | Evidence and observed assertion | Expected | Covered |
+| --- | --- | --- | --- |
+| KNW-32 Docker live | uat-receipts.json:4 docker command/exit0, state healthy, user node, loopback bind and smoke ok=true/tools7/prompts7 | Local rebuilt image accepts all tools/prompts | Yes |
+| KNW-26/27/33 Codex shortcuts and tools | uat-receipts.json:21 codex version/invocation/exit0; :32 calls with status=completed and result.ok=true for all four names | Explicit skills cause actual MCP calls; coherent versions | Yes |
+| KNW-26/33 OpenCode command engine | uat-receipts.json:116 opencode commands/discovery; :147 calls exact names/input/status and result values | Prompts/aliases cause model calls to all three new tools plus list | Yes |
+| Version/path/bytes payloads | uat-receipts.json:64 document and :84 context, corresponding OpenCode calls | expected version chained, selected path, 5457/5457 bytes, no truncation/omissions | Yes |
+| KNW-33 client availability honesty | uat-receipts.json uiObserved=false and optionalClients; README matrix | No UI/absent-client runtime claim | Yes |
+| KNW-26/27 install/use docs | README Prompts e comandos portaveis and local evidence matrix | Per-client destinations, namespaces, opt-in deprecated compatibility and explicit installation | Yes |
+
+Reverse map: operational receipts map exactly to KNW-26/27/32/33 and required UAT; README changes to those and already implemented tool contracts. A/B/C/D pass: actual model calls plus success payloads, not SDK-only substitution; optional UI limitation explicit. Exactly two test files; no test added/removed/skipped in T12. No behavior SPEC_DEVIATION. Core complete locally; independent verification remains pending.
+
+Final T12 Build gate passed: lint, format:check, typecheck, npm test (14 unit + 25 integration = 39 passed, zero failed/skipped), build and commands:check (44 files). Docker/mandatory UAT were not repeated after their successful receipts.

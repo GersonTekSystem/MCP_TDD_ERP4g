@@ -1,6 +1,6 @@
 # Knowledge tools: design
 
-Status: proposta completa para implementação futura. Spec: [spec.md](spec.md).
+Status: desenho implementado em T1..T12; evidências em execution.md. Verificação independente pendente. Spec: [spec.md](spec.md).
 Contratos de atalhos e adaptadores: [commands.md](commands.md).
 
 ## Architecture Overview
